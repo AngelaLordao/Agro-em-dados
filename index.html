@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro nos estados</title><style>
+body{font:16px system-ui,sans-serif;margin:0;background:#F6F2E8;color:#1F2A24}main{max-width:900px;margin:auto;padding:20px}
+h1{color:#123C2B}select,input{font:inherit;padding:10px;border:1px solid #9BBBA8;border-radius:6px;margin:0 6px 10px 0}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+#mapa{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-self:start}
+#mapa button{aspect-ratio:1;border:0;border-radius:6px;font-weight:700;cursor:pointer}
+#mapa button[aria-pressed=true]{outline:3px solid #E0A526}
+li{list-style:none;padding:8px 0;border-bottom:1px solid #DED6C4}ul{padding:0}small{display:block;color:#5C685F}
+</style></head><body><main><h1>Como está o seu estado?</h1>
+<input id="q" type="search" placeholder="Buscar estado" aria-label="Buscar estado"><select id="k" aria-label="Indicador"></select>
+<div class="c"><div id="mapa"></div><div id="inf" aria-live="polite">Carregando…</div></div>
+<p><small>Fonte: IBGE/SIDRA. Tom mais escuro indica volume maior; cinza, sem valor.</small></p></main><script>
+const P={11:['RO',1,2],12:['AC',0,2],13:['AM',1,1],14:['RR',2,0],15:['PA',3,1],16:['AP',4,0],17:['TO',3,2],21:['MA',4,1],22:['PI',4,2],23:['CE',5,1],24:['RN',6,1],25:['PB',6,2],26:['PE',5,2],27:['AL',6,3],28:['SE',5,3],29:['BA',4,3],31:['MG',4,4],32:['ES',5,4],33:['RJ',4,5],35:['SP',3,5],41:['PR',3,6],42:['SC',3,7],43:['RS',2,8],50:['MS',2,4],51:['MT',2,3],52:['GO',3,4],53:['DF',3,3]};
+const $=i=>document.getElementById(i),cor=['#E0F0E6','#B3D9C2','#73B58F','#2E8558','#0F4D30'];
+let D,sel=31;
+const per=d=>d.periodo.slice(4)+(d.mensal?'/':'º tri/')+d.periodo.slice(0,4);
+function el(t,x){const e=document.createElement(t);e.textContent=x;return e}
+function draw(){
+ const k=$('k').value,u=D[k].ufs,ord=Object.keys(u).sort((a,b)=>u[a].valor-u[b].valor);
+ $('mapa').replaceChildren(...Object.entries(P).map(([id,[s,x,y]])=>{const b=el('button',s),p=ord.indexOf(id),q=p<0?-1:Math.floor(p*5/ord.length);
+  b.style.cssText=`grid-column:${x+1};grid-row:${y+1};background:${q<0?'#D8D8D4':cor[q]};color:${q>2?'#fff':'#1F2A24'}`;
+  b.setAttribute('aria-pressed',id==sel);b.onclick=()=>{sel=id;draw()};return b}));
+ const ul=el('ul','');let nome=P[sel][0];
+ for(const d of Object.values(D)){const v=d.ufs[sel],li=el('li',d.titulo+': ');
+  if(v){nome=v.nome;const pos=Object.values(d.ufs).filter(o=>o.valor>v.valor).length+1;
+   li.append(el('b',v.valor.toLocaleString('pt-BR')+' '+d.unidade),el('small',[v.var==null?'':(v.var>0?'+':'')+v.var.toLocaleString('pt-BR')+'% em um ano',pos+'º no país',per(d)].filter(Boolean).join(' · ')))}
+  else li.append(el('b','sem valor'));ul.append(li)}
+ $('inf').replaceChildren(el('h2',nome),ul)}
+fetch('dados.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
+ for(const [k,v] of Object.entries(D))$('k').add(new Option(v.titulo,k));
+ $('k').onchange=draw;
+ const n=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+ $('q').oninput=e=>{const q=n(e.target.value.trim()),todos=Object.assign({},...Object.values(D).map(x=>x.ufs));
+  const f=Object.keys(P).find(i=>n(P[i][0])===q)||Object.keys(todos).find(i=>q.length>2&&n(todos[i].nome).startsWith(q));if(f){sel=f;draw()}};
+ draw()}).catch(()=>$('inf').textContent='Os dados ainda não estão disponíveis.');
+</script></body></html>
