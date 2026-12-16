@@ -14,7 +14,7 @@ li{list-style:none;padding:8px 0;border-bottom:1px solid #DED6C4}ul{padding:0}sm
 const P={11:['RO',1,2],12:['AC',0,2],13:['AM',1,1],14:['RR',2,0],15:['PA',3,1],16:['AP',4,0],17:['TO',3,2],21:['MA',4,1],22:['PI',4,2],23:['CE',5,1],24:['RN',6,1],25:['PB',6,2],26:['PE',5,2],27:['AL',6,3],28:['SE',5,3],29:['BA',4,3],31:['MG',4,4],32:['ES',5,4],33:['RJ',4,5],35:['SP',3,5],41:['PR',3,6],42:['SC',3,7],43:['RS',2,8],50:['MS',2,4],51:['MT',2,3],52:['GO',3,4],53:['DF',3,3]};
 const $=i=>document.getElementById(i),cor=['#E0F0E6','#B3D9C2','#73B58F','#2E8558','#0F4D30'];
 let D,sel=31;
-const per=d=>d.periodo.slice(4)+(d.mensal?'/':'º tri/')+d.periodo.slice(0,4);
+const per=d=>(d.mensal?d.periodo.slice(4)+'/':Number(d.periodo.slice(4))+'º tri/')+d.periodo.slice(0,4);
 function el(t,x){const e=document.createElement(t);e.textContent=x;return e}
 function draw(){
  const k=$('k').value,u=D[k].ufs,ord=Object.keys(u).sort((a,b)=>u[a].valor-u[b].valor);
