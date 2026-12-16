@@ -1,0 +1,760 @@
+{
+ "bov": {
+  "mensal": false,
+  "periodo": "202603",
+  "titulo": "Bovinos abatidos",
+  "ufs": {
+   "11": {
+    "nome": "Rondônia",
+    "valor": 702487,
+    "var": -28.4
+   },
+   "12": {
+    "nome": "Acre",
+    "valor": 164139,
+    "var": -4.1
+   },
+   "13": {
+    "nome": "Amazonas",
+    "valor": 83164,
+    "var": -4.0
+   },
+   "14": {
+    "nome": "Roraima",
+    "valor": 32178,
+    "var": -7.4
+   },
+   "15": {
+    "nome": "Pará",
+    "valor": 774018,
+    "var": -27.9
+   },
+   "17": {
+    "nome": "Tocantins",
+    "valor": 331693,
+    "var": -16.4
+   },
+   "21": {
+    "nome": "Maranhão",
+    "valor": 200789,
+    "var": -10.5
+   },
+   "22": {
+    "nome": "Piauí",
+    "valor": 40061,
+    "var": -11.3
+   },
+   "23": {
+    "nome": "Ceará",
+    "valor": 54196,
+    "var": 16.5
+   },
+   "24": {
+    "nome": "Rio Grande do Norte",
+    "valor": 33677,
+    "var": 0.9
+   },
+   "25": {
+    "nome": "Paraíba",
+    "valor": 20187,
+    "var": null
+   },
+   "26": {
+    "nome": "Pernambuco",
+    "valor": 127937,
+    "var": 13.7
+   },
+   "27": {
+    "nome": "Alagoas",
+    "valor": 51595,
+    "var": 7.6
+   },
+   "28": {
+    "nome": "Sergipe",
+    "valor": 91175,
+    "var": -2.6
+   },
+   "29": {
+    "nome": "Bahia",
+    "valor": 394927,
+    "var": 6.1
+   },
+   "31": {
+    "nome": "Minas Gerais",
+    "valor": 893241,
+    "var": -9.6
+   },
+   "32": {
+    "nome": "Espírito Santo",
+    "valor": 60985,
+    "var": -33.5
+   },
+   "33": {
+    "nome": "Rio de Janeiro",
+    "valor": 58455,
+    "var": -13.3
+   },
+   "35": {
+    "nome": "São Paulo",
+    "valor": 1163544,
+    "var": -8.3
+   },
+   "41": {
+    "nome": "Paraná",
+    "valor": 402167,
+    "var": -2.8
+   },
+   "42": {
+    "nome": "Santa Catarina",
+    "valor": 154629,
+    "var": -8.7
+   },
+   "43": {
+    "nome": "Rio Grande do Sul",
+    "valor": 386889,
+    "var": -16.2
+   },
+   "50": {
+    "nome": "Mato Grosso do Sul",
+    "valor": 814380,
+    "var": -21.2
+   },
+   "51": {
+    "nome": "Mato Grosso",
+    "valor": 1739244,
+    "var": -11.2
+   },
+   "52": {
+    "nome": "Goiás",
+    "valor": 1008247,
+    "var": -10.6
+   }
+  },
+  "unidade": "Cabeças"
+ },
+ "fra": {
+  "mensal": false,
+  "periodo": "202603",
+  "titulo": "Frangos abatidos",
+  "ufs": {
+   "11": {
+    "nome": "Rondônia",
+    "valor": 4662230,
+    "var": 2.5
+   },
+   "15": {
+    "nome": "Pará",
+    "valor": 14848618,
+    "var": 3.5
+   },
+   "17": {
+    "nome": "Tocantins",
+    "valor": 6342080,
+    "var": -2.8
+   },
+   "21": {
+    "nome": "Maranhão",
+    "valor": 240622,
+    "var": -18.4
+   },
+   "22": {
+    "nome": "Piauí",
+    "valor": 1475413,
+    "var": -13.6
+   },
+   "23": {
+    "nome": "Ceará",
+    "valor": 11444910,
+    "var": 12.7
+   },
+   "25": {
+    "nome": "Paraíba",
+    "valor": 7667374,
+    "var": 5.8
+   },
+   "26": {
+    "nome": "Pernambuco",
+    "valor": 22893112,
+    "var": 14.4
+   },
+   "29": {
+    "nome": "Bahia",
+    "valor": 37951556,
+    "var": 9.5
+   },
+   "31": {
+    "nome": "Minas Gerais",
+    "valor": 127426954,
+    "var": 1.7
+   },
+   "32": {
+    "nome": "Espírito Santo",
+    "valor": 15076866,
+    "var": 0.5
+   },
+   "33": {
+    "nome": "Rio de Janeiro",
+    "valor": 6092732,
+    "var": -30.9
+   },
+   "35": {
+    "nome": "São Paulo",
+    "valor": 205737312,
+    "var": 7.9
+   },
+   "41": {
+    "nome": "Paraná",
+    "valor": 617023097,
+    "var": 6.6
+   },
+   "42": {
+    "nome": "Santa Catarina",
+    "valor": 233969982,
+    "var": 0.9
+   },
+   "43": {
+    "nome": "Rio Grande do Sul",
+    "valor": 212409291,
+    "var": 15.5
+   },
+   "50": {
+    "nome": "Mato Grosso do Sul",
+    "valor": 49029328,
+    "var": 5.4
+   },
+   "51": {
+    "nome": "Mato Grosso",
+    "valor": 57442114,
+    "var": 4.9
+   },
+   "52": {
+    "nome": "Goiás",
+    "valor": 137188314,
+    "var": 1.1
+   }
+  },
+  "unidade": "Cabeças"
+ },
+ "graos": {
+  "mensal": true,
+  "periodo": "202611",
+  "titulo": "Safra de grãos",
+  "ufs": {
+   "11": {
+    "nome": "Rondônia",
+    "valor": 5576198,
+    "var": 5.7
+   },
+   "12": {
+    "nome": "Acre",
+    "valor": 204320,
+    "var": 9.2
+   },
+   "13": {
+    "nome": "Amazonas",
+    "valor": 71842,
+    "var": 6.9
+   },
+   "14": {
+    "nome": "Roraima",
+    "valor": 402423,
+    "var": -44.7
+   },
+   "15": {
+    "nome": "Pará",
+    "valor": 7657385,
+    "var": 5.4
+   },
+   "16": {
+    "nome": "Amapá",
+    "valor": 32795,
+    "var": 12.1
+   },
+   "17": {
+    "nome": "Tocantins",
+    "valor": 8845883,
+    "var": 2.8
+   },
+   "21": {
+    "nome": "Maranhão",
+    "valor": 7866823,
+    "var": 5.7
+   },
+   "22": {
+    "nome": "Piauí",
+    "valor": 6896884,
+    "var": 21.8
+   },
+   "23": {
+    "nome": "Ceará",
+    "valor": 602887,
+    "var": 44.6
+   },
+   "24": {
+    "nome": "Rio Grande do Norte",
+    "valor": 49767,
+    "var": 141.4
+   },
+   "25": {
+    "nome": "Paraíba",
+    "valor": 45008,
+    "var": 55.2
+   },
+   "26": {
+    "nome": "Pernambuco",
+    "valor": 85340,
+    "var": -1.6
+   },
+   "27": {
+    "nome": "Alagoas",
+    "valor": 117995,
+    "var": -29.0
+   },
+   "28": {
+    "nome": "Sergipe",
+    "valor": 711501,
+    "var": -35.7
+   },
+   "29": {
+    "nome": "Bahia",
+    "valor": 13939365,
+    "var": 8.6
+   },
+   "31": {
+    "nome": "Minas Gerais",
+    "valor": 19429358,
+    "var": 2.7
+   },
+   "32": {
+    "nome": "Espírito Santo",
+    "valor": 63251,
+    "var": -10.1
+   },
+   "33": {
+    "nome": "Rio de Janeiro",
+    "valor": 9996,
+    "var": -39.0
+   },
+   "35": {
+    "nome": "São Paulo",
+    "valor": 11736793,
+    "var": -1.0
+   },
+   "41": {
+    "nome": "Paraná",
+    "valor": 46770245,
+    "var": 0.4
+   },
+   "42": {
+    "nome": "Santa Catarina",
+    "valor": 7353015,
+    "var": 0.0
+   },
+   "43": {
+    "nome": "Rio Grande do Sul",
+    "valor": 36298545,
+    "var": 11.7
+   },
+   "50": {
+    "nome": "Mato Grosso do Sul",
+    "valor": 32242747,
+    "var": 14.4
+   },
+   "51": {
+    "nome": "Mato Grosso",
+    "valor": 114309498,
+    "var": 3.2
+   },
+   "52": {
+    "nome": "Goiás",
+    "valor": 33629941,
+    "var": -13.5
+   },
+   "53": {
+    "nome": "Distrito Federal",
+    "valor": 905178,
+    "var": -0.5
+   }
+  },
+  "unidade": "Toneladas"
+ },
+ "lei": {
+  "mensal": false,
+  "periodo": "202603",
+  "titulo": "Leite adquirido",
+  "ufs": {
+   "11": {
+    "nome": "Rondônia",
+    "valor": 133689,
+    "var": 14.1
+   },
+   "12": {
+    "nome": "Acre",
+    "valor": 2622,
+    "var": 14.6
+   },
+   "13": {
+    "nome": "Amazonas",
+    "valor": 2564,
+    "var": 3.5
+   },
+   "15": {
+    "nome": "Pará",
+    "valor": 65211,
+    "var": 3.7
+   },
+   "17": {
+    "nome": "Tocantins",
+    "valor": 22755,
+    "var": -10.4
+   },
+   "21": {
+    "nome": "Maranhão",
+    "valor": 11091,
+    "var": -7.6
+   },
+   "22": {
+    "nome": "Piauí",
+    "valor": 7708,
+    "var": 2.5
+   },
+   "23": {
+    "nome": "Ceará",
+    "valor": 136602,
+    "var": 2.9
+   },
+   "24": {
+    "nome": "Rio Grande do Norte",
+    "valor": 28573,
+    "var": -6.8
+   },
+   "25": {
+    "nome": "Paraíba",
+    "valor": 28024,
+    "var": -6.1
+   },
+   "26": {
+    "nome": "Pernambuco",
+    "valor": 86017,
+    "var": 1.8
+   },
+   "27": {
+    "nome": "Alagoas",
+    "valor": 40817,
+    "var": 17.0
+   },
+   "28": {
+    "nome": "Sergipe",
+    "valor": 154860,
+    "var": 0.3
+   },
+   "29": {
+    "nome": "Bahia",
+    "valor": 142644,
+    "var": -3.5
+   },
+   "31": {
+    "nome": "Minas Gerais",
+    "valor": 1679783,
+    "var": 2.7
+   },
+   "32": {
+    "nome": "Espírito Santo",
+    "valor": 53082,
+    "var": 2.7
+   },
+   "33": {
+    "nome": "Rio de Janeiro",
+    "valor": 129706,
+    "var": -4.9
+   },
+   "35": {
+    "nome": "São Paulo",
+    "valor": 656563,
+    "var": 0.7
+   },
+   "41": {
+    "nome": "Paraná",
+    "valor": 1196500,
+    "var": 6.5
+   },
+   "42": {
+    "nome": "Santa Catarina",
+    "valor": 951904,
+    "var": 0.1
+   },
+   "43": {
+    "nome": "Rio Grande do Sul",
+    "valor": 986438,
+    "var": -1.0
+   },
+   "50": {
+    "nome": "Mato Grosso do Sul",
+    "valor": 22554,
+    "var": -10.5
+   },
+   "51": {
+    "nome": "Mato Grosso",
+    "valor": 68520,
+    "var": -9.0
+   },
+   "52": {
+    "nome": "Goiás",
+    "valor": 449899,
+    "var": -24.4
+   }
+  },
+  "unidade": "Mil litros"
+ },
+ "ovo": {
+  "mensal": false,
+  "periodo": "202603",
+  "titulo": "Ovos produzidos",
+  "ufs": {
+   "11": {
+    "nome": "Rondônia",
+    "valor": 6334,
+    "var": 13.8
+   },
+   "12": {
+    "nome": "Acre",
+    "valor": 2772,
+    "var": 34.2
+   },
+   "13": {
+    "nome": "Amazonas",
+    "valor": 12251,
+    "var": 1.1
+   },
+   "14": {
+    "nome": "Roraima",
+    "valor": 5483,
+    "var": 40.6
+   },
+   "15": {
+    "nome": "Pará",
+    "valor": 14230,
+    "var": 11.3
+   },
+   "17": {
+    "nome": "Tocantins",
+    "valor": 12138,
+    "var": -10.3
+   },
+   "21": {
+    "nome": "Maranhão",
+    "valor": 10531,
+    "var": -1.8
+   },
+   "22": {
+    "nome": "Piauí",
+    "valor": 6398,
+    "var": 8.0
+   },
+   "23": {
+    "nome": "Ceará",
+    "valor": 56730,
+    "var": -0.2
+   },
+   "24": {
+    "nome": "Rio Grande do Norte",
+    "valor": 17182,
+    "var": 4.2
+   },
+   "25": {
+    "nome": "Paraíba",
+    "valor": 15701,
+    "var": 11.1
+   },
+   "26": {
+    "nome": "Pernambuco",
+    "valor": 83333,
+    "var": 1.6
+   },
+   "27": {
+    "nome": "Alagoas",
+    "valor": 6979,
+    "var": 4.0
+   },
+   "28": {
+    "nome": "Sergipe",
+    "valor": 10934,
+    "var": 2.1
+   },
+   "29": {
+    "nome": "Bahia",
+    "valor": 23294,
+    "var": -1.0
+   },
+   "31": {
+    "nome": "Minas Gerais",
+    "valor": 127164,
+    "var": 1.8
+   },
+   "32": {
+    "nome": "Espírito Santo",
+    "valor": 101433,
+    "var": 19.4
+   },
+   "33": {
+    "nome": "Rio de Janeiro",
+    "valor": 1631,
+    "var": -2.5
+   },
+   "35": {
+    "nome": "São Paulo",
+    "valor": 318278,
+    "var": 1.5
+   },
+   "41": {
+    "nome": "Paraná",
+    "valor": 125523,
+    "var": 3.2
+   },
+   "42": {
+    "nome": "Santa Catarina",
+    "valor": 59612,
+    "var": 1.5
+   },
+   "43": {
+    "nome": "Rio Grande do Sul",
+    "valor": 84000,
+    "var": 5.5
+   },
+   "50": {
+    "nome": "Mato Grosso do Sul",
+    "valor": 35421,
+    "var": 14.2
+   },
+   "51": {
+    "nome": "Mato Grosso",
+    "valor": 71735,
+    "var": -4.8
+   },
+   "52": {
+    "nome": "Goiás",
+    "valor": 67681,
+    "var": 0.1
+   },
+   "53": {
+    "nome": "Distrito Federal",
+    "valor": 5606,
+    "var": -0.1
+   }
+  },
+  "unidade": "Mil dúzias"
+ },
+ "sui": {
+  "mensal": false,
+  "periodo": "202603",
+  "titulo": "Suínos abatidos",
+  "ufs": {
+   "11": {
+    "nome": "Rondônia",
+    "valor": 7189,
+    "var": 3.2
+   },
+   "17": {
+    "nome": "Tocantins",
+    "valor": 636,
+    "var": -30.8
+   },
+   "21": {
+    "nome": "Maranhão",
+    "valor": 13437,
+    "var": -1.6
+   },
+   "22": {
+    "nome": "Piauí",
+    "valor": 8698,
+    "var": 24.7
+   },
+   "23": {
+    "nome": "Ceará",
+    "valor": 66759,
+    "var": 3.4
+   },
+   "24": {
+    "nome": "Rio Grande do Norte",
+    "valor": 4476,
+    "var": 30.4
+   },
+   "25": {
+    "nome": "Paraíba",
+    "valor": 853,
+    "var": -30.2
+   },
+   "26": {
+    "nome": "Pernambuco",
+    "valor": 20747,
+    "var": -2.6
+   },
+   "27": {
+    "nome": "Alagoas",
+    "valor": 3813,
+    "var": 16.3
+   },
+   "29": {
+    "nome": "Bahia",
+    "valor": 77610,
+    "var": 5.1
+   },
+   "31": {
+    "nome": "Minas Gerais",
+    "valor": 1973688,
+    "var": 2.7
+   },
+   "32": {
+    "nome": "Espírito Santo",
+    "valor": 90439,
+    "var": 10.8
+   },
+   "33": {
+    "nome": "Rio de Janeiro",
+    "valor": 35108,
+    "var": -14.3
+   },
+   "35": {
+    "nome": "São Paulo",
+    "valor": 871567,
+    "var": 19.5
+   },
+   "41": {
+    "nome": "Paraná",
+    "valor": 3564325,
+    "var": 6.7
+   },
+   "42": {
+    "nome": "Santa Catarina",
+    "valor": 4557194,
+    "var": 1.8
+   },
+   "43": {
+    "nome": "Rio Grande do Sul",
+    "valor": 2976329,
+    "var": 3.9
+   },
+   "50": {
+    "nome": "Mato Grosso do Sul",
+    "valor": 1072735,
+    "var": 19.3
+   },
+   "51": {
+    "nome": "Mato Grosso",
+    "valor": 711184,
+    "var": 0.1
+   },
+   "52": {
+    "nome": "Goiás",
+    "valor": 537738,
+    "var": 2.2
+   },
+   "53": {
+    "nome": "Distrito Federal",
+    "valor": 23539,
+    "var": -7.1
+   }
+  },
+  "unidade": "Cabeças"
+ }
+}
