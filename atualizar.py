@@ -13,6 +13,7 @@ IND = {
 }
 
 def get(url):
+    time.sleep(2)  # intervalo entre consultas, para o IBGE não recusar
     for i in range(4):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=120) as r:
@@ -142,7 +143,8 @@ def detalhe(tabela, por_inspecao):
     ufs = {}
     for r in get(url)[0]["resultados"]:
         nomes = [" ".join(c["categoria"].values()) for c in r["classificacoes"]]
-        nome = next((n for n in nomes if n != "Total"), "Total")
+        nome = next((" ".join(c["categoria"].values()) for c in r["classificacoes"]
+                     if por_inspecao and re.search("inspeção", c["nome"], re.I)), "Total")
         for x in r["series"]:
             periodo, v = list(x["serie"].items())[-1]
             if v.isdigit():
@@ -156,6 +158,20 @@ for tabela, k in chaves.items():
             dados[prefixo + k] = detalhe(tabela, por_inspecao)
         except (Exception, SystemExit) as e:
             print(f"::warning::{prefixo}{k}: {e}")
+try:  # diagnóstico: variáveis e categorias da tabela de couro
+    m = get(f"{API}/1088/metadados")
+    dados["diag_couro"] = {"variaveis": [v["nome"] for v in m["variaveis"]],
+        "classificacoes": {c["nome"]: [x["nome"] for x in c["categorias"]] for c in m["classificacoes"]}}
+except Exception as e:
+    print(f"::warning::diagnóstico do couro: {e}")
+try:  # se uma consulta extra falhar, mantém o que já existia
+    with open("dados.json", encoding="utf-8") as f:
+        for chave, valor in json.load(f).items():
+            if chave not in dados:
+                print(f"::warning::{chave}: mantido o dado da atualização anterior")
+                dados[chave] = valor
+except (OSError, ValueError):
+    pass
 with open("dados.json", "w", encoding="utf-8") as f:
     json.dump(dados, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 print("itens gravados:", list(dados))
