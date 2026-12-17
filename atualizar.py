@@ -15,7 +15,7 @@ IND = {
 def get(url):
     for i in range(4):
         try:
-            with urllib.request.urlopen(url, timeout=120) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=120) as r:
                 return json.load(r)
         except Exception:
             if i == 3:
@@ -107,6 +107,55 @@ try:
     dados["lavouras"] = lavouras()
 except (Exception, SystemExit) as e:
     print(f"::warning::lavouras: {e}")
+try:  # rendimento de cada lavoura, por UF
+    meta = get(f"{API}/6588/metadados")
+    var = achar(meta["variaveis"], r"^Rendimento", "rendimento")
+    c = meta["classificacoes"][0]
+    rl = {}
+    for r in get(f"{API}/6588/periodos/-1/variaveis/{var['id']}?localidades=N3[all]&classificacao={c['id']}[all]")[0]["resultados"]:
+        nome = re.sub(r"^[\d.]+\s*", "", " ".join(r["classificacoes"][0]["categoria"].values()))
+        if re.search(r"cereais|safra|total", nome, re.I):
+            continue
+        for x in r["series"]:
+            v = list(x["serie"].values())[-1]
+            if v.isdigit() and int(v):
+                rl.setdefault(x["localidade"]["id"], []).append([nome, int(v)])
+    dados["rlav"] = {u: sorted(l, key=lambda x: -x[1]) for u, l in rl.items()}
+except (Exception, SystemExit) as e:
+    print(f"::warning::rendimento por lavoura: {e}")
+def detalhe(tabela, por_inspecao):
+    """Estabelecimentos (informantes) ou quantidade por tipo de inspeção, por UF, no último trimestre."""
+    meta = get(f"{API}/{tabela}/metadados")
+    padrao = IND[chaves[tabela]][2] if chaves[tabela] in IND else r"adquirid"
+    var = achar(meta["variaveis"], padrao if por_inspecao else r"informantes", f"variável da tabela {tabela}")
+    filtros, achou = [], False
+    for c in meta["classificacoes"]:
+        if por_inspecao and re.search("inspeção", c["nome"], re.I):
+            filtros.append(f"{c['id']}[all]"); achou = True
+        else:
+            filtros.append(f"{c['id']}[{achar(c['categorias'], r'^Total', 'total')['id']}]")
+    if por_inspecao and not achou:
+        raise SystemExit("tabela sem tipo de inspeção")
+    url = f"{API}/{tabela}/periodos/-1/variaveis/{var['id']}?localidades=N3[all]"
+    if filtros:
+        url += "&classificacao=" + "|".join(filtros)
+    ufs = {}
+    for r in get(url)[0]["resultados"]:
+        nomes = [" ".join(c["categoria"].values()) for c in r["classificacoes"]]
+        nome = next((n for n in nomes if n != "Total"), "Total")
+        for x in r["series"]:
+            periodo, v = list(x["serie"].items())[-1]
+            if v.isdigit():
+                ufs.setdefault(x["localidade"]["id"], []).append([nome, int(v)])
+    return {"periodo": periodo, "ufs": ufs}
+
+chaves = {1092: "bov", 1093: "sui", 1094: "fra", 1086: "lei", 7524: "ovo", 1088: "couro"}
+for tabela, k in chaves.items():
+    for prefixo, por_inspecao in (("est_", False), ("insp_", True)):
+        try:
+            dados[prefixo + k] = detalhe(tabela, por_inspecao)
+        except (Exception, SystemExit) as e:
+            print(f"::warning::{prefixo}{k}: {e}")
 with open("dados.json", "w", encoding="utf-8") as f:
     json.dump(dados, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 print("itens gravados:", list(dados))
