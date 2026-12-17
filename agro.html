@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Agro em Números – Pecuária, LSPA e Estoques (IBGE/SIDRA)</title>
+<meta name="claude:search" content="Painel visual do agro brasileiro com dados ao vivo do SIDRA/IBGE: abate, leite, couro e ovos (pesquisas trimestrais da pecuária), safras do LSPA e Pesquisa de Estoques. Cartões por produto, indicadores, mapa de UFs em blocos, gráfico e ranking, para Brasil ou UF.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ee;--fg:#1f2a24;--mut:#69736c;--card:#fff;--bd:#e1ded3;--ac:#2f7d4f;--up:#1f8a4c;--dn:#c0392b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--fg:#e9eee9;--mut:#9aa69e;--card:#1b231e;--bd:#2c372f;--up:#58c98a;--dn:#ef7b6e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--fg:#e9eee9;--mut:#9aa69e;--card:#1b231e;--bd:#2c372f;--up:#58c98a;--dn:#ef7b6e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:12px 14px 40px}
+.hero{border-radius:18px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,var(--ac),#1c3a2b 120%);position:relative;overflow:hidden}
+.hero:after{content:"🌾🐄🥚🌽";position:absolute;right:12px;top:6px;font-size:54px;opacity:.18;letter-spacing:6px}
+.hero h1{margin:0;font-size:1.6rem}.hero p{margin:4px 0 0;opacity:.9}
+.tabs,.seg,.tiles{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{flex:1;min-width:130px;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:600 .95rem inherit;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg button,.pill{padding:7px 13px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.seg button.on{background:var(--fg);color:var(--bg)}
+select{padding:7px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit}
+.tile{width:104px;padding:10px 6px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer;text-align:center;font:inherit}
+.tile b{display:block;font-size:30px;line-height:1.1}.tile span{font-size:.78rem;display:block;margin-top:3px}
+.tile.on{border-color:var(--ac);box-shadow:0 4px 14px -6px var(--ac);transform:translateY(-2px)}
+.tiles{max-height:228px;overflow-y:auto;padding:4px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;cursor:pointer;border-top:4px solid var(--bd)}
+.k.on{border-top-color:var(--ac)}.k small{color:var(--mut);display:block;min-height:2.6em}
+.k .v{font-size:1.5rem;font-weight:700}.d{font-size:.82rem}.up{color:var(--up)}.dn{color:var(--dn)}
+h2{font-size:1.05rem;margin:0 0 6px}.s{color:var(--mut);font-size:.82rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+svg{width:100%;height:auto;display:block}[hidden]{display:none!important}.t{fill:var(--mut);font-size:11px}
+.fact{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 16%,var(--card)),var(--card));border-left:5px solid var(--ac)}
+.rk{display:grid;grid-template-columns:34px 1fr 76px;gap:6px;align-items:center;font-size:.82rem;margin:3px 0;cursor:pointer}
+.rk i{display:block;height:9px;border-radius:5px;background:var(--ac)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{padding:6px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th small{font-weight:400;color:var(--mut)}.sb{display:inline-block;height:8px;border-radius:4px;background:var(--ac);vertical-align:middle;margin-right:6px}
+#msg{font-size:.88rem;color:var(--mut);margin:6px 2px}#msg.err{color:var(--dn)}
+a{color:var(--ac)}button.g{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:99px;padding:6px 12px;font:inherit;cursor:pointer}
+</style></head><body><main>
+<div class="hero"><h1>Agro em Números</h1><p>Pecuária trimestral · LSPA · Estoques — dados do IBGE/SIDRA</p></div>
+<div class="tabs" id="tabs"></div>
+<div class="ctl"><div class="seg" id="lvl"></div><label class="s">Períodos <select id="np"></select></label><label class="s" id="ufw" hidden>UF <select id="uf"></select></label><button class="g" id="rf">↻ Atualizar</button><button class="g" id="csv" hidden>CSV</button><button class="g" id="dl" hidden>Baixar esta página</button></div>
+<div class="tiles" id="tiles"></div><div class="seg" id="sub"></div>
+<div id="msg"></div>
+<div id="pg" hidden></div>
+<div id="out" hidden>
+ <div class="grid" id="kp"></div>
+ <div class="card fact" id="fact" hidden></div>
+ <div class="card"><h2 id="ct"></h2><div class="s" id="cs"></div><div id="chart"></div></div>
+ <div id="det"></div><div class="two" id="ufs" hidden><div class="card"><h2>Mapa de UFs em blocos</h2><div class="s">Clique numa UF para ver a série dela</div><div id="map"></div></div><div class="card"><h2>Ranking das UFs</h2><div class="s" id="rks"></div><div id="rank"></div></div></div>
+</div>
+<p class="s" id="src"></p>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const TABS={
+pec:{n:"🐄 Pecuária trimestral",c:"#2f7d4f",p:[8,12,20],t:[["Bovinos","🐄","1092"],["Suínos","🐖","1093"],["Frangos","🐔","1094"],["Leite","🥛","1086"],["Couro","🧥","1089",null,["1089","1088","1090"]],["Ovos de galinha","🥚","7524"]]},
+lspa:{n:"🌾 LSPA – Safras",c:"#c98a1b",p:[13,24,36],tab:"6588"},
+est:{n:"🏬 Estoques",c:"#2b6cb0",p:[6,10,20],tab:"254"},
+prog:{n:"🔮 Prognóstico LSPA",c:"#7b4fb8",p:[1]}};
+const EM=[["soja","🫘"],["milho","🌽"],["arroz","🍚"],["cafe","☕"],["cana","🎋"],["algodao","☁️"],["trigo","🌾"],["feijao","🫘"],["mandioca","🍠"],["laranja","🍊"],["cacau","🍫"],["fumo","🍃"],["batata","🥔"],["tomate","🍅"],["sorgo","🌾"],["amendoim","🥜"],["uva","🍇"],["banana","🍌"],["aveia","🌾"],["cevada","🍺"],["centeio","🌾"],["girassol","🌻"],["abacaxi","🍍"],["maca","🍎"],["coco","🥥"],["cebola","🧅"],["alho","🧄"],["mamona","🌱"],["malva","🌿"],["pimenta","🌶️"],["leite","🥛"],["ovo","🥚"],["cereais","🌾"]];
+const nice=n=>/^[\d.]+\s*cereais/i.test(n)?"Total de grãos (cereais, leguminosas e oleaginosas)":n.replace(/^[\d.]+\s+/,"");
+const emo=n=>{n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const m=EM.find(e=>n.includes(e[0]));return m?m[1]:"📦"};
+const SG={};"Rondônia:RO,Acre:AC,Amazonas:AM,Roraima:RR,Pará:PA,Amapá:AP,Tocantins:TO,Maranhão:MA,Piauí:PI,Ceará:CE,Rio Grande do Norte:RN,Paraíba:PB,Pernambuco:PE,Alagoas:AL,Sergipe:SE,Bahia:BA,Minas Gerais:MG,Espírito Santo:ES,Rio de Janeiro:RJ,São Paulo:SP,Paraná:PR,Santa Catarina:SC,Rio Grande do Sul:RS,Mato Grosso do Sul:MS,Mato Grosso:MT,Goiás:GO,Distrito Federal:DF".split(",").forEach(x=>{const[a,b]=x.split(":");SG[a]=b});
+const POS={};"RR3,0;AP5,0;AM2,1;PA4,1;MA5,1;CE6,1;RN7,1;AC1,2;RO2,2;MT3,2;TO4,2;PI5,2;PE6,2;PB7,2;MS2,3;GO3,3;DF4,3;BA5,3;SE6,3;AL7,3;PR3,4;SP4,4;MG5,4;ES6,4;SC3,5;RJ5,5;RS3,6".split(";").forEach(x=>{POS[x.slice(0,2)]=x.slice(2).split(",").map(Number)});
+const S={tab:"pec",lvl:"1",tile:0,np:{},ter:null,vr:null,prod:null,data:null};
+const D={};
+const cp=(v,o={})=>{if(v==null)return"–";const a=Math.abs(v);return v.toLocaleString("pt-BR",{notation:a>=1000?"compact":"standard",minimumFractionDigits:(a>=1000||!Number.isInteger(v))?2:0,maximumFractionDigits:2,...o})};
+const ci=(v,n)=>/informantes/i.test(n||"")?(v==null?"–":v.toLocaleString("pt-BR",{maximumFractionDigits:0})):cp(v);
+const fm=v=>v==null?"–":v.toLocaleString("pt-BR",{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?null:x};
+function msg(t,e){const m=$("msg");m.textContent=t;m.className=e?"err":""}
+async function J(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+const gk=(o,re)=>{const k=Object.keys(o||{}).find(x=>re.test(x));return k?o[k]:undefined};
+async function desc(t){
+ if(t in D)return D[t];
+ try{let j=await J("https://apisidra.ibge.gov.br/DescritoresTabela/t/"+t);if(Array.isArray(j))j=j[0];
+  D[t]=(gk(j,/^classifica/i)||[]).map(c=>({id:String(gk(c,/^(id|c[oó]digo)$/i)),n:gk(c,/^(nome|descri)/i)||"",cats:(gk(c,/^categor/i)||[]).map(k=>({id:String(gk(k,/^(id|c[oó]digo)$/i)),n:gk(k,/^(nome|descri)/i)||""}))}));
+ }catch(e){D[t]=null}
+ return D[t];
+}
+async function fill(t,cl){
+ const em=cl.filter(c=>!c.cats.length);if(!em.length)return;
+ const j=await J(`https://apisidra.ibge.gov.br/values/t/${t}/n1/all/v/all/p/last%201`+em.map(c=>`/c${c.id}/all`).join("")),h=j[0],ks=Object.keys(h).filter(k=>/^D\d+N$/.test(k));
+ em.forEach(c=>{const k=ks.find(x=>h[x]===c.n)||ks.find(x=>c.n&&(h[x].includes(c.n)||c.n.includes(h[x])))||(em.length===1?ks.find(x=>!/vari|brasil|unidade|m[eê]s|trimestre|semestre|^ano|per[ií]odo/i.test(h[x])):null);
+  if(k)c.cats=[...new Map(j.slice(1).map(r=>[r[k.replace("N","C")],r[k]])).entries()].map(([id,n])=>({id,n}))});
+}
+function drawTabs(){
+ $("tabs").innerHTML="";for(const k in TABS){const b=document.createElement("button");b.textContent=TABS[k].n;b.className=k===S.tab?"on":"";b.onclick=()=>{S.tab=k;S.tile=0;S.ter=S.vr=null;S.prod=null;go()};$("tabs").append(b)}
+ document.documentElement.style.setProperty("--ac",TABS[S.tab].c);
+ $("lvl").innerHTML="";[["1","🇧🇷 Brasil"],["3","📍 Unidades da Federação"]].forEach(([v,l])=>{const b=document.createElement("button");b.textContent=l;b.className=S.lvl===v?"on":"";b.onclick=()=>{S.lvl=v;S.ter=null;go()};$("lvl").append(b)});
+ const T=TABS[S.tab];$("np").parentElement.hidden=S.tab==="prog";$("np").innerHTML=T.p.map(n=>`<option ${(S.np[S.tab]||T.p[0])==n?"selected":""}>${n}</option>`).join("");
+}
+$("np").onchange=()=>{S.np[S.tab]=+$("np").value;go()};$("rf").onclick=()=>{go()};$("uf").onchange=()=>{S.ter=$("uf").value;if(S.tab==="prog")go();else{render();loadDetail()}};
+function drawTiles(list){
+ $("tiles").innerHTML="";list.forEach((x,i)=>{const b=document.createElement("button");b.className="tile"+(i===S.tile?" on":"");b.innerHTML=`<b>${x[1]}</b><span>${esc(x[0])}</span>`;b.onclick=()=>{S.tile=i;S.sub=0;S.vr=null;go()};$("tiles").append(b)});
+ const sb=$("sub");sb.innerHTML="";const tl=list[S.tile];if(tl&&tl[3])tl[3].forEach((x,i)=>{const b=document.createElement("button");b.textContent=x[0];b.className=i===(S.sub||0)?"on":"";b.onclick=()=>{S.sub=i;S.vr=null;go()};sb.append(b)});
+}
+async function go(){
+ drawTabs();const T=TABS[S.tab];let t,cl=[],lst,pick=null;$("pg").hidden=true;if(S.tab==="prog")return goProg();
+ msg("🔄 Consultando o SIDRA…");$("out").hidden=true;
+ try{
+  if(S.tab==="pec"){lst=T.t;t=lst[S.tile][3]?lst[S.tile][3][S.sub||0][1]:lst[S.tile][2];cl=(await desc(t))||[];await fill(t,cl)}
+  else{
+   t=T.tab;cl=await desc(t);
+   if(!cl&&t==="6588"){const j=await J(`https://apisidra.ibge.gov.br/values/t/6588/n1/all/v/109/p/last%201/c48/all`);const h=j[0],k=Object.keys(h).find(x=>/^D\d+N$/.test(x)&&/produto/i.test(h[x]));cl=k?[{id:"48",n:"Produtos",cats:[...new Map(j.slice(1).map(r=>[r[k.replace("N","C")],r[k]])).entries()].map(([id,n])=>({id,n}))}]:[]}
+   cl=cl||[];await fill(t,cl);const pc=cl.find(c=>/produto/i.test(c.n))||cl[0];
+   if(pc){pick=pc;const tot=pc.cats.find(c=>/^total/i.test(c.n));const cats=pc.cats.filter(c=>!/^total/i.test(c.n)).slice(0,60);lst=cats.map(c=>[nice(c.n),emo(c.n),c.id]);if(tot&&t!=="6588")lst.unshift(["Total geral","📊",tot.id]);
+    if(S.prod==null){const i=lst.findIndex(x=>/soja|arroz/i.test(x[0])),g=lst.findIndex(x=>/grãos/i.test(x[0]));S.tile=(tot&&t!=="6588")?0:(g>=0?g:(i<0?0:i));S.prod=1}}
+   else lst=[["Total","📦",""]];
+  }
+  if(!lst.length)throw new Error("sem categorias na tabela "+t);if(S.tile>=lst.length)S.tile=0;
+  drawTiles(lst);
+  const cs=cl.map(c=>{let k;if(pick&&c===pick)k=lst[S.tile][2];else{const g=c.cats.find(x=>/^total/i.test(x.n))||c.cats[0];k=g&&g.id}return k?`/c${c.id}/${k}`:""}).join("");
+  const n=S.np[S.tab]||T.p[0];
+  const u=`https://apisidra.ibge.gov.br/values/t/${t}/n${S.lvl}/all/v/all/p/last%20${n}${cs}`;
+  const j=await J(u);
+  if(!Array.isArray(j)||j.length<2)throw new Error("a tabela não retornou dados");
+  const NM=lst[S.tile][3]?lst[S.tile][0]+" – "+lst[S.tile][3][S.sub||0][0]:lst[S.tile][0];const mt=lst[S.tile][4];S.srcs2=null;
+  if(mt){const R=await Promise.all(mt.map(tb=>mdata(tb,S.lvl,n,NM,lst[S.tile][1])));S.data=mergeP(R);S.srcs2=R.map(r=>({t:r.tb,cl:r.c}));S.uf=null;if(S.lvl==="1"){try{S.uf=mergeP(await Promise.all(mt.map(tb=>mdata(tb,"3",n,NM,lst[S.tile][1]))))}catch(e){}}}
+  else{S.data=proc(j,NM,lst[S.tile][1]);S.uf=null;if(S.lvl==="1"){try{S.uf=proc(await J(u.replace("/n1/","/n3/")),NM,lst[S.tile][1])}catch(e){}}}S.url=u;S.t=t;S.raw=j;S.cl=cl;S.srcs=S.srcs2||[{t,cl}];
+  if(!S.vr||!S.data.vars[S.vr])S.vr=S.data.order[0];
+  render();loadDetail();msg("✅ Atualizado em "+new Date().toLocaleString("pt-BR"));$("csv").hidden=false;
+ }catch(e){msg("Não foi possível carregar os dados do SIDRA agora ("+e.message+"). Verifique a conexão com a internet e clique em Atualizar.",1)}
+ $("src").innerHTML=S.url?`Fonte: IBGE, SIDRA, tabela ${S.t}. <a href="${S.url}" target="_blank" rel="noopener">Resposta da API</a> · <a href="https://sidra.ibge.gov.br/tabela/${S.t}" target="_blank" rel="noopener">Abrir no SIDRA</a>`:"";
+}
+function proc(j,name,em){
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
+ const tD=ds.find(d=>/^(m[eê]s|trimestre|semestre|ano|per[ií]odo)/i.test(d.h))||ds[ds.length-1],vD=ds.find(d=>/vari[aá]vel/i.test(d.h)),gD=ds.find(d=>/brasil|unidade da federa/i.test(d.h));
+ const rest=ds.filter(d=>![tD,vD,gD].includes(d)),first=rest.map(d=>R[0][d.c]);
+ const rs=R.filter(r=>rest.every((d,i)=>r[d.c]===first[i]));
+ const lag=/trimestre/i.test(tD.h)?4:/m[eê]s/i.test(tD.h)?12:/semestre/i.test(tD.h)?2:1;
+ const tm=[...new Map(rs.map(r=>[r[tD.c],r[tD.n]])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
+ const vars={};
+ const codes={};rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V)});
+ for(const k in vars)if(/percentual|%/i.test(vars[k].u||"")||/percentual do total/i.test(vars[k].n))delete vars[k];
+ const kc=Object.keys(vars).find(k=>/abatid/i.test(vars[k].n)),kp=Object.keys(vars).find(k=>/peso total/i.test(vars[k].n));
+ if(kc&&kp){const o={n:"Peso médio das carcaças",u:/quilogram/i.test(vars[kp].u)?"Quilogramas por cabeça":"Peso por cabeça",s:{}};
+  for(const g in vars[kp].s){o.s[g]={};for(const c in vars[kp].s[g]){const p=vars[kp].s[g][c],a=(vars[kc].s[g]||{})[c];o.s[g][c]=p!=null&&a?p/a:null}}vars.pm=o}
+ const rk=k=>/informantes/i.test(vars[k].n)?4:/abatid|leite|ovos|couro|quantidade|produ|estocad/i.test(vars[k].n)?0:/peso total/i.test(vars[k].n)?1:k==="pm"?2:3;
+ const order=Object.keys(vars).sort((a,b)=>rk(a)-rk(b));
+ return{name,em,tm,lag,vars,order,codes,lvl:S.lvl};
+}
+function ser(v,g){return S.data.tm.map(([c,n])=>({c,n,v:(v.s[g]||{})[c]??null}))}
+function render(){
+ const d=S.data,vk=S.vr,V=d.vars[vk],last=d.tm[d.tm.length-1][0];
+ $("out").hidden=false;
+ $("kp").innerHTML="";
+ for(const k of d.order){const v=d.vars[k];let g=S.lvl==="1"?"Brasil":(S.ter||tp(v,last));if(!S.ter&&S.lvl==="3")S.ter=g;
+  const s=ser(v,g).filter(x=>x.v!=null),L=s[s.length-1],P=s[s.length-2],Y=s[s.length-1-d.lag];
+  const dl=(a,b)=>a&&b&&b.v?((a.v/b.v-1)*100):null,dd=(x,l)=>x==null?"":`<span class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${Math.abs(x).toLocaleString("pt-BR",{maximumFractionDigits:1})}% ${l}</span>`;
+  const b=document.createElement("div");b.className="k"+(k===vk?" on":"");
+  b.innerHTML=`<small>${d.em} ${esc(v.n)}${v.u?" ("+esc(v.u)+")":""}</small><div class="v">${ci(L&&L.v,v.n)}</div><div class="s"><b>${esc(v.u||"")}</b></div><div class="d">${dd(dl(L,P),"vs. anterior")}<br>${d.lag>1?dd(dl(L,Y),"vs. ano anterior"):""}</div>${spark(s)}`;
+  b.onclick=()=>{S.vr=k;render()};$("kp").append(b)}
+ const g=S.lvl==="1"?"Brasil":S.ter;
+ $("ct").textContent=`${d.em} ${d.name} — ${V.n}${V.u?" ("+V.u+")":""}`;
+ $("cs").textContent="Unidade de medida: "+(V.u||"—")+" · "+(S.lvl==="1"?"Brasil":(g+" · troque a UF na caixa de seleção ou no mapa"));
+ $("chart").innerHTML=area(ser(V,g),V.u,V.n);
+ const U=S.lvl==="3"?V:(S.uf&&S.uf.vars[vk])||null;$("ufs").hidden=!U;$("fact").hidden=true;$("ufw").hidden=S.lvl!=="3";
+ if(S.lvl==="3"){$("uf").innerHTML=Object.keys(V.s).sort((a,b)=>a.localeCompare(b,"pt")).map(n=>`<option value="${esc(n)}"${n===S.ter?" selected":""}>${esc(n)}</option>`).join("")}
+ if(U){
+  const rk=Object.keys(U.s).map(n=>({n,v:U.s[n][last]})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v),mx=rk.length?rk[0].v||1:1,tot=rk.reduce((a,x)=>a+x.v,0);
+  $("rks").textContent="Último período: "+d.tm[d.tm.length-1][1]+" · Unidade: "+(V.u||"—");
+  $("rank").innerHTML=rk.map(x=>`<div class="rk" data-n="${esc(x.n)}"><b>${SG[x.n]||esc(x.n)}</b><div><i style="width:${Math.max(2,x.v/mx*100)}%"></i></div><span>${ci(x.v,V.n)}</span></div>`).join("");
+  $("rank").querySelectorAll(".rk").forEach(e=>e.onclick=()=>pickUF(e.dataset.n));
+  let m=`<svg viewBox="0 0 400 330">`;
+  rk.forEach(x=>{const s=SG[x.n],p=POS[s];if(!p)return;const o=.15+.85*Math.max(0,x.v)/mx;
+   m+=`<g style="cursor:pointer" onclick="pickUF('${x.n}')"><rect x="${p[0]*48+8}" y="${p[1]*46+6}" width="44" height="42" rx="9" fill="var(--ac)" fill-opacity="${o}" stroke="${x.n===S.ter?"var(--fg)":"none"}" stroke-width="2.5"/><text x="${p[0]*48+30}" y="${p[1]*46+24}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">${s}</text><text x="${p[0]*48+30}" y="${p[1]*46+38}" text-anchor="middle" font-size="9" fill="var(--fg)">${ci(x.v,V.n)}</text><title>${esc(x.n)}: ${fm(x.v)} ${esc(V.u||"")}</title></g>`});
+  $("map").innerHTML=m+"</svg>";
+  if(rk.length>2&&!/m[eé]di[ao]|rendimento|%|por cabe/i.test(V.n+V.u)){const t=rk[0],top3=rk.slice(0,3).reduce((a,x)=>a+x.v,0)/tot*100;
+   $("fact").hidden=false;$("fact").innerHTML=`<b>💡 Você sabia?</b> Em ${esc(d.tm[d.tm.length-1][1])}, ${esc(t.n)} concentrou ${(t.v/tot*100).toLocaleString("pt-BR",{maximumFractionDigits:0})}% do total das UFs em “${esc(V.n)}”. As 3 maiores somam ${top3.toLocaleString("pt-BR",{maximumFractionDigits:0})}%.`}
+ }
+}
+function pickUF(n){S.ter=n;if(S.lvl==="1"){S.lvl="3";go()}else{render();loadDetail()}}
+async function mdata(tb,lvl,n,NM,em){const c=(await desc(tb))||[];await fill(tb,c);const cs=c.map(k=>{const g=defc(k);return g?`/c${k.id}/${g.id}`:""}).join("");
+ const p=proc(await J(`https://apisidra.ibge.gov.br/values/t/${tb}/n${lvl}/all/v/all/p/last%20${n}${cs}`),NM,em);return{p,tb,c}}
+function mergeP(R){
+ const LB={"1088":"curtumes que adquiriram couro (por procedência)","1089":"total de curtumes (adquirido + recebido de terceiros)","1090":"curtumes que curtiram"},vars={},tmm=new Map(),codes={};
+ R.forEach(({p,tb})=>{p.tm.forEach(([c,nm])=>tmm.set(c,nm));Object.assign(codes,p.codes);
+  p.order.forEach(k=>{const v=p.vars[k];if(tb==="1088"&&/informantes/i.test(v.n))return;vars[tb+":"+k]={...v,n:/informantes/i.test(v.n)?"Número de informantes – "+(LB[tb]||tb):v.n}})});
+ const rk=k=>{const n=vars[k].n;return /informantes/i.test(n)?(/total de curtumes/i.test(n)?8:9):/total/i.test(n)?0:/adquirid/i.test(n)?1:/terceiros|presta/i.test(n)?2:/curtid/i.test(n)?3:5};
+ const d=R[0].p;return{name:d.name,em:d.em,tm:[...tmm.entries()].sort((a,b)=>a[0]<b[0]?-1:1),lag:d.lag,vars,order:Object.keys(vars).sort((a,b)=>rk(a)-rk(b)),codes,lvl:d.lvl};
+}
+const PR=/produ[cç][aã]o/i,pyr=s=>+(String(s).match(/\d{4}/)||[0])[0];
+function pp(j){
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
+ const f=re=>ds.find(d=>re.test(d.h)),vD=f(/vari[aá]vel/i),gD=f(/brasil|unidade da federa/i),tD=f(/^m[eê]s/i),aD=f(/safra|^ano/i)||f(/per[ií]odo|trimestre|semestre/i)||ds[ds.length-1],pD=f(/produto/i);
+ const vars={},codes={},years=new Set();
+ R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;
+  const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,g:{}},g=gD?r[gD.n]:"Brasil";codes[g]=gD?r[gD.c]:"1";const y=r[aD.n];years.add(y);((v.g[g]??={})[y]??={})[pD?r[pD.n]:""]=num(r.V)});
+ return{vars,codes,years:[...years].sort(),per:tD&&R[0]?R[0][tD.n]:"",order:Object.keys(vars)};
+}
+const tpg=A=>{const k=A.order.find(k=>PR.test(A.vars[k].n))||A.order[0];let b=null,m=-1;for(const g in A.vars[k].g){const ys=Object.keys(A.vars[k].g[g]).sort(),x=Object.values(A.vars[k].g[g][ys[ys.length-1]]||{})[0];if(x!=null&&x>m){m=x;b=g}}return b||Object.keys(A.codes)[0]};
+function showDiag(){const pg=$("pg");if(!S.dg||!S.dg.length)return;
+ if(pg.hidden){pg.innerHTML="";pg.hidden=false}
+ pg.insertAdjacentHTML("beforeend",`<details class="card"><summary><b>🛠 Diagnóstico técnico</b> (para suporte)</summary><pre style="white-space:pre-wrap;font-size:.75rem;overflow-x:auto">${esc(S.dg.join("\n"))}</pre></details>`)}
+async function alt7878(lvl,tr,sel){
+ const cl=(await desc("7878"))||[];await fill("7878",cl);
+ const pc=cl.find(c=>/produto/i.test(c.n))||[...cl].sort((a,b)=>b.cats.length-a.cats.length)[0];if(!pc)return null;
+ let pr="all";
+ if(sel){const k=nice(sel).toLowerCase(),c=pc.cats.find(c=>nice(c.n).toLowerCase()===k);if(!c)return null;pr=c.id}
+ const cs=cl.map(c=>{const k=c===pc?pr:(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+ const j=await J(`https://apisidra.ibge.gov.br/values/t/7878/n${lvl}/${tr}/v/all/p/last%201${cs}`);
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,h:H[k]})),f=re=>ds.find(d=>re.test(d.h)),vD=f(/vari[aá]vel/i),gD=f(/brasil|unidade da federa/i),pD=f(/produto/i),o={};
+ R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;const n=r[vD.n].toLowerCase().replace(/\s*\(.*\)/,"").trim();((o[n]??={})[gD?r[gD.n]:"Brasil"]??={})[pD?r[pD.n]:""]=num(r.V)});
+ return o;
+}
+function mergeAlt(X,o,lab){
+ if(!o)return;let any=false;
+ X.order.forEach(k=>{const v=X.vars[k],a=o[v.n.toLowerCase().replace(/\s*\(.*\)/,"").trim()];if(!a)return;
+  for(const g in a){const t=((v.g[g]??={})[lab]??={}),ex={};Object.values(v.g[g]).forEach(yy=>Object.keys(yy).forEach(p=>ex[nice(p).toLowerCase()]=p));
+   for(const p in a[g]){const key=ex[nice(p).toLowerCase()]||p;if(t[key]==null&&a[g][p]!=null){t[key]=a[g][p];any=true}}}});
+ if(any&&!X.years.includes(lab))X.years.push(lab);
+}
+async function goProg(){
+ msg("🔄 Consultando o prognóstico do LSPA…");$("out").hidden=true;$("pg").hidden=true;$("ufw").hidden=true;S.dg=[];
+ try{
+  const cl=(await desc("7832"))||[];await fill("7832",cl);
+  const pc=cl.find(c=>/produto/i.test(c.n))||[...cl].sort((a,b)=>b.cats.length-a.cats.length)[0],ac=cl.find(c=>c!==pc&&/ano|safra/i.test(c.n));
+  if(!pc)throw new Error("classificação de produtos da tabela 7832 não encontrada");
+  const lst=pc.cats.filter(c=>!/^total/i.test(c.n)).slice(0,60).map(c=>[nice(c.n),emo(c.n),c.id]);
+  if(!lst.length)throw new Error("sem produtos na tabela 7832");
+  if(S.tile>=lst.length)S.tile=0;drawTiles(lst);
+  const q=(n,tr,pr)=>`https://apisidra.ibge.gov.br/values/t/7832/n${n}/${tr}/v/all/p/last%20${ac?1:2}`+cl.map(c=>{const k=c===pc?pr:c===ac?"all":(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+  const RJ=await J(q(S.lvl,"all",lst[S.tile][2])),A=pp(RJ);
+  S.dg.push("Produto: "+lst[S.tile][0]+" (id "+lst[S.tile][2]+")","URL: "+q(S.lvl,"all",lst[S.tile][2]),"Classificações: "+cl.map(c=>c.n+" #"+c.id+" ("+c.cats.length+" cat.)").join("; "),"Linhas: "+(RJ.length-1)+" | Período: "+A.per,"Anos da safra: "+A.years.join(" | "),"Variáveis: "+A.order.map(k=>A.vars[k].n).join(" | "),"Amostra: "+JSON.stringify(RJ.slice(0,3)));
+  const pY=(pyr(A.per)||new Date().getFullYear())+1,lab=A.years.find(y=>pyr(y)===pY)||"Safra "+pY;
+  if(!A.order.some(k=>Object.values(A.vars[k].g).some(gv=>Object.values(gv[lab]||{}).some(v=>v!=null)))){try{const o=await alt7878(S.lvl,"all",lst[S.tile][0]);S.dg.push("Tabela 7878: "+(o?Object.keys(o).length+" variáveis encontradas":"produto não encontrado ou sem dados"));mergeAlt(A,o,lab)}catch(e){S.dg.push("Tabela 7878 erro: "+e.message)}}
+  if(S.lvl==="3"&&(!S.ter||!A.codes[S.ter]))S.ter=tpg(A);
+  let B=null;try{B=pp(await J(q(S.lvl,S.lvl==="1"?"all":A.codes[S.ter],"all")))}catch(e){}
+  if(B){try{mergeAlt(B,await alt7878(S.lvl,S.lvl==="1"?"all":A.codes[S.ter],null),lab)}catch(e){}}
+  S.pgA=A;S.pgB=B;S.pgN=lst[S.tile];S.t="7832";S.url=q(S.lvl,"all",lst[S.tile][2]);
+  renderProg();msg("✅ Atualizado em "+new Date().toLocaleString("pt-BR"));
+ }catch(e){S.dg.push("ERRO: "+e.message+" @ "+String(e.stack||"").split("\n").slice(1,3).join(" / "));msg("Não foi possível carregar o prognóstico ("+e.message+"). Veja o diagnóstico técnico abaixo.",1)}
+ showDiag();$("src").innerHTML=S.url?`Fonte: IBGE, SIDRA, tabela 7832 (LSPA – Prognóstico da safra). <a href="${S.url}" target="_blank" rel="noopener">Resposta da API</a> · <a href="https://sidra.ibge.gov.br/tabela/7832" target="_blank" rel="noopener">Abrir no SIDRA</a>`:"";
+}
+function renderProg(){
+ const A=S.pgA,B=S.pgB,ys=A.years.map(n=>({n,y:pyr(n)})).sort((a,b)=>a.y-b.y),ter0=S.lvl==="1"?"Brasil":S.ter,hv=y=>A.order.some(k=>{const x=A.vars[k].g[ter0]&&A.vars[k].g[ter0][y.n];return x&&Object.values(x).some(v=>v!=null)}),yd=ys.filter(hv),cy=yd.length?yd:ys,cur=cy[cy.length-1],prev=cy[cy.length-2],miss=ys[ys.length-1].n!==cur.n;
+ const isP=cur.y>(pyr(A.per)||new Date().getFullYear()),ter=S.lvl==="1"?"Brasil":S.ter,nm=S.pgN,lb=isP?"Prognóstico":"Estimativa",py=prev?prev.y:"";
+ const val=(o,y,g=ter)=>{const x=o&&y&&o[g]&&o[g][y];return x?Object.values(x)[0]:null};
+ const dl=(a,b)=>a!=null&&b?(a/b-1)*100:null,dd=x=>x==null?"–":`<span class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${Math.abs(x).toLocaleString("pt-BR",{maximumFractionDigits:2})}%</span>`;
+ const bar=(w,c)=>`<div style="background:var(--bd);border-radius:5px;height:8px"><i style="display:block;height:8px;border-radius:5px;background:${c};width:${w}%"></i></div>`;
+ let h=`<div class="card fact"><b>🔮 ${lb} da safra ${cur.y}</b> — ${nm[1]} ${esc(nm[0])} · ${esc(ter)}<div class="s">LSPA de ${esc(A.per)} · comparação com a safra ${py}${miss?" · o IBGE não divulgou prognóstico para este produto; exibindo a safra "+cur.y:(isP?"":" · o prognóstico da próxima safra ainda não foi divulgado")}</div></div><div class="grid">`;
+ A.order.forEach(k=>{const v=A.vars[k],c=val(v.g,cur.n),p=prev?val(v.g,prev.n):null,mx=Math.max(c||0,p||0)||1;
+  h+=`<div class="k on"><small>${esc(v.n)}${v.u?" ("+esc(v.u)+")":""}</small><div class="v">${cp(c)}</div><div class="s"><b>${lb} ${cur.y}</b></div><div class="d">${dd(dl(c,p))} vs. safra ${py}</div><div class="s" style="margin-top:8px">Safra ${py}: ${cp(p)}</div>${bar((p||0)/mx*100,"#9aa59d")}<div class="s" style="margin-top:6px">${lb} ${cur.y}: ${cp(c)}</div>${bar((c||0)/mx*100,"var(--ac)")}</div>`});
+ h+="</div>";
+ if(B&&prev){const kp=B.order.find(k=>PR.test(B.vars[k].n)),ka=B.order.find(k=>/plantada/i.test(B.vars[k].n));
+  const P=(k,y)=>(k&&B.vars[k].g[ter]&&B.vars[k].g[ter][y])||{},pc=P(kp,cur.n),names=Object.keys(pc).filter(n=>!/^total/i.test(n)).sort((a,b)=>(pc[b]??-1)-(pc[a]??-1));
+  const col=(k,l)=>k?`<th>${l} ${prev.y}<br><small>${esc(B.vars[k].u||"")}</small></th><th>${l} ${cur.y}</th><th>Var.</th>`:"";
+  const cells=(k,n)=>{if(!k)return"";const a=P(k,prev.n)[n],b=P(k,cur.n)[n];return `<td>${fm(a)}</td><td>${fm(b)}</td><td>${dd(dl(b,a))}</td>`};
+  h+=`<div class="card"><h2>Principais produtos — safra ${cur.y} vs. ${prev.y}</h2><div class="s">${esc(ter)} · ${lb.toLowerCase()} de ${esc(A.per)}</div><div class="sc"><table><tr><th>Produto</th>${col(kp,"Produção")}${col(ka,"Área plantada")}</tr>${names.map(n=>`<tr><td>${emo(n)} ${esc(n)}</td>${cells(kp,n)}${cells(ka,n)}</tr>`).join("")}</table></div></div>`}
+ if(S.lvl==="3"){const kp=A.order.find(k=>PR.test(A.vars[k].n))||A.order[0],v=A.vars[kp];
+  const rk=Object.keys(v.g).map(g=>({g,c:val(v.g,cur.n,g),p:prev?val(v.g,prev.n,g):null})).filter(x=>x.c!=null).sort((a,b)=>b.c-a.c),mx=rk.length?rk[0].c||1:1;
+  h+=`<div class="card"><h2>Ranking das UFs — ${esc(v.n)} (${cur.y})</h2><div class="s">${esc(nm[0])} · ${esc(v.u||"")} · clique para ver a UF</div>${rk.map(x=>`<div class="rk" style="grid-template-columns:34px 1fr 170px" data-n="${esc(x.g)}"><b>${SG[x.g]||esc(x.g)}</b><div><i style="width:${Math.max(2,x.c/mx*100)}%"></i></div><span>${cp(x.c)} ${dd(dl(x.c,x.p))}</span></div>`).join("")}</div>`}
+ const pg=$("pg");pg.innerHTML=h;pg.hidden=false;
+ pg.querySelectorAll(".rk").forEach(e=>e.onclick=()=>{S.ter=e.dataset.n;go()});
+ $("ufw").hidden=S.lvl!=="3";if(S.lvl==="3")$("uf").innerHTML=Object.keys(A.codes).sort((a,b)=>a.localeCompare(b,"pt")).map(n=>`<option value="${esc(n)}"${n===S.ter?" selected":""}>${esc(n)}</option>`).join("");
+}
+let DT=0;
+const defc=c=>c.cats.find(x=>/^total/i.test(x.n))||c.cats[0];
+async function loadDetail(){
+ const tk=++DT,box=$("det");box.innerHTML="";
+ if(S.tab!=="pec"||!S.srcs||!S.data)return;
+ const out=(await Promise.all(S.srcs.map(s=>detail1(s.cl,s.t)))).flat();
+ if(tk===DT)box.innerHTML=out.join("");
+}
+async function detail1(CL,TB){
+ const d=S.data,cls=CL.filter(c=>/inspe|rebanho|categoria|esp[eé]cie|tipo|proced|m[eé]todo/i.test(c.n)&&!/refer[eê]ncia/i.test(c.n)&&c.cats.length>1);
+ const tr=S.lvl==="1"?"all":d.codes[S.ter];if(!cls.length||!tr)return;
+ const cs=t=>CL.map(c=>{const k=c===t?"all":(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+ const out=await Promise.all(cls.map(async c=>{try{return tbl(c,await J(`https://apisidra.ibge.gov.br/values/t/${TB}/n${S.lvl}/${tr}/v/all/p/last%201${cs(c)}`))}catch(e){return""}}));
+ return out;
+}
+function tbl(c,j){
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
+ const tm=/^(m[eê]s|trimestre|semestre|ano|per)/i,vD=ds.find(x=>/vari[aá]vel/i.test(x.h)),tD=ds.find(x=>tm.test(x.h)),
+ cD=ds.filter(x=>x!==vD&&x!==tD&&!/brasil|unidade da federa/i.test(x.h)).sort((a,b)=>new Set(R.map(r=>r[b.c])).size-new Set(R.map(r=>r[a.c])).size)[0];
+ if(!cD||!vD)return"";
+ const by={},u={};R.forEach(r=>{(by[r[cD.n]]??={})[r[vD.n]]=num(r.V);u[r[vD.n]]=r.MN});
+ const vn=Object.keys(u).filter(n=>!/percentual/i.test(n)&&!/percentual|%/i.test(u[n]||""));
+ const kc=vn.find(n=>/abatid/i.test(n)),kp=vn.find(n=>/peso total/i.test(n));
+ const rk=n=>/informantes/i.test(n)?3:/peso total/i.test(n)?1:0;vn.sort((a,b)=>rk(a)-rk(b));
+ if(kc&&kp){vn.splice(vn.indexOf(kp)+1,0,"__pm");u.__pm="Quilogramas por cabeça"}
+ const val=(r,n)=>n==="__pm"?(r[kc]?r[kp]/r[kc]:null):r[n];
+ const cats=Object.keys(by),tot=cats.find(x=>/^total/i.test(x)),rows=cats.filter(x=>x!==tot&&!/vitel/i.test(x)).sort((a,b)=>(by[b][vn[0]]??-1)-(by[a][vn[0]]??-1));
+ if(tot)rows.push(tot);
+ const T=tot?by[tot][vn[0]]:rows.reduce((a,x)=>a+(by[x][vn[0]]||0),0);
+ const th=vn.map(n=>`<th>${n==="__pm"?"Peso médio da carcaça":esc(n)}<br><small>${esc(u[n]||"")}</small></th>`).join("");
+ const body=rows.map(x=>{const v=by[x][vn[0]],p=T&&v!=null?v/T*100:null;
+  return `<tr${x===tot?' style="font-weight:700"':""}><td>${esc(x)}</td>${vn.map(n=>`<td>${fm(val(by[x],n))}</td>`).join("")}<td><span class="sb" style="width:${p?Math.max(2,p*.6):0}px"></span>${p==null?"–":p.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%"}</td></tr>`}).join("");
+ const per=tD&&R[0]?R[0][tD.n]:"",ter=S.lvl==="1"?"Brasil":S.ter;
+ return `<div class="card"><h2>Por ${esc(c.n.charAt(0).toLowerCase()+c.n.slice(1))}</h2><div class="s">${esc(per)} · ${esc(ter)} · participação calculada sobre “${esc(vn[0])}”</div><div class="sc"><table><tr><th>${esc(c.n)}</th>${th}<th>Participação</th></tr>${body}</table></div></div>`;
+}
+function tp(v,last){let b=null,m=-1;for(const g in v.s){const x=v.s[g][last];if(x!=null&&x>m){m=x;b=g}}return b||Object.keys(v.s)[0]}
+function spark(s){if(s.length<2)return"";const mn=Math.min(...s.map(x=>x.v)),mx=Math.max(...s.map(x=>x.v)),r=(mx-mn)||1;
+ return`<svg viewBox="0 0 100 26" preserveAspectRatio="none" style="margin-top:6px;height:34px"><polyline vector-effect="non-scaling-stroke" fill="none" stroke="var(--ac)" stroke-width="2" points="${s.map((x,i)=>(i*100/(s.length-1)).toFixed(1)+","+(24-(x.v-mn)/r*22).toFixed(1)).join(" ")}"/></svg><div class="s" style="display:flex;justify-content:space-between;font-size:.72rem"><span>${esc(s[0].n)}</span><span>${esc(s[s.length-1].n)}</span></div>`}
+function area(s,u,nm){
+ const p=s.filter(x=>x.v!=null);if(!p.length)return'<p class="s">Sem valores para esta seleção.</p>';
+ const W=720,Hh=270,L=58,R=14,T=28,B=46,mn=Math.min(0,...p.map(x=>x.v)),mx=Math.max(...p.map(x=>x.v))||1;
+ const X=i=>L+(s.length>1?i*(W-L-R)/(s.length-1):0),Y=v=>T+(Hh-T-B)*(1-(v-mn)/((mx-mn)||1));
+ let o=`<svg viewBox="0 0 ${W} ${Hh}"><defs><linearGradient id="gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".45"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>`;
+ for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v);o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--bd)"/><text class="t" x="${L-6}" y="${y+4}" text-anchor="end">${ci(v,nm)}</text>`}
+ const mc=Math.max(...s.map(x=>x.n.length)),nl=Math.max(2,Math.floor((W-L-R)/(mc*6.4+22))),st=Math.ceil((s.length-1)/(nl-1))||1;s.forEach((x,i)=>{if((s.length-1-i)%st===0)o+=`<text class="t" x="${X(i)}" y="${Hh-24}" text-anchor="${i===0?"start":i===s.length-1?"end":"middle"}">${esc(x.n.replace(/ de /g," "))}</text>`});
+ const pts=s.map((x,i)=>x.v==null?null:[X(i),Y(x.v)]).filter(Boolean);
+ o+=`<polygon fill="url(#gr)" points="${pts[0][0]},${Y(mn)} ${pts.map(q=>q.join(",")).join(" ")} ${pts[pts.length-1][0]},${Y(mn)}"/><polyline fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" points="${pts.map(q=>q.join(",")).join(" ")}"/>`;
+ s.forEach((x,i)=>{if(x.v!=null)o+=`<circle cx="${X(i)}" cy="${Y(x.v)}" r="4" fill="var(--card)" stroke="var(--ac)" stroke-width="2.5"><title>${esc(x.n)}: ${fm(x.v)} ${esc(u||"")}</title></circle>`});
+ o+=`<text class="t" x="${L}" y="9" font-weight="700">Unidade de medida: ${esc(u||"—")}</text>`;const e=pts[pts.length-1];return o+`<text x="${e[0]}" y="${e[1]<42?e[1]+22:e[1]-10}" text-anchor="end" font-size="12" font-weight="700" fill="var(--fg)">${ci(p[p.length-1].v,nm)}</text></svg>`;
+}
+async function save(n,d,ty){try{const x=await claude.use("downloads");if(x){await x.save({filename:n,data:new Blob([d],{type:ty})});return}}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([d],{type:ty}));a.download=n;a.click()}
+$("csv").onclick=()=>{const R=S.raw,H=R[0],k=Object.keys(H),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';save("sidra-"+S.t+".csv","\ufeff"+[k.map(x=>q(H[x])).join(";"),...R.slice(1).map(r=>k.map(x=>q(r[x])).join(";"))].join("\n"),"text/csv")};
+(async()=>{try{if(window.claude){const x=await claude.use("downloads");if(x){$("dl").hidden=false;$("dl").onclick=()=>save("agro-em-numeros.html","<!doctype html>\n"+document.documentElement.outerHTML,"text/html")}}}catch(e){}})();
+go();
+</script></body></html>
