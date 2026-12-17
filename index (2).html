@@ -1,0 +1,65 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro nos estados</title><style>
+body{font:16px system-ui,sans-serif;margin:0;background:#F6F2E8;color:#1F2A24}main{max-width:900px;margin:auto;padding:20px}
+h1{color:#123C2B}select,input{font:inherit;padding:10px;border:1px solid #9BBBA8;border-radius:6px;margin:0 6px 10px 0}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+#mapa{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-self:start}
+#mapa button{aspect-ratio:1;border:0;border-radius:6px;font-weight:700;cursor:pointer}
+#mapa button[aria-pressed=true]{outline:3px solid #E0A526}
+li{list-style:none;padding:8px 0;border-bottom:1px solid #DED6C4}ul{padding:0}small{display:block;color:#5C685F}
+article{background:#fff;border:1px solid #DED6C4;border-radius:10px;padding:14px;break-inside:avoid}article h3{margin:0 0 8px}svg{width:100%}article li{list-style:decimal inside}button{font:inherit;cursor:pointer}#rel{margin-top:14px}@media print{#q,#k,#mapa,button{display:none}}
+header{background:#123C2B;color:#fff;padding:18px;border-radius:10px;margin:18px 0}header h3{margin:4px 0 12px;font-size:22px}header small{color:#CFE3D6}.nums{display:flex;flex-wrap:wrap;gap:22px}strong{display:block;font-size:24px}em{font-style:normal;font-weight:700;color:#2E8558}em.dn{color:#B4462B}header em{color:#9FE0B8}header em.dn{color:#FFB29E}.mm{width:130px;display:block;margin:0 auto 10px}.br{display:grid;grid-template-columns:1fr 70px auto;gap:8px;align-items:center;font-size:13px;padding:3px 0}.br i{background:#EFE9DA;height:8px;display:block}.br u{display:block;height:8px;background:#73B58F}.br.eu{font-weight:700}.br.eu u{background:#E0A526}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style></head><body><main><h1>Como está o seu estado?</h1>
+<input id="q" type="search" placeholder="Buscar estado" aria-label="Buscar estado"><select id="k" aria-label="Indicador"></select>
+<div class="c"><div id="mapa"></div><div id="inf" aria-live="polite">Carregando…</div></div>
+<p><small>Fonte: IBGE/SIDRA. Tom mais escuro indica volume maior; cinza, sem valor.</small></p><p><button id="brb">Ver o Brasil</button> <a href="agro.html">Painel Agro em Números</a></p><h2 id="tit"></h2><button onclick="print()">Imprimir ou salvar em PDF</button><div id="rel"></div></main><script>
+const P={11:['RO',1,2],12:['AC',0,2],13:['AM',1,1],14:['RR',2,0],15:['PA',3,1],16:['AP',4,0],17:['TO',3,2],21:['MA',4,1],22:['PI',4,2],23:['CE',5,1],24:['RN',6,1],25:['PB',6,2],26:['PE',5,2],27:['AL',6,3],28:['SE',5,3],29:['BA',4,3],31:['MG',4,4],32:['ES',5,4],33:['RJ',4,5],35:['SP',3,5],41:['PR',3,6],42:['SC',3,7],43:['RS',2,8],50:['MS',2,4],51:['MT',2,3],52:['GO',3,4],53:['DF',3,3]};
+const $=i=>document.getElementById(i),cor=['#E0F0E6','#B3D9C2','#73B58F','#2E8558','#0F4D30'];
+let D,sel=31;
+const per=d=>(d.mensal?d.periodo.slice(4)+'/':Number(d.periodo.slice(4))+'º tri/')+d.periodo.slice(0,4);
+const fm=(n,c=0)=>n.toLocaleString('pt-BR',{maximumFractionDigits:c});
+const KEYS=['graos','area','rend','bov','sui','fra','lei','ovo','couro'];
+function graf(s){if(!s||s.length<2)return'';const v=s.map(p=>p[1]),a=Math.min(...v),b=Math.max(...v),pt=v.map((y,i)=>(5+i*290/(v.length-1))+','+(55-(b>a?(y-a)/(b-a):.5)*50)).join(' ');
+ const r=p=>p.slice(4)+'/'+p.slice(2,4);return`<svg viewBox="0 0 300 60" role="img" aria-label="Evolução"><polyline points="${pt}" fill="none" stroke="#2E8558" stroke-width="2.5"/></svg><small>${r(s[0][0])} a ${r(s.at(-1)[0])} · mínimo ${fm(a)} · máximo ${fm(b)}</small>`}
+const nm=id=>P[id][0];
+function mini(u){const o=Object.keys(u).sort((a,b)=>u[a].valor-u[b].valor);
+ return'<svg class="mm" viewBox="0 0 70 90" role="img" aria-label="Mapa">'+Object.entries(P).map(([id,[s,x,y]])=>{const p=o.indexOf(id);return`<rect x="${x*10}" y="${y*10}" width="9" height="9" rx="1.5" fill="${p<0?'#D8D8D4':cor[Math.floor(p*5/o.length)]}" ${id==sel?'stroke="#E0A526" stroke-width="2"':''}><title>${s}</title></rect>`}).join('')+'</svg>'}
+function barras(u){const o=Object.keys(u).sort((a,b)=>u[b].valor-u[a].valor),top=o.slice(0,5);if(o.indexOf(String(sel))>4)top.push(String(sel));
+ return top.map(id=>`<div class="br${id==sel?' eu':''}"><span>${o.indexOf(id)+1}º ${nm(id)}</span><i><u style="width:${u[id].valor/u[o[0]].valor*100}%"></u></i><b>${fm(u[id].valor)}</b></div>`).join('')}
+const seta=v=>v==null?'':`<em class="${v<0?'dn':'up'}">${v<0?'▼':'▲'} ${fm(Math.abs(v),1)}%</em>`;
+function brasil(){
+ $('tit').textContent='Brasil';
+ $('rel').innerHTML='<div class="c">'+KEYS.filter(k=>D[k]&&D[k].br).map(k=>{const d=D[k],v=d.br;return`<article><h4>${d.titulo}</h4><strong>${fm(v.valor)}</strong><small>${d.unidade} · ${per(d)}</small> ${seta(v.var)}${graf(v.serie)}${k==='rend'?'':mini(d.ufs)+barras(d.ufs)}</article>`}).join('')+'</div>';
+ $('tit').scrollIntoView()}
+function informativo(){
+ const grupo=(titulo,keys,extra)=>{const ks=keys.filter(k=>D[k]&&D[k].ufs[sel]);if(!ks.length)return'';
+  let h=`<header><small>Fonte: IBGE/SIDRA · ${per(D[ks[0]])}</small><h3>${titulo} · ${$('tit').textContent}</h3><div class="nums">`+ks.map(k=>{const d=D[k],v=d.ufs[sel];return`<div><small>${d.titulo}</small><strong>${fm(v.valor)}</strong><small>${d.unidade}</small> ${seta(v.var)}</div>`}).join('')+'</div></header>';
+  h+=extra+'<div class="c">';
+  for(const k of ks){const d=D[k],v=d.ufs[sel],p=D['p'+k],w=p&&p.ufs[sel];
+   h+=`<article><h4>${d.titulo}</h4>`+(k==='rend'?'':mini(d.ufs))+barras(d.ufs)+(d.brasil&&k!=='rend'?`<p>Participação no país: <b>${fm(v.valor/d.brasil*100,1)}%</b></p>`:'')+(w&&p.periodo===d.periodo?`<p>Peso médio da carcaça: <b>${fm(w.valor/v.valor,1)} kg</b></p>`:'')+graf(v.serie)+'</article>'}
+  return h+'</div>'};
+ const l=(D.lavouras&&D.lavouras[sel])||[];let x='';
+ if(l.length){const dest=l.filter(c=>c[4]<=3||c[3]>8),muda=l.filter(c=>c[2]!=null).sort((a,b)=>Math.abs(b[2])*b[1]-Math.abs(a[2])*a[1]).slice(0,5);
+  const li=c=>`<li>${c[0]}: <b>${fm(c[1])} t</b> ${seta(c[2])}<small>${c[4]}º no país${c[3]==null?'':', '+fm(c[3],1)+'% do total'}</small></li>`;
+  x=`<div class="c"><article><h4>Onde o estado se destaca</h4><ul>${dest.map(li).join('')||'<li>Sem lavoura entre as três primeiras ou acima de 8%.</li>'}</ul></article><article><h4>Para onde a safra andou</h4><ul>${muda.map(li).join('')}</ul></article></div>`}
+ $('rel').innerHTML=grupo('Agricultura',['graos','area','rend'],x)+grupo('Pecuária',['bov','sui','fra','lei','ovo','couro'],'')}
+function el(t,x){const e=document.createElement(t);e.textContent=x;return e}
+function draw(){
+ const k=$('k').value,u=D[k].ufs,ord=Object.keys(u).sort((a,b)=>u[a].valor-u[b].valor);
+ $('mapa').replaceChildren(...Object.entries(P).map(([id,[s,x,y]])=>{const b=el('button',s),p=ord.indexOf(id),q=p<0?-1:Math.floor(p*5/ord.length);
+  b.style.cssText=`grid-column:${x+1};grid-row:${y+1};background:${q<0?'#D8D8D4':cor[q]};color:${q>2?'#fff':'#1F2A24'}`;
+  b.setAttribute('aria-pressed',id==sel);b.onclick=()=>{sel=id;draw()};return b}));
+ const ul=el('ul','');let nome=P[sel][0];
+ for(const d of ['graos','bov','sui','fra','lei','ovo'].map(k=>D[k])){const v=d.ufs[sel],li=el('li',d.titulo+': ');
+  if(v){nome=v.nome;const pos=Object.values(d.ufs).filter(o=>o.valor>v.valor).length+1;
+   li.append(el('b',v.valor.toLocaleString('pt-BR')+' '+d.unidade),el('small',[v.var==null?'':(v.var>0?'+':'')+v.var.toLocaleString('pt-BR')+'% em um ano',pos+'º no país',per(d)].filter(Boolean).join(' · ')))}
+  else li.append(el('b','sem valor'));ul.append(li)}
+ $('inf').replaceChildren(el('h2',nome),ul);$('tit').textContent=nome;informativo()}
+fetch('dados.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
+ for(const k of KEYS)if(D[k])$('k').add(new Option(D[k].titulo,k));
+ $('k').onchange=draw;
+ const n=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+ $('q').oninput=e=>{const q=n(e.target.value.trim()),todos=Object.assign({},...KEYS.map(k=>D[k]&&D[k].ufs));
+  const f=Object.keys(P).find(i=>n(P[i][0])===q)||Object.keys(todos).find(i=>q.length>2&&n(todos[i].nome).startsWith(q));if(f){sel=f;draw()}};
+ $('brb').onclick=brasil;draw()}).catch(()=>$('inf').textContent='Os dados ainda não estão disponíveis.');
+</script></body></html>
