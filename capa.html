@@ -145,9 +145,15 @@ const MAPAS=[
 const BASE={safra:'Mensal · novembro de 2026',bov:'Trimestral · 3º tri de 2026 (jul a set)',sui:'Trimestral · 3º tri de 2026 (jul a set)',pam:'Anual · 2025',ppm:'Anual · 2025',pevs:'Anual · 2025',milho:'Semestral · 1º sem. de 2026 (em 30/06)',cap:'Semestral · 1º sem. de 2026 (em 30/06)'};
 const FRASE={safra:['Safra de grãos','milhões de t'],prog:['Prognóstico de grãos','milhões de t'],area:['Área plantada','milhões de ha'],bov:['Abate de bovinos','milhões de cabeças'],sui:['Abate de suínos','milhões de cabeças'],fra:['Abate de frangos','bilhão de cabeças'],leite:['Leite adquirido','bilhões de litros'],preco:['Preço do leite ao produtor','por litro'],ovos:['Produção de ovos','bilhão de dúzias'],couro:['Couro adquirido por curtumes','milhões de peças'],pam:['Valor da produção agrícola','bilhões'],ppm:['Rebanho bovino','milhões de cabeças'],pevs:['Valor da produção florestal','bilhões'],cap:['Capacidade de armazenagem','milhões de t'],milho:['Estoque de milho','milhões de t'],soja:['Estoque de soja','milhões de t']};
 const DA_ABA=[['safra','bov','pam','ppm','pevs','cap'],['safra','prog','area'],['bov','sui','fra','leite','preco','ovos','couro'],['pam','ppm','pevs'],['cap','milho','soja']];
+// recordes: compara o último dado com toda a série do IBGE
+const REC={};const serie=async q=>(await ped(q)).map(x=>[x.D3C,Number(x.V)]).filter(x=>x[1]>0).sort((a,b)=>a[0].localeCompare(b[0]));
+const RECORDES=[['bov','t/1092/n1/1/v/284/p/all/c12716/115236/c18/992/c12529/118225'],['sui','t/1093/n1/1/v/284/p/all/c12716/115236/c12529/118225'],['fra','t/1094/n1/1/v/284/p/all/c12716/115236/c12529/118225'],['leite','t/1086/n1/1/v/282/p/all/c12716/115236/c12529/118225'],['ovos','t/7524/n1/1/v/29/p/all/c12716/115236/c1835/72208'],['couro','t/1089/n1/1/v/2417/p/all/c12716/115236'],['ppm','t/3939/n1/1/v/105/p/all/c79/2670'],['pam','t/5457/n1/1/v/215/p/all/c782/0']].map(([k,q])=>async()=>{const s=await serie(q);if(s.length<2)return;const u=s[s.length-1],antes=s.slice(0,-1);
+ if(k=='pam'){if(antes.filter(x=>x[0]>='1994').every(x=>x[1]<u[1]))REC[k]='O maior desde o Plano Real, em valores nominais.'}
+ else if(antes.every(x=>x[1]<u[1]))REC[k]='<b>Recorde</b> da série iniciada em '+s[0][0].slice(0,4)+'.';
+ else if(k=='ppm'){const m=[...antes].reverse().find(x=>x[1]<=u[1]);if(m&&u[0]-m[0]>2)REC[k]='O menor desde '+m[0]+'.'}});
 function pintaDS(){const ks=DA_ABA[atual],novo=ks.some(k=>BASE[k]&&LIVE[k]&&LIVE[k].per!=BASE[k]);
- ds.innerHTML=!novo?DS[atual].map(li).join(''):ks.filter(k=>LIVE[k]).map(k=>{const l=LIVE[k],[n,u]=FRASE[k];return li([l.x<0?R:V,`<b>${n}</b>: ${l.v} ${u}. ${cv(l.x,l.c)}.<br><small>${l.per}</small>`])}).join('')}
-async function atualiza(){Promise.allSettled(MAPAS.map(f=>f())).then(()=>{if(sel!='p'&&!tb.hidden&&tb.innerHTML){mapa();botoes()}});const r=await Promise.allSettled(TAREFAS.map(f=>f())),ok=r.filter(x=>x.status=='fulfilled').length,h=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+ ds.innerHTML=!novo?DS[atual].map(li).join(''):ks.filter(k=>LIVE[k]).map(k=>{const l=LIVE[k],[n,u]=FRASE[k];return li([l.x<0?R:V,`<b>${n}</b>: ${l.v} ${u}. ${cv(l.x,l.c)}. ${REC[k]||''}<br><small>${l.per}</small>`])}).join('')}
+async function atualiza(){Promise.allSettled(RECORDES.map(f=>f())).then(()=>pintaDS());Promise.allSettled(MAPAS.map(f=>f())).then(()=>{if(sel!='p'&&!tb.hidden&&tb.innerHTML){mapa();botoes()}});const r=await Promise.allSettled(TAREFAS.map(f=>f())),ok=r.filter(x=>x.status=='fulfilled').length,h=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
  situacao=ok==r.length?'Cartões conferidos no IBGE em '+h+'.':ok?'Parte dos cartões foi conferida no IBGE em '+h+'; os demais mostram números gravados em 22/12/2026.':'Sem conexão com o IBGE: os cartões mostram números gravados em 22/12/2026.';aplica();pintaDS()}
 
 aba(0);atualiza();
@@ -174,9 +180,9 @@ const com=Object.values(E).filter(s=>s.graos_var!=null&&s.graos>=1e6).sort((a,b)
 const F=[['#14643f',`<b>${lider('lspa')[0]}</b> colhe ${lider('lspa')[1]}% dos grãos do país na safra 2026.`],['#2c8a5b',`Entre os estados com mais de 1 milhão de toneladas, a maior alta de grãos da safra 2025 para a de 2026 é em <b>${al.nome}</b> <span class="up">(▲ ${nf(al.graos_var)}%)</span>.`]];
 if(ba.graos_var<0)F.push(['#b5432a',`A maior queda de grãos da safra 2025 para a de 2026, nesse grupo, é em <b>${ba.nome}</b> <span class="dn">(▼ ${nf(-ba.graos_var)}%)</span>.`]);
 F.push(['#2f6fb3',`<b>${lider('leite')[0]}</b> lidera o leite, com ${lider('leite')[1]}% do total no 3º tri de 2026.`],['#b7791f',`<b>${lider('ovos')[0]}</b> lidera os ovos, com ${lider('ovos')[1]}% do total no 3º tri de 2026.`]);
-F.push(['#d08c2f','O abate de <b>suínos e frangos</b> bateu, no 3º tri de 2026, o recorde da série iniciada em 1997.'],['#14643f','O valor da produção agrícola de 2025 foi o <b>maior</b> desde o Plano Real.']);
+F.push(['#d08c2f','O abate de <b>suínos e frangos</b> e a <b>produção de ovos</b> bateram, no 3º tri de 2026, o recorde das séries (abate desde 1997; ovos desde 1987).'],['#14643f','O valor da produção agrícola de 2025 foi o <b>maior</b> desde o Plano Real, em valores nominais.']);
 const li=([c,t])=>`<li style="--c:${c}">${t}</li>`,V='#14643f',O='#d08c2f',R='#b5432a',A='#2f6fb3';
-const rec=[O,'O abate de <b>suínos e frangos</b> bateu, no 3º tri de 2026, o recorde da série iniciada em 1997.'],pam=[V,'O valor da produção agrícola de 2025 foi o <b>maior</b> desde o Plano Real.'];
+const rec=[O,'O abate de <b>suínos e frangos</b> e a <b>produção de ovos</b> bateram, no 3º tri de 2026, o recorde das séries (abate desde 1997; ovos desde 1987).'],pam=[V,'O valor da produção agrícola de 2025 foi o <b>maior</b> desde o Plano Real, em valores nominais.'];
 const DS=[[F[0],rec,pam],
 F.filter(x=>/grãos/.test(x[1])),
 [rec,[R,'O abate de <b>bovinos</b> caiu 13,4% do 3º tri de 2025 para o 3º tri de 2026.'],...F.filter(x=>/lidera/.test(x[1]))],
