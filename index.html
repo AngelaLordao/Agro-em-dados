@@ -234,6 +234,8 @@ const PREF={1092:'12529',1093:'12529',1094:'12529',1086:'12529',7524:'1835',1089
 const NC={'12716':'Mês do trimestre','12529':'Tipo de inspeção','18':'Tipo de rebanho','1835':'Finalidade','11531':'Procedência do couro','48':'Produto','782':'Produto','79':'Rebanho','80':'Produto','654':'Produto','193':'Produto','194':'Produto','734':'Espécie','162':'Produto','161':'Propriedade da empresa','163':'Atividade','166':'Tipo de armazém'};
 let tb_=6588,META=null,PERS=[],VAR_='',SEL={},comp='',ufS='',sv=0,dadosG=null,abaS=0;
 const sx=document.getElementById('sx'),rot_=(p,f)=>f=='tri'?+p.slice(4)+'ºt/'+p.slice(2,4):f=='sem'?+p.slice(4)+'ºs/'+p.slice(2,4):p.slice(0,4);
+const anoAntes=(p,f)=>f=='ano'?String(+p-1):(+p.slice(0,4)-1)+p.slice(4);
+const anterior=(p,f)=>{const y=+p.slice(0,4),n=+p.slice(4),m=f=='tri'?4:f=='sem'?2:12;return f=='ano'?null:n>1?y+String(n-1).padStart(2,'0'):(y-1)+String(m).padStart(2,'0')};
 const longo=(p,f)=>f=='tri'?+p.slice(4)+'º tri de '+p.slice(0,4):f=='sem'?+p.slice(4)+'º semestre de '+p.slice(0,4):f=='lspa'?'safra '+p.slice(0,4)+' ('+MESES[+p.slice(4)-1]+')':f=='prog'?'prognóstico de '+MESES[+p.slice(4)-1]+' de '+p.slice(0,4):p;
 async function periodosDe(t){const r=await fetch('https://servicodados.ibge.gov.br/api/v3/agregados/'+t+'/periodos');if(!r.ok)throw new Error('HTTP '+r.status);return(await r.json()).map(p=>String(p.id)).sort()}
 const METAS={};const metaDe=t=>METAS[t]||(METAS[t]=Promise.all([fetch('https://servicodados.ibge.gov.br/api/v3/agregados/'+t+'/metadados').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}),periodosDe(t)]).catch(e=>{delete METAS[t];throw e}));
@@ -262,9 +264,9 @@ async function grafico(){const me=++sv,t=tb_,[,,nome,f]=TABS.find(x=>x[1]==t),g=
  try{let ps=PERS;const u=ps[ps.length-1];
   if(f=='lspa'||f=='prog')ps=ps.filter(p=>p==u||(p.slice(4)=='12'&&p.slice(0,4)!=u.slice(0,4)));
   ps=ps.slice(f=='tri'?-20:f=='sem'?-12:-15);
-  let un='';const soma=rows=>{let s=0,n=0;for(const x of rows){const val=Number(x.V);if(isNaN(val))continue;const [a,b]=uni(t,x.MN,val);s+=a;un=b;n++}return n?s:null};
+  const comps=[anoAntes(u,f),anterior(u,f)].filter(p=>p&&PERS.includes(p));let un='';const soma=rows=>{let s=0,n=0;for(const x of rows){const val=Number(x.V);if(isNaN(val))continue;const [a,b]=uni(t,x.MN,val);s+=a;un=b;n++}return n?s:null};
   const loc=ufS?'/n3/'+UFC[ufS]:'/n1/1',base='t/'+t,vp='/v/'+VAR_,cx=META.classificacoes.find(c=>String(c.id)==comp);
-  const [rs,ru,rc]=await Promise.all([ped(base+loc+vp+'/p/'+ps.join(',')+caminho()),ped(base+'/n3/all'+vp+'/p/'+u+caminho()).catch(()=>[]),cx?ped(base+loc+vp+'/p/'+u+caminho({[cx.id]:'all'})).catch(()=>[]):Promise.resolve([])]);if(me!=sv)return;
+  const [rs,ru,rc]=await Promise.all([ped(base+loc+vp+'/p/'+[...new Set([...ps,...comps])].sort().join(',')+caminho()),ped(base+'/n3/all'+vp+'/p/'+u+caminho()).catch(()=>[]),cx?ped(base+loc+vp+'/p/'+u+caminho({[cx.id]:'all'})).catch(()=>[]):Promise.resolve([])]);if(me!=sv)return;
   const d=ps.map(p=>[p,soma(rs.filter(x=>Object.values(x).includes(p)))]),ok=d.filter(x=>x[1]!=null);
   const vn=document.querySelector('[data-k=v]').selectedOptions[0].textContent,onde=ufS?E[ufS].nome:'Brasil';
   const esc=META.classificacoes.map(c=>{const o=document.querySelector('[data-k=c'+c.id+']').selectedOptions[0];return o&&!/^total/i.test(o.textContent)?o.textContent:''}).filter(Boolean).join(' · ');
@@ -275,10 +277,10 @@ async function grafico(){const me=++sv,t=tb_,[,,nome,f]=TABS.find(x=>x[1]==t),g=
   const max=Math.max(...ok.map(x=>x[1]),0),W=1000,H=300,bw=W/d.length,pri=ok[0],fim=ok[ok.length-1];
   const col=d.map(([p,val],i)=>{if(val==null)return'';const h=max?val/max*(H-60):0,x=i*bw+bw*.15,ult=p==fim[0],top=val==max;return'<g><title>'+longo(p,f)+': '+fv(val,un)+'</title><rect x="'+x+'" y="'+(H-30-h)+'" width="'+bw*.7+'" height="'+h+'" rx="4" fill="'+(ult?'#14643f':top?'#c98a1b':'#aed0b7')+'"/>'+(ult||top?'<text x="'+Math.min(Math.max(x+bw*.35,70),W-70)+'" y="'+(H-38-h)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#17241c">'+fv(val,un)+'</text>':'')+'</g>'}).join('');
   const eixo=d.map(([p],i)=>d.length<=12||(d.length-1-i)%2==0?'<text x="'+(i*bw+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="13" fill="#5b6b61">'+rot_(p,f)+'</text>':'').join('');
-  const x=ok.length>1&&pri[1]>0?(fim[1]/pri[1]-1)*100:null;
+  const atual=soma(rs.filter(r=>Object.values(r).includes(u))),dif=atual==null?'':comps.map(c=>{const z=soma(rs.filter(r=>Object.values(r).includes(c)));return z>0?vr((atual/z-1)*100,longo(c,f)):''}).join('');
   const quando=longo(u,f);
   g.innerHTML='<p><b>'+nome+' · '+vn+(esc?' · '+esc:'')+'</b>'+(un=='R$'?' <small>(valores nominais)</small>':'')+'</p>'
-  +(ok.length?'<h3>Evolução · '+onde+'</h3><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+col+eixo+'</svg><p class="res">'+longo(fim[0],f)+': <b>'+fv(fim[1],un)+'</b>'+(x==null?'':vr(x,longo(pri[0],f)))+'<br><small>Verde escuro: o mais recente. Laranja: o maior do período.'+(f=='lspa'?' Anos anteriores: estimativa de dezembro.':'')+'</small></p>':'')
+  +(ok.length?'<h3>Evolução · '+onde+'</h3><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+col+eixo+'</svg><p class="res">'+longo(fim[0],f)+': <b>'+fv(fim[1],un)+'</b>'+dif+'<br><small>Verde escuro: o mais recente. Laranja: o maior do período.'+(f=='lspa'?' Anos anteriores: estimativa de dezembro.':'')+'</small></p>':'')
   +'<div class="dg">'+(cats.length>1?'<div><h3>Por '+(NC[cx.id]||cx.nome).toLowerCase()+' · '+onde+' · '+quando+'</h3>'+barras(cats,un)+(cats.length==12?'<small>Os 12 maiores.</small>':'')+(fora?'<small> Itens medidos em outra unidade ficam fora deste gráfico.</small>':'')+'</div>':'')
   +(ufs.length?'<div><h3>Por estado · '+quando+'</h3><div class="dm">'+document.querySelector('#map').innerHTML+'</div>'+barras(ufs.map(([k,v])=>[E[k].nome,v]).slice(0,10),un,ufS?E[ufS].nome:'')+'<small>Os '+Math.min(10,ufs.length)+' maiores entre '+ufs.length+' estados com dado divulgado.</small></div>':'')+'</div>';
   const cor=['#d9e8dc','#aed0b7','#7bb491','#44926a','#14643f'],pos=new Map(ufs.map((x,i)=>[x[0],i]));
@@ -293,16 +295,16 @@ async function umEstado(){const box=document.getElementById('pe');if(!box)return
  const u=meu,c=UFC[u];box.innerHTML='<p class="dica">Buscando no IBGE…</p>';
  const bloco=(tit,fonte,cor,per,v,un,linhas,pos,dec)=>'<article class="k" style="--c:'+cor+'"><h3>'+tit+'</h3><span class="pr">'+per+'</span><b>'+(v==null?'sem dado':dec!=null?nf(v,dec)+' '+un:fv(v,un))+'</b>'+linhas.map(l=>'<p>'+l+'</p>').join('')+(pos?'<p class="rk">'+pos+'</p>':'')+'<small>'+fonte+'</small></article>';
  const um=async(tit,fonte,cor,t,v,cl,f,op={})=>{try{const ps=await periodosDe(t),p=ps[ps.length-1],y=+p.slice(0,4),q=+p.slice(4);
-   const a=f=='prog'?null:f=='ano'?String(y-1):f=='lspa'?(y-1)+(p.slice(4)=='11'?'11':'12'):(y-1)+p.slice(4);
-   const b=f=='tri'?(q==1?(y-1)+'04':y+'0'+(q-1)):null;
+   const a=[anoAntes(p,f)].find(x=>ps.includes(x));
+   const b=[anterior(p,f)].find(x=>x&&ps.includes(x));
    const rows=await ped('t/'+t+'/n3/all/v/'+v+(op.div?','+op.div:'')+'/p/'+[a,b,p].filter((x,i,l)=>x&&l.indexOf(x)==i).join(',')+cl);
    let un='';const s=(per,uf,vv)=>{let tot=0,n=0;for(const x of rows.filter(x=>x.D1C==uf&&Object.values(x).includes(per)&&Object.values(x).includes(String(vv)))){let val=Number(x.V);if(isNaN(val))continue;let mn=x.MN;if(/c[uú]bicos/i.test(mn)){val*=0.6;mn='Toneladas'}const r=esc_(val,mn);tot+=r[0];if(String(vv)==String(v))un=r[1];n++}return n?tot:null};
    const val=(per,uf)=>{const n=s(per,uf,v);if(!op.div)return n;const d=s(per,uf,op.div);return n!=null&&d>0?n/d:null};
    const dv=(per,uf)=>{const d=s(per,uf,op.div),n=s(per,uf,v);return n!=null&&d>0?n/d:null};
    const cur=op.div?dv(p,c):val(p,c);
    const varia=(ant,txt)=>{const z=op.div?dv(ant,c):val(ant,c);return cur!=null&&z>0?cv((cur/z-1)*100,txt):null};
-   const linhas=[];if(b){const l=varia(b,'que no '+longo(b,f));if(l)linhas.push(l)}
-   if(a){const l=varia(a,f=='tri'||f=='sem'?'que no '+longo(a,f):f=='lspa'?'que a safra de '+(y-1):'que em '+(y-1));if(l)linhas.push(l)}
+   const linhas=[];if(b){const l=varia(b,f=='lspa'?'que a estimativa de '+MESES[+b.slice(4)-1]+' de '+b.slice(0,4):f=='prog'?'que o '+longo(b,f):'que no '+longo(b,f));if(l)linhas.push(l)}
+   if(a){const l=varia(a,f=='tri'||f=='sem'?'que no '+longo(a,f):f=='lspa'?'que a safra de '+(y-1):f=='prog'?'que o '+longo(a,f):'que em '+(y-1));if(l)linhas.push(l)}
    let pos='';if(!op.semPos&&cur!=null){const todos=Object.keys(SGL).map(uf=>val(p,uf)).filter(x=>x!=null&&x>0);if(cur>0)pos=(todos.filter(x=>x>cur).length+1)+'º no país, entre '+todos.length+' estados com dado divulgado'}
    const per=f=='tri'?'Trimestral · '+longo(p,f):f=='sem'?'Semestral · '+longo(p,f):f=='lspa'?'Mensal · '+MESES[q-1]+' de '+y:f=='prog'?'Safra '+(y+1)+' · prognóstico de '+MESES[q-1]+' de '+y:'Anual · '+y;
    if(op.div){return bloco(tit,fonte,cor,per,cur,op.un,linhas,'',1)}
