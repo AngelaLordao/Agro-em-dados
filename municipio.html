@@ -12,7 +12,7 @@ h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:18px 0 4px}
 .tres>div>b{display:block;font-size:clamp(28px,4vw,42px);line-height:1.1;color:var(--ouro)}.tres p{margin:4px 0 0;font-size:16px}
 main{padding:6px 20px 40px}section{margin-top:40px;border-top:6px solid var(--c);padding-top:12px}
 h2{color:var(--c);font-size:30px;margin:0}.sub{color:var(--cinza);margin:2px 0 10px;font-size:16px}
-h3{font-size:20px;margin:18px 0 4px}
+h3{font-size:20px;margin:18px 0 4px}#censo .sub a{color:#14643f;font-weight:700}
 ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--fio)}li[hidden]{display:none}
 .ic{width:76px;height:76px;border-radius:50%;background:#fff;border:3px solid var(--c);display:grid;place-items:center;font-size:40px;font-weight:400;line-height:1}.ic svg{width:1.15em;height:1.15em}
 h4{margin:0 0 6px;font-size:22px}.part{margin:2px 0 0;font-size:16px}
@@ -31,7 +31,7 @@ footer{font-size:15px;color:var(--cinza);border-top:1px solid var(--fio);padding
 <button id="cp" hidden>Copiar link</button><button id="pr" class="b2" hidden>Imprimir ou salvar em PDF</button></div>
 <h1 id="nome">Meu município</h1><p id="st">Procure um município para ver o que ele produz na lavoura, na pecuária e nas florestas.</p>
 <div class="tres" id="tres"></div></div></header>
-<main><div class="w" id="out"></div><div class="w"><footer>Página elaborada com dados públicos disponíveis no Sidra/IBGE: PAM (tabela 5457), PPM (tabelas 3939, 74 e 3940) e PEVS (tabelas 289 e 291). Não é uma publicação oficial. Valores em reais correntes, sem correção pela inflação. O abate, o couro e o leite trimestrais e o LSPA não têm resultado por município.</footer></div></main>
+<main><div class="w" id="out"></div><div class="w"><footer>Página elaborada com dados públicos disponíveis no Sidra/IBGE: PAM (tabela 5457), PPM (tabelas 3939, 74 e 3940), PEVS (tabelas 289 e 291) e Censo Agropecuário 2017 (tabelas 6753, 6851, 6857, 6869 e 6884). Não é uma publicação oficial. Valores em reais correntes, sem correção pela inflação. O abate, o couro e o leite trimestrais e o LSPA não têm resultado por município.</footer></div></main>
 <script src="desenhos.js"></script>
 <script>
 const API='https://apisidra.ibge.gov.br/values/';
@@ -87,6 +87,23 @@ async function participacao(run,c,grupos){
  const d=$('dq');d.hidden=false;
  d.innerHTML='<h2>Onde '+esc(NOMES[c])+' se destaca</h2><p class="sub">Comparação com os municípios '+DE[uf]+' '+UF[uf]+'.'+(fraco?' Este é o produto em que o município tem a maior participação no estado.':'')+(falhou?' Parte da comparação não carregou.':'')+'</p><div class="dest">'+top.map(t=>'<div><b class="ic" aria-hidden="true">'+t.ico+'</b><h4>'+esc(t.nm)+'</h4><strong>'+parte(t.s)+'</strong><p>do total do estado em '+t.ano+'</p>'+(t.p<=10||fraco?'<p>'+posicao(t.p,uf)+(fraco?', entre '+t.n+' com produção':'')+'</p>':'')+(t.nac?'<p>'+t.nac+'</p>':'')+'</div>').join('')+'</div>';
 }
+/* Censo Agropecuário 2017: quem produz e como */
+async function censo(run,c){
+ const uf=c.slice(0,2),base=t=>API+'t/'+t+'/n3/'+uf+'/n6/'+c+'/p/last%201/';
+ const busca=(t,resto)=>J(base(t)+resto).then(j=>j.slice(1)).catch(()=>null);
+ const [geral,mul,pes,tra,irr,agr]=await Promise.all([busca(6753,'v/183,184/c829/46302,46304'),busca(6753,'v/183/c12564/112635'),busca(6884,'v/185'),busca(6869,'v/1862'),busca(6857,'v/2372'),busca(6851,'v/183/c12521/111611')]);
+ if(run!==RUN)return;
+ const pega=(L,v,onde,cat)=>{const r=L&&L.find(r=>r.D1C===onde&&r.D2C===v&&(!cat||r.D4C===cat));if(!r)return{x:null,s:L?'...':'erro'};const b=String(r.V).trim(),x=b==='-'?0:Number(b);return{x:isNaN(x)?null:x,s:b}};
+ const semNumero=z=>z.s==='erro'?'não carregou':falta(z.s);
+ const est=o=>pega(geral,'183',o,'46302');
+ const num=(ico,tit,L,v,un,cat)=>{const m=pega(L,v,c,cat),e=pega(L,v,uf,cat);
+  return '<div><b class="ic" aria-hidden="true">'+ico+'</b><h4>'+tit+'</h4><strong>'+(m.x!=null?curto(m.x):semNumero(m))+'</strong><p>'+(m.x!=null?un+' em 2017':'')+'</p>'+(m.x>0&&e.x>0&&uf!=='53'?'<p>'+parte(m.x/e.x*100)+' do total do estado em 2017</p>':'')+'</div>'};
+ const pct=(ico,tit,L,v,cat)=>{const m=pega(L,v,c,cat),t=est(c),e=pega(L,v,uf,cat),te=est(uf);const ok=m.x!=null&&t.x>0;
+  return '<div><b class="ic" aria-hidden="true">'+ico+'</b><h4>'+tit+'</h4><strong>'+(ok?parte(m.x/t.x*100).replace('menos de 0,1%',m.x?'menos de 0,1%':'0%'):semNumero(m.x!=null?t:m))+'</strong>'+(ok?'<p>'+nf(m.x,0)+' de '+nf(t.x,0)+' estabelecimentos em 2017</p>':'')+(ok&&e.x!=null&&te.x>0&&uf!=='53'?'<p>No estado: '+parte(e.x/te.x*100)+' em 2017</p>':'')+'</div>'};
+ $('censo').innerHTML='<h2>Quem produz e como</h2><p class="sub">Censo Agropecuário 2017, o mais recente concluído. O próximo está previsto para 2027: <a href="https://12censoagro.ibge.gov.br/" target="_blank" rel="noopener">página do Censo 2027</a>.</p><div class="dest">'
+  +num('🏡','Estabelecimentos agropecuários',geral,'183','estabelecimentos','46302')+num('🗺️','Área dos estabelecimentos',geral,'184','hectares','46302')+num('👥','Pessoas trabalhando',pes,'185','pessoas')+num('🚜','Tratores',tra,'1862','tratores')
+  +pct('👨‍👩‍👧','Agricultura familiar',geral,'183','46304')+pct('👩‍🌾','Dirigidos por mulheres',mul,'183','112635')+pct('💧','Usam irrigação',irr,'2372')+pct('🧪','Usaram agrotóxicos',agr,'183','111611')+'</div>';
+}
 async function mostrar(c,mudaUrl){
  const run=++RUN,uf=c.slice(0,2),n=NOMES[c],sem='Nenhuma produção registrada em '+n+'.';
  $('nome').textContent=rotulo(c);$('st').textContent='Buscando os números no IBGE…';$('tres').innerHTML='';$('out').innerHTML='';$('cp').hidden=$('pr').hidden=true;$('q').value=rotulo(c);document.title=rotulo(c)+' | Agro em dados';
@@ -107,7 +124,8 @@ async function mostrar(c,mudaUrl){
  h+=secao('#46521a','Florestas','Produção da Extração Vegetal e da Silvicultura (PEVS)'+(ext?', '+ext.ano:''),
   (sil?bloco('Silvicultura (florestas plantadas)',lista(sil,'142','143',doisNiveis,null,'🌲',gs),sem):'<p>'+erro+'</p>')+
   (ext?bloco('Extração vegetal',lista(ext,'144','145',doisNiveis,null,'🌿',ge),sem):'<p>'+erro+'</p>'));
- $('out').innerHTML='<section id="dq" style="--c:#0F3D2A" hidden></section>'+h;
+ $('out').innerHTML='<section id="dq" style="--c:#0F3D2A" hidden></section>'+h+'<section id="censo" style="--c:#5b4636"><h2>Quem produz e como</h2><p class="sub">Buscando o Censo Agropecuário 2017…</p></section>';
+ censo(run,c);
  if(uf!=='53')participacao(run,c,[gp,gr,ga,gq,gs,ge]);$('st').textContent=UF[uf]+'. Cada número indica o seu período.';$('cp').hidden=$('pr').hidden=false;
  /* três destaques */
  const tot=(T,v,a)=>T&&T.o['0']?cel(T.o['0'],v,a):{x:null,s:'...'};
