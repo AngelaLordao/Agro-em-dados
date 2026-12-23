@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Agro em Números: painel das pesquisas agropecuárias</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ac:#14643f;--ink:#17241c;--mut:#5b6b61;--line:#dbe2d7;--bd:#dbe2d7;--paper:#f3f5ef}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 Archivo,"Segoe UI",system-ui,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:0 24px}
+button,select{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible,path:focus-visible{outline:3px solid #e0a82e;outline-offset:2px}
+header{background:var(--ac);color:#fff;padding:18px 0 0}
+header a{color:#fff;font-size:14px}
+header h1{font-size:clamp(34px,6vw,58px);font-stretch:118%;line-height:1;margin:14px 0 6px;letter-spacing:-.01em}
+#sub{font-size:17px;opacity:.9}
+#nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:22px}
+#nav button{border:0;background:transparent;color:#fff;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;border-top:5px solid transparent}
+#nav button:hover{background:#ffffff1f}
+#nav button[aria-pressed=true]{background:var(--paper);color:var(--k);border-top-color:var(--k)}
+.ctl{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;padding-top:20px;font-size:14px;color:var(--mut)}
+.ctl select{padding:9px 14px;border-radius:99px;border:2px solid var(--ac);background:#fff;color:var(--ink);font-weight:600;margin-left:6px}
+.ctl .acao{border:0;background:none;text-decoration:underline;color:var(--mut)}
+#tiles{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#tiles em{flex-basis:100%;font-style:normal;font-weight:700;color:var(--ac);margin-top:8px}
+#tiles button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px 7px 10px}
+#tiles i{font-style:normal;font-size:22px;line-height:1}
+#tiles button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+#tiles .mais{border-style:dashed;background:transparent;padding-left:15px}
+#msg{color:var(--mut);min-height:1.45em}#msg.err{color:#8a4b00}
+#out{transition:opacity .2s}#out.load{opacity:.45;pointer-events:none}
+section,#hl{background:#fff;border-radius:22px;padding:26px 28px;margin-bottom:16px}
+.onde{font-size:18px;font-weight:600}
+.num{font-size:clamp(58px,12vw,128px);font-weight:800;font-stretch:80%;line-height:1.02;color:var(--ac);letter-spacing:-.02em;margin:8px 0 12px}
+.num small{font-size:.22em;font-stretch:100%;letter-spacing:0;color:var(--ink);font-weight:600}
+.rot{font-size:17px;color:var(--mut);margin-bottom:14px}
+.frase{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:18px}
+.up{color:#17693b;font-weight:800}.dn{color:#8a5200;font-weight:800}
+#ind{display:flex;flex-wrap:wrap;gap:2px;background:var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
+#ind button{flex:1 1 210px;border:0;background:#fff;text-align:left;padding:16px 20px;border-bottom:5px solid transparent;display:flex;flex-direction:column;gap:2px}
+#ind button[aria-pressed=true]{border-bottom-color:var(--ac);background:color-mix(in srgb,var(--ac) 7%,#fff)}
+#ind span{font-size:13.5px;color:var(--mut);line-height:1.3}#ind b{font-size:30px;font-stretch:85%}#ind small{font-size:13px;font-weight:500;color:var(--mut);font-stretch:100%}
+#ind em{font-style:normal;font-size:13px}
+h2{font-size:24px;font-stretch:110%;line-height:1.15;margin-bottom:4px}
+.s{color:var(--mut);font-size:14px}
+.rol{overflow-x:auto;margin-top:12px}#chart svg{width:100%;min-width:620px;display:block}
+#chart rect{fill:var(--ac);opacity:.38}#chart rect.ult{opacity:1}#chart text{font-size:11.5px;text-anchor:middle;fill:var(--mut)}#chart text.v{font-weight:700;fill:var(--ink)}
+.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start;margin-top:10px}
+#map svg{width:100%;height:auto;max-height:540px}#map path{fill:#e4e9e0;stroke:#fff;stroke-width:1.2;cursor:pointer}#map path:hover,#map path.on{stroke:var(--ink);stroke-width:2.6}
+ol{list-style:none}
+.rk li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;font-size:15px}
+#rank li{cursor:pointer}.rk li.on{background:color-mix(in srgb,var(--ac) 12%,#fff);font-weight:700}
+.rk i{display:block;height:7px;border-radius:0 4px 4px 0;background:var(--ac);margin-top:3px}
+.rk strong{text-align:right}.rk small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.hb li{display:grid;grid-template-columns:minmax(110px,230px) 1fr 100px 92px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.hb li:first-child{border:0}.hb{margin-top:10px}.hb div{background:var(--paper);border-radius:6px}.hb i{display:block;height:16px;border-radius:6px;background:var(--ac)}.hb strong,.hb b{text-align:right}
+footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(--ac)}
+/* prognóstico */
+#pg .card{background:#fff;border-radius:22px;padding:22px 26px;margin-bottom:16px}
+#pg .grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}#pg .k{flex:1 1 220px;background:#fff;border-radius:18px;padding:16px 20px}#pg .k small{color:var(--mut)}#pg .k .v{font-size:34px;font-weight:800;color:var(--ac);font-stretch:85%}
+#pg .sc{overflow-x:auto;margin-top:8px}#pg table{border-collapse:collapse;width:100%;font-size:14px}#pg th,#pg td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#pg th:first-child,#pg td:first-child{text-align:left}
+#pg div.rk{display:grid;gap:8px;align-items:center;margin:6px 0;cursor:pointer}#pg div.rk i{display:block;height:10px;background:var(--ac);border-radius:4px}
+[hidden]{display:none!important}
+@media(max-width:820px){#tiles{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#tiles button{flex:none}#tiles em{display:none}#tiles.aberto{flex-wrap:wrap}.g2{grid-template-columns:1fr}section,#hl{padding:20px 16px}.w{padding:0 14px}.hb li{grid-template-columns:1fr 80px 60px}.hb div{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="w"><a href="publicacoes.html">← Informativos por estado</a><h1>Agro em Números</h1><p id="sub"></p><nav id="nav" aria-label="Pesquisa"></nav></div></header>
+<main class="w">
+<div class="ctl"><label>Lugar<select id="ter"></select></label><label id="npw">Mostrar os últimos<select id="np"></select></label><button class="acao" id="rf">Atualizar</button><button class="acao" id="csv" hidden>Baixar a série (CSV)</button></div>
+<div id="tiles"></div><div id="msg" role="status"></div>
+<div id="ufw" hidden><select id="uf"></select></div>
+<div id="pg" hidden></div>
+<div id="out" hidden>
+ <div id="hl"></div>
+ <div id="ind"></div>
+ <section><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div></section>
+ <section id="geo"><h2 id="gt"></h2><p class="s" id="gs"></p><div class="g2"><div id="map"></div><ol class="rk" id="rank"></ol></div></section>
+ <section id="mun" hidden><h2>Municípios que mais se destacam</h2><p class="s" id="ms"></p><ol class="rk" id="munl" style="margin-top:8px"></ol></section>
+ <section id="reg" hidden><h2>Grandes Regiões</h2><p class="s" id="rs"></p><ol class="hb" id="regl"></ol></section>
+ <div id="det"></div>
+</div>
+<footer><p id="src"></p><p>Página elaborada com dados públicos disponíveis no Sidra/IBGE. Não é publicação oficial do IBGE.</p></footer>
+</main>
+<script src="mapa.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const TABS={
+safra:{n:"Safra",s:"Levantamento Sistemático da Produção Agrícola (LSPA)",c:"#14643f",p:[13,25,37],tabs:["6588"],def:/cereais|grãos/i},
+pec:{n:"Pecuária trimestral",s:"Abate, leite, couro e ovos",c:"#7a4a1c",p:[9,13,21],t:[["Bovinos","🐄","1092"],["Suínos","🐖","1093"],["Frangos","🐔","1094"],["Leite","🥛","1086"],["Couro","🧥","1089",null,["1089","1088","1090"]],["Ovos de galinha","🥚","7524"]]},
+pam:{n:"Agricultura",s:"Produção Agrícola Municipal (PAM)",c:"#14576b",p:[10,20,30],tabs:["5457"],def:/^soja/i,mun:true},
+ppm:{n:"Rebanhos e produtos",s:"Pesquisa da Pecuária Municipal (PPM)",c:"#22346b",p:[10,20,30],tabs:["3939","74","3940"],def:/^bovino/i,mun:true},
+pevs:{n:"Florestas",s:"Extração vegetal e silvicultura (PEVS)",c:"#46521a",p:[10,20,30],tabs:["289","291"],def:/madeira em tora/i,mun:true,g:{"289":"Extração","291":"Silvicultura"}},
+est:{n:"Estoques",s:"Pesquisa de Estoques",c:"#3d2f66",p:[10,20],tabs:["254"],def:/total/i,mun:true},
+prog:{n:"Prognóstico",s:"Primeiras previsões para a próxima safra",c:"#14643f",p:[1]}};
+const EM=[["soja","🫘"],["milho","🌽"],["arroz","🍚"],["cafe","☕"],["cana","🎋"],["algodao","☁️"],["trigo","🌾"],["cereais","🌾"],["feijao","🫘"],["mandioca","🍠"],["laranja","🍊"],["cacau","🍫"],["fumo","🍃"],["batata","🥔"],["tomate","🍅"],["banana","🍌"],["uva","🍇"],["abacaxi","🍍"],["manga","🥭"],["melancia","🍉"],["melao","🍈"],["coco","🥥"],["cebola","🧅"],["alho","🧄"],["amendoim","🥜"],["limao","🍋"],["maca","🍎"],["pera","🍐"],["pessego","🍑"],["abacate","🥑"],["bovino","🐄"],["bubalino","🐃"],["equino","🐎"],["suino","🐖"],["caprino","🐐"],["ovino","🐑"],["galinha","🐔"],["galinaceo","🐓"],["codorna","🐦"],["leite","🥛"],["ovos","🥚"],["mel","🍯"],["la","🧶"],["casulo","🐛"],["tilapia","🐟"],["peixe","🐟"],["camarao","🦐"],["ostra","🦪"],["madeira","🪵"],["lenha","🔥"],["carvao","♨️"],["acai","🫐"],["castanha","🌰"],["pinhao","🌲"],["erva","🍵"],["borracha","⚫"],["babacu","🌴"],["palmito","🌴"],["carnauba","🌴"],["capacidade","🏚️"],["total","📦"]];
+const nice=n=>/^[\d.]+\s*cereais/i.test(n)?"Total de grãos":n.replace(/^[\d.]+\s*-?\s*/,"");
+const norm=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const emo=n=>{n=norm(n);const m=EM.find(e=>e[0].length<4?new RegExp("\\b"+e[0]+"\\b").test(n):n.includes(e[0]));return m?m[1]:"🌱"};
+const UFN={11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
+const UFS={11:"Rondônia",12:"Acre",13:"Amazonas",14:"Roraima",15:"Pará",16:"Amapá",17:"Tocantins",21:"Maranhão",22:"Piauí",23:"Ceará",24:"Rio Grande do Norte",25:"Paraíba",26:"Pernambuco",27:"Alagoas",28:"Sergipe",29:"Bahia",31:"Minas Gerais",32:"Espírito Santo",33:"Rio de Janeiro",35:"São Paulo",41:"Paraná",42:"Santa Catarina",43:"Rio Grande do Sul",50:"Mato Grosso do Sul",51:"Mato Grosso",52:"Goiás",53:"Distrito Federal"};
+const SG={};for(const k in UFS)SG[UFS[k]]=UFN[k];
+const S={tab:"safra",lvl:"1",tile:0,sub:0,np:{},ter:null,vr:null,prod:null,data:null,open:false};
+const D={},C={};
+const cp=(v)=>{if(v==null)return"–";const a=Math.abs(v),f=(x,d)=>x.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});if(a>=1e9)return f(v/1e9,a>=1e11?1:2)+" bi";if(a>=1e6)return f(v/1e6,a>=1e8?1:2)+" mi";if(a>=1e4)return f(v/1e3,1)+" mil";return v.toLocaleString("pt-BR",{maximumFractionDigits:Number.isInteger(v)?0:2})};
+const fm=v=>v==null?"–":v.toLocaleString("pt-BR",{maximumFractionDigits:2});
+const ci=(v,n)=>/informantes|estabelecimentos/i.test(n||"")?(v==null?"–":v.toLocaleString("pt-BR",{maximumFractionDigits:0})):cp(v);
+const pc1=x=>Math.abs(x).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?null:x};
+function msg(t,e){const m=$("msg");m.textContent=t;m.className=e?"err":""}
+function J(u){return C[u]??=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}})().catch(e=>{delete C[u];throw e})}
+const API="https://apisidra.ibge.gov.br/values";
+const gk=(o,re)=>{const k=Object.keys(o||{}).find(x=>re.test(x));return k?o[k]:undefined};
+async function desc(t){
+ if(t in D)return D[t];
+ try{let j=await J("https://apisidra.ibge.gov.br/DescritoresTabela/t/"+t);if(Array.isArray(j))j=j[0];
+  D[t]=(gk(j,/^classifica/i)||[]).map(c=>({id:String(gk(c,/^(id|c[oó]digo)$/i)),n:gk(c,/^(nome|descri)/i)||"",cats:(gk(c,/^categorias$/i)||[]).map(k=>({id:String(gk(k,/^(id|c[oó]digo)$/i)),n:gk(k,/^(nome|descri)/i)||""}))}));
+ }catch(e){D[t]=null}
+ return D[t];
+}
+async function fill(t,cl){
+ const em=cl.filter(c=>!c.cats.length);if(!em.length)return;
+ const j=await J(`${API}/t/${t}/n1/all/v/all/p/last%201`+em.map(c=>`/c${c.id}/all`).join("")),h=j[0],ks=Object.keys(h).filter(k=>/^D\d+N$/.test(k));
+ em.forEach(c=>{const k=ks.find(x=>h[x]===c.n)||ks.find(x=>c.n&&(h[x].includes(c.n)||c.n.includes(h[x])))||(em.length===1?ks.find(x=>!/vari|brasil|unidade|m[eê]s|trimestre|semestre|^ano|per[ií]odo/i.test(h[x])):null);
+  if(k)c.cats=[...new Map(j.slice(1).map(r=>[r[k.replace("N","C")],r[k]])).entries()].map(([id,n])=>({id,n}))});
+}
+const defc=c=>c.cats.find(x=>/^total/i.test(x.n))||c.cats[0];
+const prodC=cl=>cl.find(c=>/produto|rebanho/i.test(c.n))||cl[0];
+/* período por extenso */
+const per=n=>String(n).replace(/^(\d)º trimestre (\d{4})$/,"$1º trimestre de $2").replace(/^(\d)º semestre (\d{4})$/,"$1º semestre de $2").replace(/^([a-zç]+) (\d{4})$/,"$1 de $2");
+function proc(j,name,em){
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
+ const tD=ds.find(d=>/^(m[eê]s|trimestre|semestre|ano|per[ií]odo)/i.test(d.h))||ds[ds.length-1],vD=ds.find(d=>/vari[aá]vel/i.test(d.h)),gD=ds.find(d=>/brasil|unidade da federa|grande regi/i.test(d.h));
+ const rest=ds.filter(d=>![tD,vD,gD].includes(d)),first=rest.map(d=>R[0][d.c]);
+ const rs=R.filter(r=>rest.every((d,i)=>r[d.c]===first[i]));
+ const kind=/trimestre/i.test(tD.h)?"tri":/^m[eê]s/i.test(tD.h)?"mes":/semestre/i.test(tD.h)?"sem":"ano";
+ const tm=[...new Map(rs.map(r=>[r[tD.c],r[tD.n]])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
+ const vars={},codes={};
+ rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V)});
+ for(const k in vars){const v=vars[k];
+  if(/percentual|%/i.test(v.u||"")||/percentual do total/i.test(v.n)){delete vars[k];continue}
+  if(/mil reais/i.test(v.u||"")){v.u="R$";for(const g in v.s)for(const p in v.s[g])if(v.s[g][p]!=null)v.s[g][p]*=1000}
+  if(!Object.values(v.s).some(o=>Object.values(o).some(x=>x!=null)))delete vars[k]}
+ const kc=Object.keys(vars).find(k=>/abatid/i.test(vars[k].n)),kp=Object.keys(vars).find(k=>/peso total/i.test(vars[k].n));
+ if(kc&&kp){const o={n:"Peso médio das carcaças",u:"Quilogramas por cabeça",s:{}};
+  for(const g in vars[kp].s){o.s[g]={};for(const c in vars[kp].s[g]){const p=vars[kp].s[g][c],a=(vars[kc].s[g]||{})[c];o.s[g][c]=p!=null&&a?p/a:null}}vars.pm=o}
+ const rk=k=>{const n=vars[k].n;return /informantes/i.test(n)?9:/abatid|leite|ovos|couro|^quantidade|produzida|^produ[cç]|estocad|efetivo|capacidade/i.test(n)?0:/valor/i.test(n)?1:/peso total/i.test(n)?2:k==="pm"?3:/colhida/i.test(n)?4:/plantada/i.test(n)?5:6};
+ const order=Object.keys(vars).sort((a,b)=>rk(a)-rk(b));
+ return{name,em,tm,kind,vars,order,codes};
+}
+function mergeP(R){
+ const LB={"1088":"curtumes que compraram couro","1089":"curtumes no total","1090":"curtumes que curtiram"},vars={},tmm=new Map(),codes={};
+ R.forEach(({p,tb})=>{p.tm.forEach(([c,nm])=>tmm.set(c,nm));Object.assign(codes,p.codes);
+  p.order.forEach(k=>{const v=p.vars[k];if(tb==="1088"&&/informantes/i.test(v.n))return;vars[tb+":"+k]={...v,n:/informantes/i.test(v.n)?"Número de informantes, "+(LB[tb]||tb):v.n}})});
+ const d=R[0].p;return{...d,tm:[...tmm.entries()].sort((a,b)=>a[0]<b[0]?-1:1),vars,order:Object.keys(vars).sort((a,b)=>/informantes/i.test(vars[a].n)-/informantes/i.test(vars[b].n)),codes};
+}
+/* capacidade de armazenagem: tabela 278, soma dos tipos; convencionais vêm em m³ (x 0,6 = t) */
+async function capData(lvl,n){
+ const j=await J(`${API}/t/278/n${lvl}/all/v/153/p/last%20${n}/c166/all/c161/0/c163/0`),H=j[0],R=j.slice(1);
+ const ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)),tD=ds.find(k=>/semestre|per[ií]odo|^ano/i.test(H[k])),gD=ds.find(k=>/brasil|unidade|regi/i.test(H[k]));
+ const s={},codes={},tmm=new Map();
+ R.forEach(r=>{const v=num(r.V),g=gD?r[gD]:"Brasil",p=r[tD.replace("N","C")];codes[g]=r[gD.replace("N","C")];tmm.set(p,r[tD]);if(v==null)return;const t=r.D4C==="3066"?v*.6:v;(s[g]??={})[p]=((s[g]||{})[p]||0)+t});
+ return{name:"Capacidade de armazenagem",em:"🏚️",tm:[...tmm.entries()].sort((a,b)=>a[0]<b[0]?-1:1),kind:"sem",vars:{cap:{n:"Capacidade de armazenagem",u:"Toneladas",s}},order:["cap"],codes};
+}
+/* lista de produtos de cada pesquisa */
+const LST={};
+async function lista(k){
+ if(LST[k])return LST[k];const T=TABS[k];if(T.t)return LST[k]=T.t.map(x=>({n:x[0],em:x[1],t:x[2],mt:x[4]}));
+ let out=[];
+ for(const t of T.tabs){let cl=await desc(t);
+  if(!cl&&t==="6588"){const j=await J(`${API}/t/6588/n1/all/v/109/p/last%201/c48/all`),h=j[0],kk=Object.keys(h).find(x=>/^D\d+N$/.test(x)&&/produto/i.test(h[x]));cl=D[t]=[{id:"48",n:"Produtos",cats:[...new Map(j.slice(1).map(r=>[r[kk.replace("N","C")],r[kk]])).entries()].map(([id,n])=>({id,n}))}]}
+  cl=cl||[];await fill(t,cl);const pc=prodC(cl);if(!pc)continue;
+  pc.cats.forEach(c=>{const tot=/^total/i.test(c.n);if(tot&&k!=="est")return;out.push({n:tot?"Total geral":nice(c.n),em:tot?"📦":emo(c.n),t,cat:c.id,g:T.g&&T.g[t]})});
+ }
+ if(k==="est"){out.sort((a,b)=>(b.n==="Total geral")-(a.n==="Total geral"));out.splice(1,0,{n:"Capacidade de armazenagem",em:"🏚️",cap:true,t:"278"})}
+ if(!out.length)throw new Error("sem produtos");
+ return LST[k]=out;
+}
+async function query(it,lvl,n){
+ if(it.cap)return{d:await capData(lvl,n),cl:[],srcs:[{t:"278",cl:[]}]};
+ if(it.mt){const R=await Promise.all(it.mt.map(async t=>{const cl=(await desc(t))||[];await fill(t,cl);const cs=cl.map(c=>`/c${c.id}/${defc(c).id}`).join("");return{p:proc(await J(`${API}/t/${t}/n${lvl}/all/v/all/p/last%20${n}${cs}`),it.n,it.em),tb:t,c:cl}}));return{d:mergeP(R),srcs:R.map(r=>({t:r.tb,cl:r.c})),url:""}}
+ const cl=(await desc(it.t))||[];await fill(it.t,cl);const pc=it.cat?prodC(cl):null;
+ const cs=cl.map(c=>`/c${c.id}/${pc&&c===pc?it.cat:defc(c).id}`).join("");
+ const url=`${API}/t/${it.t}/n${lvl}/all/v/all/p/last%20${n}${cs}`;
+ const j=await J(url);if(!Array.isArray(j)||j.length<2)throw new Error("a tabela não retornou dados");
+ return{d:proc(j,it.n,it.em),cl,srcs:[{t:it.t,cl}],url};
+}
+/* variáveis de comparação: período anterior e mesmo período do ano anterior */
+function comps(d,i){
+ const code=d.tm[i][0],y=+code.slice(0,4),out=[],at=c=>d.tm.findIndex(x=>x[0]===c);
+ if(d.kind==="ano"){const a=at(String(y-1));if(a>=0)out.push({i:a,l:d.tm[a][1]})}
+ else if(d.kind==="mes"){const m=code.slice(4),a=i-1,b=at((y-1)+"12"),c=at((y-1)+m);
+  if(a>=0)out.push({i:a,l:"a estimativa de "+per(d.tm[a][1])});if(b>=0)out.push({i:b,l:"a safra de "+(y-1)});else if(c>=0)out.push({i:c,l:"a estimativa de "+per(d.tm[c][1])})}
+ else{const lag=d.kind==="tri"?4:2;if(i>0)out.push({i:i-1,l:"o "+per(d.tm[i-1][1])});if(i-lag>=0)out.push({i:i-lag,l:"o "+per(d.tm[i-lag][1])})}
+ return out;
+}
+function serie(v,g){return S.data.tm.map(([c,n])=>({c,n,v:(v.s[g]||{})[c]??null}))}
+function lastI(v,g){for(let i=S.data.tm.length-1;i>=0;i--)if((v.s[g]||{})[S.data.tm[i][0]]!=null)return i;return -1}
+const unit=u=>!u||u==="R$"?"":u.toLowerCase().replace("quilogramas por cabeça","kg por cabeça").replace("quilogramas por hectare","kg por hectare");
+const money=(v,u)=>(u==="R$"?"R$ ":"");
+function delta(a,b){return a!=null&&b?(a/b-1)*100:null}
+function arrow(x){return `<span class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${pc1(x)}</span>`}
+
+function navs(){
+ $("nav").innerHTML="";for(const k in TABS){const b=document.createElement("button");b.textContent=TABS[k].n;b.setAttribute("aria-pressed",k===S.tab);b.style.setProperty("--k",TABS[k].c);b.onclick=()=>{S.tab=k;S.tile=null;S.vr=null;S.open=false;go()};$("nav").append(b)}
+ const T=TABS[S.tab];document.documentElement.style.setProperty("--ac",T.c);$("sub").textContent=T.s;
+ $("npw").hidden=S.tab==="prog";$("np").innerHTML=T.p.map(n=>`<option value="${n}" ${(S.np[S.tab]||T.p[0])==n?"selected":""}>${n}</option>`).join("");
+ $("ter").value=S.lvl==="3"&&S.ter?S.ter:"";
+}
+function tiles(list){
+ const box=$("tiles");box.innerHTML="";box.classList.toggle("aberto",S.open);const max=14;let g=null;
+ const vis=S.open?list.map((x,i)=>i):[...new Set([...list.slice(0,max).map((x,i)=>i),S.tile])];
+ vis.forEach(i=>{const x=list[i];if(S.open&&x.g&&x.g!==g){g=x.g;box.insertAdjacentHTML("beforeend",`<em>${g}</em>`)}
+  const b=document.createElement("button");b.setAttribute("aria-pressed",i===S.tile);b.innerHTML=`<i>${x.em}</i>${esc(x.n)}`;b.onclick=()=>{S.tile=i;S.vr=null;go()};box.append(b)});
+ if(list.length>max){const b=document.createElement("button");b.className="mais";b.textContent=S.open?"Mostrar menos":`Ver todos os ${list.length}`;b.onclick=()=>{S.open=!S.open;tiles(list)};box.append(b)}
+}
+let RUN=0;
+async function go(){
+ const run=++RUN,T=TABS[S.tab];if(S.ter&&S.lvl==="1")S.ter=null;navs();$("pg").hidden=true;
+ if(S.tab==="prog"){$("out").hidden=true;$("tiles").innerHTML="";$("csv").hidden=true;S.tile=S.tile||0;return goProg()}
+ msg("Buscando no Sidra/IBGE…");$("out").classList.add("load");
+ try{
+  const lst=await lista(S.tab);if(run!==RUN)return;
+  if(S.tile==null||S.tile>=lst.length){let i=lst.findIndex(x=>T.def&&T.def.test(x.n));S.tile=i<0?0:i}
+  tiles(lst);const it=lst[S.tile],n=S.np[S.tab]||T.p[0];
+  const [br,uf,rg]=await Promise.all([query(it,"1",n),query(it,"3",n),query(it,"2",n).catch(()=>null)]);if(run!==RUN)return;
+  const main=S.lvl==="3"?uf:br;S.data=main.d;S.uf=uf.d;S.br=br.d;S.rg=rg&&rg.d;S.srcs=main.srcs;S.url=main.url;S.it=it;
+  if(S.lvl==="3"&&!S.data.order.length)S.data=br.d;
+  if(!S.data.order.length)throw new Error("o IBGE não divulga números para este produto");
+  if(!S.vr||!S.data.vars[S.vr])S.vr=S.data.order[0];
+  render();msg("");$("src").innerHTML=`Fonte: IBGE, Sidra, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no Sidra</a>`;$("out").hidden=false;$("out").classList.remove("load");
+  detalhes(run);municipios(run);
+ }catch(e){if(run!==RUN)return;$("out").hidden=true;msg("Não foi possível mostrar estes dados agora ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
+}
+function render(){
+ const d=S.data,vk=S.vr,V=d.vars[vk],g=S.lvl==="1"?"Brasil":S.ter,i=lastI(V,g);
+ $("csv").hidden=false;
+ const onde=g;
+ if(i<0){$("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}</p><p class="frase">O IBGE não tem número divulgado deste produto para ${esc(onde)}. Veja no mapa onde há produção.</p>`;$("ind").innerHTML="";$("chart").innerHTML="";$("ct").textContent=""}
+ else{
+  const code=d.tm[i][0],val=(V.s[g]||{})[code];
+  const cs=comps(d,i).map(c=>({x:delta(val,(V.s[g]||{})[d.tm[c.i][0]]),l:c.l,ant:(V.s[g]||{})[d.tm[c.i][0]]})).filter(c=>c.x!=null);
+  const share=S.lvl==="3"&&S.br.vars[vk]&&!/m[eé]di|rendimento|por |informantes/i.test(V.n+V.u)?val/((S.br.vars[vk].s.Brasil||{})[code])*100:null;
+  $("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}, ${esc(per(d.tm[i][1]))}</p>
+  <p class="num">${money(val,V.u)}${ci(val,V.n)} <small>${esc(unit(V.u))}</small></p><p class="rot">${esc(V.n)}</p>
+  <p class="frase">${cs.map(c=>`<span>${arrow(c.x)} em relação ${c.l.startsWith("a ")?"à "+c.l.slice(2):c.l.startsWith("o ")?"ao "+c.l.slice(2):"a "+c.l}</span>`).join("")}${share!=null&&share>=2?`<span><b>${pc1(share)}</b> do total do Brasil</span>`:""}</p>`;
+  $("ind").innerHTML="";d.order.forEach(k=>{const v=d.vars[k],j=lastI(v,g);if(j<0)return;const x=(v.s[g]||{})[d.tm[j][0]],c=comps(d,j).map(c=>({x:delta(x,(v.s[g]||{})[d.tm[c.i][0]]),i:c.i})).filter(c=>c.x!=null);
+   const b=document.createElement("button");b.setAttribute("aria-pressed",k===vk);
+   b.innerHTML=`<span>${esc(v.n)}</span><b>${money(x,v.u)}${ci(x,v.n)} <small>${esc(unit(v.u))}</small></b>${c.map(c=>`<em>${arrow(c.x)} vs. ${esc(per(d.tm[c.i][1]))}</em>`).join("")}`;
+   b.onclick=()=>{S.vr=k;render();municipios(RUN)};$("ind").append(b)});
+  $("ct").textContent=`Como evoluiu: ${V.n.toLowerCase()}`;
+  $("cs").textContent=`${g}${V.u?", em "+(V.u==="R$"?"reais, sem correção pela inflação":unit(V.u)):""}${d.kind==="mes"?". Cada mês é a estimativa da safra feita naquele mês.":""}`;
+  $("chart").innerHTML=colunas(serie(V,g),V);
+ }
+ mapa(V);regioes(V);
+}
+function colunas(s,V){
+ const n=s.length,W=Math.max(640,n*44),H=250,mx=Math.max(...s.map(x=>x.v||0))||1,w=(W-10)/n,passo=n>20?3:n>14?2:1;
+ const rot=c=>{const d=S.data.kind;return d==="ano"?c.c:d==="mes"?["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+c.c.slice(4)-1]+"/"+c.c.slice(2,4):+c.c.slice(4)+(d==="tri"?"º tri/":"º sem/")+c.c.slice(2,4)};
+ let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução de ${esc(V.n)}">`;
+ s.forEach((x,i)=>{const h=x.v!=null?Math.max(2,x.v/mx*180):0,X=5+i*w,show=(n-1-i)%passo===0;
+  o+=`<rect x="${X+w*.14}" y="${215-h}" width="${w*.72}" height="${h}" rx="3" class="${i===n-1?"ult":""}"><title>${per(x.n)}: ${ci(x.v,V.n)}</title></rect>`;
+  if(show){if(x.v!=null)o+=`<text x="${X+w/2}" y="${209-h}" class="v">${ci(x.v,V.n)}</text>`;o+=`<text x="${X+w/2}" y="235">${rot(x)}</text>`}});
+ return o+"</svg>";
+}
+function mapa(V){
+ const U=S.uf,vk=S.vr,Vu=U&&U.vars[vk];$("geo").hidden=!Vu;if(!Vu)return;
+ let j=-1;for(let i=U.tm.length-1;i>=0&&j<0;i--)if(Object.values(Vu.s).some(o=>o[U.tm[i][0]]!=null))j=i;
+ const code=U.tm[j][0],rk=Object.keys(Vu.s).map(n=>({n,v:Vu.s[n][code]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v),mx=rk.length?rk[0].v:1;
+ const soma=!/m[eé]di|rendimento|por |informantes/i.test(V.n+V.u),br=S.br.vars[vk]&&(S.br.vars[vk].s.Brasil||{})[code];
+ $("gt").textContent=S.lvl==="1"?"Onde está":"O estado no país";
+ $("gs").textContent=`${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(U.tm[j][1])}. Toque em um estado.`;
+ const by={};rk.forEach(x=>by[x.n]=x.v);
+ let m=`<svg viewBox="-3 3 292 291" role="img" aria-label="Mapa do Brasil por estado">`;
+ for(const c in BR){const n=UFS[c],v=by[n];m+=`<path d="${BR[c]}" data-n="${n}" class="${S.lvl==="3"&&S.ter===n?"on":""}" style="${v?`fill:var(--ac);fill-opacity:${(.18+.82*Math.sqrt(v/mx)).toFixed(2)}`:""}"><title>${n}${v?": "+ci(v,V.n):""}</title></path>`}
+ $("map").innerHTML=m+"</svg>";
+ let top=rk.slice(0,10);const pos=rk.findIndex(x=>x.n===S.ter);if(S.lvl==="3"&&pos>=10)top=[...top,rk[pos]];
+ $("rank").innerHTML=top.map(x=>`<li data-n="${x.n}" class="${S.lvl==="3"&&S.ter===x.n?"on":""}"><b>${rk.indexOf(x)+1}º</b><span>${x.n}<i style="width:${x.v/mx*100}%"></i></span><strong>${money(x.v,V.u)}${ci(x.v,V.n)}${soma&&br?`<small>${pc1(x.v/br*100)} do Brasil</small>`:""}</strong></li>`).join("");
+ $("geo").querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>pickUF(e.dataset.n));
+}
+function regioes(V){
+ const R=S.rg,Vr=R&&R.vars[S.vr];$("reg").hidden=!Vr||S.lvl!=="1";if($("reg").hidden)return;
+ let j=-1;for(let i=R.tm.length-1;i>=0&&j<0;i--)if(Object.values(Vr.s).some(o=>o[R.tm[i][0]]!=null))j=i;
+ const code=R.tm[j][0],c=comps(R,j).pop();
+ const xs=Object.keys(Vr.s).map(n=>({n,v:Vr.s[n][code],d:c?delta(Vr.s[n][code],Vr.s[n][R.tm[c.i][0]]):null})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v),mx=xs.length?xs[0].v:1;
+ $("rs").textContent=`${V.n}, ${per(R.tm[j][1])}${c?", comparado com "+per(R.tm[c.i][1]):""}`;
+ $("regl").innerHTML=xs.map(x=>`<li><span>${x.n}</span><div><i style="width:${x.v/mx*100}%"></i></div><strong>${money(x.v,V.u)}${ci(x.v,V.n)}</strong>${x.d!=null?arrow(x.d):"<span></span>"}</li>`).join("");
+}
+function pickUF(n){if(!SG[n])return;if(S.lvl==="3"&&S.ter===n){S.lvl="1";S.ter=null}else{S.lvl="3";S.ter=n}go()}
+async function municipios(run){
+ const box=$("mun"),T=TABS[S.tab];box.hidden=true;if(!T.mun||S.lvl!=="3")return;
+ const it=S.it,uf=Object.keys(UFS).find(c=>UFS[c]===S.ter),vk=S.vr,V=S.data.vars[vk];
+ if(/m[eé]di|rendimento|informantes|estabelecimentos/i.test(V.n))return;
+ try{let u;if(it.cap)u=`${API}/t/278/n6/in%20n3%20${uf}/v/153/p/last%201/c166/all/c161/0/c163/0`;
+  else{const cl=D[it.t]||[],pc=prodC(cl);u=`${API}/t/${it.t}/n6/in%20n3%20${uf}/v/${vk}/p/last%201${cl.map(c=>`/c${c.id}/${c===pc?it.cat:defc(c).id}`).join("")}`}
+  const j=await J(u);if(run!==RUN||vk!==S.vr)return;const H=j[0],k=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/munic/i.test(H[x])),t=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/^ano|semestre/i.test(H[x]));
+  const by={};j.slice(1).forEach(r=>{let v=num(r.V);if(v==null)return;if(it.cap&&r.D4C==="3066")v*=.6;if(/mil reais/i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
+  const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!xs.length)return;
+  $("ms").textContent=`${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(j[1][t])}`;
+  $("munl").innerHTML=xs.map((x,i)=>`<li><b>${i+1}º</b><span>${esc(x[0].replace(/ \([A-Z]{2}\)$| - [A-Z]{2}$/,""))}<i style="width:${x[1]/xs[0][1]*100}%"></i></span><strong>${money(x[1],V.u)}${ci(x[1],V.n)}</strong></li>`).join("");
+  box.hidden=false;
+ }catch(e){}
+}
+async function detalhes(run){
+ const box=$("det");box.innerHTML="";if(S.tab!=="pec")return;
+ const out=(await Promise.all(S.srcs.map(s=>detail1(s.cl,s.t)))).flat();
+ if(run===RUN)box.innerHTML=out.join("");
+}
+async function detail1(CL,TB){
+ const d=S.data,cls=CL.filter(c=>/inspe|rebanho|categoria|esp[eé]cie|tipo|proced|m[eé]todo|finalidade/i.test(c.n)&&!/refer[eê]ncia/i.test(c.n)&&c.cats.length>1);
+ const tr=S.lvl==="1"?"all":Object.keys(UFS).find(c=>UFS[c]===S.ter);if(!cls.length||!tr)return[];
+ const cs=t=>CL.map(c=>{const k=c===t?"all":(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+ return Promise.all(cls.map(async c=>{try{return tbl(c,await J(`${API}/t/${TB}/n${S.lvl}/${tr}/v/all/p/last%201${cs(c)}`))}catch(e){return""}}));
+}
+function tbl(c,j){
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
+ const tm=/^(m[eê]s|trimestre|semestre|ano|per)/i,vD=ds.find(x=>/vari[aá]vel/i.test(x.h)),tD=ds.find(x=>tm.test(x.h)),
+ cD=ds.filter(x=>x!==vD&&x!==tD&&!/brasil|unidade da federa/i.test(x.h)).sort((a,b)=>new Set(R.map(r=>r[b.c])).size-new Set(R.map(r=>r[a.c])).size)[0];
+ if(!cD||!vD)return"";
+ const by={},u={};R.forEach(r=>{(by[r[cD.n]]??={})[r[vD.n]]=num(r.V);u[r[vD.n]]=r.MN});
+ const vn=Object.keys(u).filter(n=>!/percentual|informantes/i.test(n)&&!/percentual|%/i.test(u[n]||""));
+ const k0=vn.find(n=>/abatid/i.test(n))||vn.find(n=>!/peso/i.test(n))||vn[0];
+ const cats=Object.keys(by),tot=cats.find(x=>/^total/i.test(x)),rows=cats.filter(x=>x!==tot&&by[x][k0]>0).sort((a,b)=>by[b][k0]-by[a][k0]);
+ const T=tot?by[tot][k0]:rows.reduce((a,x)=>a+by[x][k0],0);if(!rows.length||!T)return"";
+ return `<section><h2>${esc(k0)} por ${esc(c.n.charAt(0).toLowerCase()+c.n.slice(1))}</h2><p class="s">${esc(tD?per(R[0][tD.n]):"")}, ${esc(S.lvl==="1"?"Brasil":S.ter)}</p><ol class="hb">${rows.map(x=>`<li><span>${esc(x)}</span><div><i style="width:${by[x][k0]/T*100}%"></i></div><strong>${ci(by[x][k0],k0)}</strong><b>${pc1(by[x][k0]/T*100)}</b></li>`).join("")}</ol></section>`;
+}
+function tp(v,last){let b=null,m=-1;for(const g in v.s){const x=v.s[g][last];if(x!=null&&x>m){m=x;b=g}}return b||Object.keys(v.s)[0]}
+function showDiag(){}
+function drawTiles(list){tiles(list.map(x=>({n:x[0],em:x[1]})))}
+const PR=/produ[cç][aã]o/i,pyr=s=>+(String(s).match(/\d{4}/)||[0])[0];
+function pp(j){
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
+ const f=re=>ds.find(d=>re.test(d.h)),vD=f(/vari[aá]vel/i),gD=f(/brasil|unidade da federa/i),tD=f(/^m[eê]s/i),aD=f(/safra|^ano/i)||f(/per[ií]odo|trimestre|semestre/i)||ds[ds.length-1],pD=f(/produto/i);
+ const vars={},codes={},years=new Set();
+ R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;
+  const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,g:{}},g=gD?r[gD.n]:"Brasil";codes[g]=gD?r[gD.c]:"1";const y=r[aD.n];years.add(y);((v.g[g]??={})[y]??={})[pD?r[pD.n]:""]=num(r.V)});
+ return{vars,codes,years:[...years].sort(),per:tD&&R[0]?R[0][tD.n]:"",order:Object.keys(vars)};
+}
+const tpg=A=>{const k=A.order.find(k=>PR.test(A.vars[k].n))||A.order[0];let b=null,m=-1;for(const g in A.vars[k].g){const ys=Object.keys(A.vars[k].g[g]).sort(),x=Object.values(A.vars[k].g[g][ys[ys.length-1]]||{})[0];if(x!=null&&x>m){m=x;b=g}}return b||Object.keys(A.codes)[0]};
+async function alt7878(lvl,tr,sel){
+ const cl=(await desc("7878"))||[];await fill("7878",cl);
+ const pc=cl.find(c=>/produto/i.test(c.n))||[...cl].sort((a,b)=>b.cats.length-a.cats.length)[0];if(!pc)return null;
+ let pr="all";
+ if(sel){const k=nice(sel).toLowerCase(),c=pc.cats.find(c=>nice(c.n).toLowerCase()===k);if(!c)return null;pr=c.id}
+ const cs=cl.map(c=>{const k=c===pc?pr:(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+ const j=await J(`https://apisidra.ibge.gov.br/values/t/7878/n${lvl}/${tr}/v/all/p/last%201${cs}`);
+ const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,h:H[k]})),f=re=>ds.find(d=>re.test(d.h)),vD=f(/vari[aá]vel/i),gD=f(/brasil|unidade da federa/i),pD=f(/produto/i),o={};
+ R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;const n=r[vD.n].toLowerCase().replace(/\s*\(.*\)/,"").trim();((o[n]??={})[gD?r[gD.n]:"Brasil"]??={})[pD?r[pD.n]:""]=num(r.V)});
+ return o;
+}
+async function tabProg(t,lvl,tr,sel,per){
+ const cl=(await desc(t))||[];await fill(t,cl);
+ const pc=cl.find(c=>/produto/i.test(c.n))||[...cl].sort((a,b)=>b.cats.length-a.cats.length)[0];if(!pc)throw new Error("sem classificação de produtos na tabela "+t);
+ let pr="all";
+ if(sel){const k=nice(sel).toLowerCase(),c=pc.cats.find(c=>nice(c.n).toLowerCase()===k);if(!c)throw new Error("produto não encontrado na tabela "+t);pr=c.id}
+ const cs=cl.map(c=>{const k=c===pc?pr:(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+ const url=`https://apisidra.ibge.gov.br/values/t/${t}/n${lvl}/${tr}/v/all/p/${per||"last%201"}${cs}`;
+ const j=await J(url),H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]})),f=re=>ds.find(d=>re.test(d.h)),vD=f(/vari[aá]vel/i),gD=f(/brasil|unidade da federa/i),pD=f(/produto/i),mD=f(/^m[eê]s/i),o={};
+ R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;const n=r[vD.n].toLowerCase().replace(/\s*\(.*\)/,"").trim();((o[n]??={})[gD?r[gD.n]:"Brasil"]??={})[pD?r[pD.n]:""]=num(r.V)});
+ return{o,url,cod:mD&&R[0]?R[0][mD.c]:"",mes:mD&&R[0]?R[0][mD.n]:""};
+}
+/* prognóstico (tabela 7878) contra a estimativa da safra anterior (LSPA, tabela 6588) no mesmo mês */
+async function baseProg(X,lvl,tr,sel){
+ const p=await tabProg("7878",lvl,tr,sel),a=await tabProg("6588",lvl,tr,sel,p.cod);
+ const y=(pyr(p.mes)||new Date().getFullYear())+1,ant="Safra "+(y-1),lab="Safra "+y;
+ X.order.forEach(k=>{const v=X.vars[k],n=v.n.toLowerCase().replace(/\s*\(.*\)/,"").trim(),g={};
+  for(const t in p.o[n]||{})(g[t]??={})[lab]=p.o[n][t];
+  for(const t in a.o[n]||{})(g[t]??={})[ant]=a.o[n][t];
+  v.g=g});
+ /* rendimento não divulgado (ex.: total de grãos): calculado = produção (t) / área colhida (ha) x 1.000 */
+ const V=Object.values(X.vars),vr=V.find(v=>/rendimento/i.test(v.n)),vp=V.find(v=>/produ[çc]/i.test(v.n)),va=V.find(v=>/colhida/i.test(v.n));
+ if(vr&&vp&&va)for(const t in vp.g)for(const yr in vp.g[t])for(const pn in vp.g[t][yr]){
+  const q=vp.g[t][yr][pn],ha=va.g[t]?.[yr]?.[pn];
+  if(vr.g[t]?.[yr]?.[pn]==null&&q!=null&&ha){(((vr.g[t]??={})[yr])??={})[pn]=Math.round(q/ha*1000);vr.calc=true}}
+ X.years=[ant,lab];X.per=p.mes;return p.url;
+}
+function mergeAlt(X,o,lab){
+ if(!o)return;let any=false;
+ X.order.forEach(k=>{const v=X.vars[k],a=o[v.n.toLowerCase().replace(/\s*\(.*\)/,"").trim()];if(!a)return;
+  for(const g in a){const t=((v.g[g]??={})[lab]??={}),ex={};Object.values(v.g[g]).forEach(yy=>Object.keys(yy).forEach(p=>ex[nice(p).toLowerCase()]=p));
+   for(const p in a[g]){const key=ex[nice(p).toLowerCase()]||p;if(t[key]==null&&a[g][p]!=null){t[key]=a[g][p];any=true}}}});
+ if(any&&!X.years.includes(lab))X.years.push(lab);
+}
+async function goProg(){
+ msg("🔄 Consultando o prognóstico do LSPA…");$("out").hidden=true;$("pg").hidden=true;$("ufw").hidden=true;S.dg=[];
+ try{
+  const cl=(await desc("7832"))||[];await fill("7832",cl);
+  const pc=cl.find(c=>/produto/i.test(c.n))||[...cl].sort((a,b)=>b.cats.length-a.cats.length)[0],ac=cl.find(c=>c!==pc&&/ano|safra/i.test(c.n));
+  if(!pc)throw new Error("classificação de produtos da tabela 7832 não encontrada");
+  const lst=pc.cats.filter(c=>!/^total/i.test(c.n)).slice(0,60).map(c=>[nice(c.n),emo(c.n),c.id]);
+  if(!lst.length)throw new Error("sem produtos na tabela 7832");
+  if(S.tile>=lst.length)S.tile=0;drawTiles(lst);
+  const q=(n,tr,pr)=>`https://apisidra.ibge.gov.br/values/t/7832/n${n}/${tr}/v/all/p/last%20${ac?1:2}`+cl.map(c=>{const k=c===pc?pr:c===ac?"all":(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+  const RJ=await J(q(S.lvl,"all",lst[S.tile][2])),A=pp(RJ);
+  S.dg.push("Produto: "+lst[S.tile][0]+" (id "+lst[S.tile][2]+")","URL: "+q(S.lvl,"all",lst[S.tile][2]),"Classificações: "+cl.map(c=>c.n+" #"+c.id+" ("+c.cats.length+" cat.)").join("; "),"Linhas: "+(RJ.length-1)+" | Período: "+A.per,"Anos da safra: "+A.years.join(" | "),"Variáveis: "+A.order.map(k=>A.vars[k].n).join(" | "),"Amostra: "+JSON.stringify(RJ.slice(0,3)));
+ const urlP=await baseProg(A,S.lvl,"all",lst[S.tile][0]);S.dg.push("Base: tabela 7878 (prognóstico) e 6588 (safra anterior, mesmo mês)");
+  if(S.lvl==="3"&&(!S.ter||!A.codes[S.ter]))S.ter=tpg(A);
+  let B=null;try{B=pp(await J(q(S.lvl,S.lvl==="1"?"all":A.codes[S.ter],"all")))}catch(e){}
+  if(B){try{await baseProg(B,S.lvl,S.lvl==="1"?"all":A.codes[S.ter],null)}catch(e){S.dg.push("Tabela por produto: "+e.message);B=null}}
+  S.pgA=A;S.pgB=B;S.pgN=lst[S.tile];S.t="7878";S.url=urlP;
+  renderProg();msg("✅ Atualizado em "+new Date().toLocaleString("pt-BR"));
+ }catch(e){S.dg.push("ERRO: "+e.message+" @ "+String(e.stack||"").split("\n").slice(1,3).join(" / "));msg("Não foi possível carregar o prognóstico ("+e.message+"). Veja o diagnóstico técnico abaixo.",1)}
+ showDiag();$("src").innerHTML=S.url?`Fonte: IBGE, SIDRA, tabela 7878 (prognóstico da safra) e tabela 6588 (LSPA, safra anterior, no mesmo mês). <a href="${S.url}" target="_blank" rel="noopener">Resposta da API</a> · <a href="https://sidra.ibge.gov.br/tabela/7878" target="_blank" rel="noopener">Abrir no SIDRA</a>`:"";
+}
+function renderProg(){
+ const A=S.pgA,B=S.pgB,ys=A.years.map(n=>({n,y:pyr(n)})).sort((a,b)=>a.y-b.y),ter0=S.lvl==="1"?"Brasil":S.ter,hv=y=>A.order.some(k=>{const x=A.vars[k].g[ter0]&&A.vars[k].g[ter0][y.n];return x&&Object.values(x).some(v=>v!=null)}),yd=ys.filter(hv),cy=yd.length?yd:ys,cur=cy[cy.length-1],prev=cy[cy.length-2],miss=ys[ys.length-1].n!==cur.n;
+ const isP=cur.y>(pyr(A.per)||new Date().getFullYear()),ter=S.lvl==="1"?"Brasil":S.ter,nm=S.pgN,lb=isP?"Prognóstico":"Estimativa",py=prev?prev.y:"";
+ const val=(o,y,g=ter)=>{const x=o&&y&&o[g]&&o[g][y];return x?Object.values(x)[0]:null};
+ const dl=(a,b)=>a!=null&&b?(a/b-1)*100:null,dd=x=>x==null?"–":`<span class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${Math.abs(x).toLocaleString("pt-BR",{maximumFractionDigits:2})}%</span>`;
+ const bar=(w,c)=>`<div style="background:var(--bd);border-radius:5px;height:8px"><i style="display:block;height:8px;border-radius:5px;background:${c};width:${w}%"></i></div>`;
+ let h=`<div class="card fact"><b>🔮 ${lb} da safra ${cur.y}</b> — ${nm[1]} ${esc(nm[0])} · ${esc(ter)}<div class="s">LSPA de ${esc(A.per)} · comparação com a safra ${py}${miss?" · o IBGE não divulgou prognóstico para este produto; exibindo a safra "+cur.y:(isP?"":" · o prognóstico da próxima safra ainda não foi divulgado")}</div></div><div class="grid">`;
+ A.order.forEach(k=>{const v=A.vars[k],c=val(v.g,cur.n),p=prev?val(v.g,prev.n):null,mx=Math.max(c||0,p||0)||1;
+  h+=`<div class="k on"><small>${esc(v.n)}${v.u?" ("+esc(v.u)+")":""}</small><div class="v">${cp(c)}</div><div class="s"><b>${lb} ${cur.y}</b></div><div class="d">${dd(dl(c,p))} vs. safra ${py}</div><div class="s" style="margin-top:8px">Safra ${py}: ${cp(p)}</div>${bar((p||0)/mx*100,"#9aa59d")}<div class="s" style="margin-top:6px">${lb} ${cur.y}: ${cp(c)}</div>${bar((c||0)/mx*100,"var(--ac)")}${v.calc?`<div class="s" style="margin-top:10px"><b>Calculado pelo painel</b> (o SIDRA não traz este total). Fórmula: produção (t) ÷ área colhida (ha) × 1.000</div>`:""}</div>`});
+ h+="</div>";
+ if(B&&prev){const kp=B.order.find(k=>PR.test(B.vars[k].n)),ka=B.order.find(k=>/plantada/i.test(B.vars[k].n));
+  const P=(k,y)=>(k&&B.vars[k].g[ter]&&B.vars[k].g[ter][y])||{},pc=P(kp,cur.n),names=Object.keys(pc).filter(n=>!/^total/i.test(n)).sort((a,b)=>(pc[b]??-1)-(pc[a]??-1));
+  const col=(k,l)=>k?`<th>${l} ${prev.y}<br><small>${esc(B.vars[k].u||"")}</small></th><th>${l} ${cur.y}</th><th>Var.</th>`:"";
+  const cells=(k,n)=>{if(!k)return"";const a=P(k,prev.n)[n],b=P(k,cur.n)[n];return `<td>${fm(a)}</td><td>${fm(b)}</td><td>${dd(dl(b,a))}</td>`};
+  h+=`<div class="card"><h2>Principais produtos — safra ${cur.y} vs. ${prev.y}</h2><div class="s">${esc(ter)} · ${lb.toLowerCase()} de ${esc(A.per)}</div><div class="sc"><table><tr><th>Produto</th>${col(kp,"Produção")}${col(ka,"Área plantada")}</tr>${names.map(n=>`<tr><td>${emo(n)} ${esc(n)}</td>${cells(kp,n)}${cells(ka,n)}</tr>`).join("")}</table></div></div>`}
+ if(S.lvl==="3"){const kp=A.order.find(k=>PR.test(A.vars[k].n))||A.order[0],v=A.vars[kp];
+  const rk=Object.keys(v.g).map(g=>({g,c:val(v.g,cur.n,g),p:prev?val(v.g,prev.n,g):null})).filter(x=>x.c!=null).sort((a,b)=>b.c-a.c),mx=rk.length?rk[0].c||1:1;
+  h+=`<div class="card"><h2>Ranking das UFs — ${esc(v.n)} (${cur.y})</h2><div class="s">${esc(nm[0])} · ${esc(v.u||"")} · clique para ver a UF</div>${rk.map(x=>`<div class="rk" style="grid-template-columns:34px 1fr 170px" data-n="${esc(x.g)}"><b>${SG[x.g]||esc(x.g)}</b><div><i style="width:${Math.max(2,x.c/mx*100)}%"></i></div><span>${cp(x.c)} ${dd(dl(x.c,x.p))}</span></div>`).join("")}</div>`}
+ const pg=$("pg");pg.innerHTML=h;pg.hidden=false;
+ pg.querySelectorAll(".rk").forEach(e=>e.onclick=()=>{S.ter=e.dataset.n;go()});
+ $("ufw").hidden=S.lvl!=="3";if(S.lvl==="3")$("uf").innerHTML=Object.keys(A.codes).sort((a,b)=>a.localeCompare(b,"pt")).map(n=>`<option value="${esc(n)}"${n===S.ter?" selected":""}>${esc(n)}</option>`).join("");
+}
+$("ter").innerHTML=`<option value="">Brasil</option>`+Object.values(UFS).sort((a,b)=>a.localeCompare(b,"pt")).map(n=>`<option>${n}</option>`).join("");
+$("ter").onchange=()=>{const v=$("ter").value;S.lvl=v?"3":"1";S.ter=v||null;go()};
+$("np").onchange=()=>{S.np[S.tab]=+$("np").value;go()};
+$("rf").onclick=()=>{for(const k in C)delete C[k];go()};
+$("csv").onclick=()=>{const d=S.data,g=S.lvl==="1"?"Brasil":S.ter,q=x=>`"${String(x).replace(/"/g,'""')}"`;
+ const L=[["Período",...d.order.map(k=>d.vars[k].n+(d.vars[k].u?" ("+d.vars[k].u+")":""))],...d.tm.map(([c,n])=>[n,...d.order.map(k=>{const v=(d.vars[k].s[g]||{})[c];return v==null?"":String(v).replace(".",",")})])];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}));a.download=`${d.name} ${g}.csv`;a.click()};
+const qs=new URLSearchParams(location.search);if(TABS[qs.get("p")])S.tab=qs.get("p");const u0=qs.get("uf");if(u0){const n=Object.values(UFS).find(n=>SG[n]===u0.toUpperCase());if(n){S.lvl="3";S.ter=n}}
+S.tile=null;go();
+
+</script></body></html>
