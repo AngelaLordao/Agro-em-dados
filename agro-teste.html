@@ -111,7 +111,7 @@ const D={},C={};
 const cp=(v)=>{if(v==null)return"–";const a=Math.abs(v),f=(x,d)=>x.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});if(a>=1e9)return f(v/1e9,a>=1e11?1:2)+" bi";if(a>=1e6)return f(v/1e6,a>=1e8?1:2)+" mi";if(a>=1e4)return f(v/1e3,1)+" mil";return v.toLocaleString("pt-BR",{maximumFractionDigits:Number.isInteger(v)?0:2})};
 const fm=v=>v==null?"–":v.toLocaleString("pt-BR",{maximumFractionDigits:2});
 const ci=(v,n)=>/informantes|estabelecimentos/i.test(n||"")?(v==null?"–":v.toLocaleString("pt-BR",{maximumFractionDigits:0})):cp(v);
-const pc1=x=>Math.abs(x).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+const pc1=x=>x>0&&x<0.05?"menos de 0,1%":Math.abs(x).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?null:x};
 function msg(t,e){const m=$("msg");m.textContent=t;m.className=e?"err":""}
@@ -237,7 +237,7 @@ async function go(){
   const main=S.lvl==="3"?uf:br;S.data=main.d;S.uf=uf.d;S.br=br.d;S.rg=rg&&rg.d;S.srcs=main.srcs;S.url=main.url;S.it=it;
   if(S.lvl==="3"&&!S.data.order.length)S.data=br.d;
   if(!S.data.order.length)throw new Error("o IBGE não divulga números para este produto");
-  if(!S.vr||!S.data.vars[S.vr])S.vr=S.data.order[0];
+  if(!S.vr||!S.data.vars[S.vr]){const g=S.lvl==="1"?"Brasil":S.ter,tem=k=>Object.values(S.data.vars[k].s[g]||{}).some(x=>x);S.vr=S.data.order.find(k=>tem(k)&&!/informantes/i.test(S.data.vars[k].n))||S.data.order[0]}
   render();msg("");$("src").innerHTML=`Fonte: IBGE, Sidra, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no Sidra</a>${main.url?` · <a href="${main.url}" target="_blank" rel="noopener">Resposta da API</a>`:""}. Consultado em ${new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;$("out").hidden=false;$("out").classList.remove("load");
   detalhes(run);municipios(run);
  }catch(e){if(run!==RUN)return;$("out").hidden=true;msg("Não foi possível mostrar estes dados agora ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
@@ -445,7 +445,7 @@ function renderProg(){
   const P=(k,y)=>(k&&B.vars[k].g[ter]&&B.vars[k].g[ter][y])||{},pc=P(kp,cur.n),names=Object.keys(pc).filter(n=>!/^total/i.test(n)).sort((a,b)=>(pc[b]??-1)-(pc[a]??-1));
   const col=(k,l)=>k?`<th>${l} ${prev.y}<br><small>${esc(B.vars[k].u||"")}</small></th><th>${l} ${cur.y}</th><th>Var.</th>`:"";
   const cells=(k,n)=>{if(!k)return"";const a=P(k,prev.n)[n],b=P(k,cur.n)[n];return `<td>${fm(a)}</td><td>${fm(b)}</td><td>${dd(dl(b,a))}</td>`};
-  h+=`<div class="card"><h2>Principais produtos — safra ${cur.y} vs. ${prev.y}</h2><div class="s">${esc(ter)} · ${lb.toLowerCase()} de ${esc(A.per)}</div><div class="sc"><table><tr><th>Produto</th>${col(kp,"Produção")}${col(ka,"Área plantada")}</tr>${names.map(n=>`<tr><td>${emo(n)} ${esc(n)}</td>${cells(kp,n)}${cells(ka,n)}</tr>`).join("")}</table></div><p class="s">“–”: sem número divulgado (sem produção registrada ou sigilo dos informantes).</p></div>`}
+  h+=`<div class="card"><h2>Principais produtos — safra ${cur.y} vs. ${prev.y}</h2><div class="s">${esc(ter)} · ${lb.toLowerCase()} de ${esc(A.per)}</div><div class="sc"><table><tr><th>Produto</th>${col(kp,"Produção")}${col(ka,"Área plantada")}</tr>${names.map(n=>`<tr><td>${emo(n)} ${esc(nice(n))}</td>${cells(kp,n)}${cells(ka,n)}</tr>`).join("")}</table></div><p class="s">“–”: sem número divulgado (sem produção registrada ou sigilo dos informantes).</p></div>`}
  if(S.lvl==="3"){const kp=A.order.find(k=>PR.test(A.vars[k].n))||A.order[0],v=A.vars[kp];
   const rk=Object.keys(v.g).map(g=>({g,c:val(v.g,cur.n,g),p:prev?val(v.g,prev.n,g):null})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c),mx=rk.length?rk[0].c||1:1;
   h+=`<div class="card"><h2>Ranking das UFs — ${esc(v.n)} (${cur.y})</h2><div class="s">${esc(nm[0])} · ${esc(v.u||"")} · clique para ver a UF. Estados fora da lista: sem número divulgado.</div>${rk.map(x=>`<div class="rk" style="grid-template-columns:34px 1fr 170px" data-n="${esc(x.g)}"><b>${SG[x.g]||esc(x.g)}</b><div><i style="width:${Math.max(2,x.c/mx*100)}%"></i></div><span>${cp(x.c)} ${dd(dl(x.c,x.p))}</span></div>`).join("")}</div>`}
