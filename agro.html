@@ -89,20 +89,20 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
 <footer><p id="src"></p><p>Página elaborada com dados públicos disponíveis no SIDRA/IBGE. Não é publicação oficial do IBGE.</p></footer>
 </main>
 <script src="mapa.js"></script>
+<script src="desenhos.js"></script>
 <script>
 const $=i=>document.getElementById(i);
 const TABS={
 safra:{n:"Safra",s:"Levantamento Sistemático da Produção Agrícola (LSPA)",c:"#14643f",p:[13,25,37],tabs:["6588"],def:/cereais|grãos/i},
-pec:{n:"Pecuária trimestral",s:"Abate, leite, couro e ovos",c:"#7a4a1c",p:[9,13,21],t:[["Bovinos","🐄","1092"],["Suínos","🐖","1093"],["Frangos","🐔","1094"],["Leite","🥛","1086"],["Couro","🧥","1089",null,["1089","1088","1090"]],["Ovos de galinha","🥚","7524"]]},
+pec:{n:"Pecuária trimestral",s:"Abate, leite, couro e ovos",c:"#7a4a1c",p:[9,13,21],t:[["Bovinos","🐄","1092"],["Suínos","🐖","1093"],["Frangos","🐔","1094"],["Leite","🥛","1086"],["Couro",desenho("couro"),"1089",null,["1089","1088","1090"]],["Ovos de galinha","🥚","7524"]]},
 pam:{n:"Agricultura",s:"Produção Agrícola Municipal (PAM)",c:"#14576b",p:[10,20,30],tabs:["5457"],def:/^soja/i,mun:true},
 ppm:{n:"Rebanhos e produtos",s:"Pesquisa da Pecuária Municipal (PPM)",c:"#22346b",p:[10,20,30],tabs:["3939","74","3940"],def:/^bovino/i,mun:true},
 pevs:{n:"Florestas",s:"Extração vegetal e silvicultura (PEVS)",c:"#46521a",p:[10,20,30],tabs:["291","289"],def:/^madeira em tora, silvicultura/i,mun:true,g:{"289":"Extração","291":"Silvicultura"}},
 est:{n:"Estoques",s:"Pesquisa de Estoques",c:"#3d2f66",p:[6,10,20],tabs:["254"],def:/total/i,mun:true},
 prog:{n:"Prognóstico",s:"Primeiras previsões para a próxima safra",c:"#14643f",p:[1]}};
-const EM=[["soja","🫘"],["milho","🌽"],["arroz","🍚"],["cafe","☕"],["cana","🎋"],["algodao","☁️"],["trigo","🌾"],["cereais","🌾"],["feijao","🫘"],["mandioca","🍠"],["laranja","🍊"],["cacau","🍫"],["fumo","🍃"],["batata","🥔"],["tomate","🍅"],["banana","🍌"],["uva","🍇"],["abacaxi","🍍"],["manga","🥭"],["melancia","🍉"],["melao","🍈"],["coco","🥥"],["cebola","🧅"],["alho","🧄"],["amendoim","🥜"],["limao","🍋"],["maca","🍎"],["pera","🍐"],["pessego","🍑"],["abacate","🥑"],["bovino","🐄"],["bubalino","🐃"],["equino","🐎"],["suino","🐖"],["caprino","🐐"],["ovino","🐑"],["galinha","🐔"],["galinaceo","🐓"],["codorna","🐦"],["leite","🥛"],["ovos","🥚"],["mel","🍯"],["la","🧶"],["casulo","🐛"],["tilapia","🐟"],["peixe","🐟"],["camarao","🦐"],["ostra","🦪"],["madeira","🪵"],["lenha","🔥"],["carvao","♨️"],["acai","🫐"],["castanha","🌰"],["pinhao","🌲"],["erva","🍵"],["borracha","⚫"],["babacu","🌴"],["palmito","🌴"],["carnauba","🌴"],["capacidade","🏚️"],["total","📦"]];
 const nice=n=>/^[\d.]+\s*cereais/i.test(n)?"Total de grãos":n.replace(/^[\d.]+\s*-?\s*/,"");
 const norm=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const emo=n=>{n=norm(n);const m=EM.find(e=>e[0].length<4?new RegExp("\\b"+e[0]+"\\b").test(n):n.includes(e[0]));return m?m[1]:"🌱"};
+const emo=n=>desenho(n);
 const UFN={11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
 const UFS={11:"Rondônia",12:"Acre",13:"Amazonas",14:"Roraima",15:"Pará",16:"Amapá",17:"Tocantins",21:"Maranhão",22:"Piauí",23:"Ceará",24:"Rio Grande do Norte",25:"Paraíba",26:"Pernambuco",27:"Alagoas",28:"Sergipe",29:"Bahia",31:"Minas Gerais",32:"Espírito Santo",33:"Rio de Janeiro",35:"São Paulo",41:"Paraná",42:"Santa Catarina",43:"Rio Grande do Sul",50:"Mato Grosso do Sul",51:"Mato Grosso",52:"Goiás",53:"Distrito Federal"};
 const SG={};for(const k in UFS)SG[UFS[k]]=UFN[k];
@@ -170,7 +170,7 @@ async function capData(lvl,n){
  const ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)),tD=ds.find(k=>/semestre|per[ií]odo|^ano/i.test(H[k])),gD=ds.find(k=>/brasil|unidade|regi/i.test(H[k]));
  const s={},codes={},tmm=new Map();
  R.forEach(r=>{const v=num(r.V),g=gD?r[gD]:"Brasil",p=r[tD.replace("N","C")];codes[g]=r[gD.replace("N","C")];tmm.set(p,r[tD]);if(v==null)return;const t=r.D4C==="3066"?v*.6:v;(s[g]??={})[p]=((s[g]||{})[p]||0)+t});
- return{name:"Capacidade de armazenagem",em:"🏚️",tm:[...tmm.entries()].sort((a,b)=>a[0]<b[0]?-1:1),kind:"sem",vars:{cap:{n:"Capacidade de armazenagem",u:"Toneladas",s}},order:["cap"],codes};
+ return{name:"Capacidade de armazenagem",em:desenho("armazenagem"),tm:[...tmm.entries()].sort((a,b)=>a[0]<b[0]?-1:1),kind:"sem",vars:{cap:{n:"Capacidade de armazenagem",u:"Toneladas",s}},order:["cap"],codes};
 }
 /* lista de produtos de cada pesquisa */
 const LST={};
@@ -182,7 +182,7 @@ async function lista(k){
   cl=cl||[];await fill(t,cl);const pc=prodC(cl);if(!pc)continue;
   pc.cats.forEach(c=>{const tot=/^total/i.test(c.n);if(tot&&k!=="est")return;out.push({n:tot?"Total geral":nice(c.n)+(T.g?", "+T.g[t].toLowerCase():""),em:tot?"📦":emo(c.n),t,cat:c.id,g:T.g&&T.g[t]})});
  }
- if(k==="est"){out.sort((a,b)=>(b.n==="Total geral")-(a.n==="Total geral"));out.splice(1,0,{n:"Capacidade de armazenagem",em:"🏚️",cap:true,t:"278"})}
+ if(k==="est"){out.sort((a,b)=>(b.n==="Total geral")-(a.n==="Total geral"));out.splice(1,0,{n:"Capacidade de armazenagem",em:desenho("armazenagem"),cap:true,t:"278"})}
  if(!out.length)throw new Error("sem produtos");
  return LST[k]=out;
 }
