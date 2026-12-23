@@ -462,7 +462,11 @@ function paginas(Z){const {sant,sprev}=Z;
  const rb=reb.filter(x=>x.v>0&&!/galinhas/i.test(x.n)).sort((a,b)=>(b.n=='Bovino')-(a.n=='Bovino')||b.v-a.v);
  const boi=rb.find(x=>x.n=='Bovino'),vAni=g(AN,uf,'215',a,'0'),vAni0=g(AN,uf,'215',a0,'0'),vAq=g(AQ,uf,'215',a,'0'),vAq0=g(AQ,uf,'215',a0,'0');
  const prodL=ani.filter(x=>x.q>0).slice(0,4);
- const kg_=aqu.filter(x=>/Quilogramas/.test(x.u||'')&&x.q>0&&!/Alevino|Semente|Larva/i.test(x.n)).sort((a,b)=>b.q-a.q),esp=x=>/^Camar/i.test(x.n)?'cam':/Ostra|Mexilh|Vieira/i.test(x.n)?'ost':'';
+ const tot_br=(rows,f)=>(rows||[]).filter(r=>r.D3C==a&&f(r)).reduce((t,r)=>t+(num(r)||0),0);
+   const idD=(rows,n_)=>((rows||[]).find(r=>r.D4N==n_)||{}).D4C;
+   const pctN=(rows,rowsBR,n_,v)=>{const id=idD(rows,n_),t=uf!='1'&&id?tot_br(rowsBR,r=>r.D4C==id):0;return t>0?v/t*100:0};
+   const pct=(rows,rowsBR,n_,v)=>{const p=pctN(rows,rowsBR,n_,v);return p>=2?'<i class="pc">'+nf(p,p<10?1:0)+'% do Brasil</i>':''};
+   const kg_=aqu.filter(x=>/Quilogramas/.test(x.u||'')&&x.q>0&&!/Alevino|Semente|Larva/i.test(x.n)).sort((a,b)=>b.q-a.q),esp=x=>/^Camar/i.test(x.n)?'cam':/Ostra|Mexilh|Vieira/i.test(x.n)?'ost':'';
    const extras_=kg_.filter(x=>esp(x)&&((vAq>0&&x.v/vAq>=.05)||pctN(D.aqu,D.aquE,x.n,x.q)>=5)),peixes=kg_.filter(x=>!esp(x)&&!/^Outros/i.test(x.n)).slice(0,6-extras_.length).concat(extras_).sort((a,b)=>b.q-a.q),mp_=peixes.length?peixes[0].q:1;
    const forma=(x,w)=>esp(x)=='cam'?'<svg viewBox="0 0 40 30" style="width:'+w+'mm"><path d="M7 26C4 13 13 4 25 5C32 6 36 10 36 14L31 14C28 11 22 11 19 14C16 17 16 22 19 24L14 28Z" fill="#D9771F"/><path d="M33 8L39 3M34 10L40 9M14 12L18 16M20 8L22 13M9 19L15 20" stroke="#8A4A12" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="31" cy="10" r="1.4" fill="#1B1206"/></svg>':esp(x)=='ost'?'<svg viewBox="0 0 40 30" style="width:'+w+'mm"><path d="M20 28C8 28 3 20 4 13C10 2 30 2 36 13C37 20 32 28 20 28Z" fill="#6B7F8E"/><path d="M20 27L9 10M20 27L15 6M20 27V5M20 27L25 6M20 27L31 10" stroke="#fff" stroke-width="1.1" fill="none"/></svg>':'<svg viewBox="4 9 34 22" style="width:'+w+'mm"><path d="M5 20C11 9 25 9 31 18L37 12V28L31 22C25 31 11 31 5 20Z" fill="#2E5C8A"/><circle cx="11" cy="18" r="1.3" fill="#fff"/></svg>';
    const nAq=x=>esp(x)=='cam'?'Camarão':esp(x)=='ost'?'Ostras e mexilhões':x.n.split(',')[0];
@@ -476,11 +480,7 @@ function paginas(Z){const {sant,sprev}=Z;
  const tot_=(v,u,t,d)=>'<div><b>'+v+(u?' <i>'+u+'</i>':'')+'</b><h4>'+t+'</h4><p>'+d+'</p></div>';
  const kpis=[boi?tot_(cu(boi.v),'cab.','no rebanho bovino',varia(boi.v,boi.a)):'',vAni>0?tot_(R$(vAni),'','em produtos de origem animal',varia(vAni,vAni0)):'',vAq>0?tot_(R$(vAq),'','em aquicultura',varia(vAq,vAq0)):''].filter(Boolean);
  F.ppm='<section class="folha campoF pam ppm"><header class="cab cab4"><div><div class="linha"><img src="'+LOGO+'" alt="IBGE"><span class="pesq"><b>PPM · Pecuária '+A+'</b><em>Pesquisa da Pecuária Municipal, ano de '+A+'</em></span></div><h1 style="font-size:'+(nome.length>16?'40pt':'50pt')+'">'+nome+'</h1><p>'+dest+'</p></div>'+mapa(uf,'12mm','')+'</header>'
-  +(()=>{const tot_br=(rows,f)=>(rows||[]).filter(r=>r.D3C==a&&f(r)).reduce((t,r)=>t+(num(r)||0),0);
-   const idD=(rows,n_)=>((rows||[]).find(r=>r.D4N==n_)||{}).D4C;
-   const pctN=(rows,rowsBR,n_,v)=>{const id=idD(rows,n_),t=uf!='1'&&id?tot_br(rowsBR,r=>r.D4C==id):0;return t>0?v/t*100:0};
-   const pct=(rows,rowsBR,n_,v)=>{const p=pctN(rows,rowsBR,n_,v);return p>=2?'<i class="pc">'+nf(p,p<10?1:0)+'% do Brasil</i>':''};
-   const sh_=x=>x&&x.br?x.v/x.br*100:0;
+  +(()=>{const sh_=x=>x&&x.br?x.v/x.br*100:0;
    const cands=rb.filter(x=>x.n!='Bovino'&&x.n!='Codornas').map(x=>({t:'r',x,p:sh_(x),n:nomeR(x.n).toLowerCase()}))
      .concat(ani.filter(x=>x.q>0&&!/codorna|Casulo|^Lã/i.test(x.n)).map(x=>({t:'p',x,p:pctN(D.ani,D.aniE,x.n,x.q),n:x.n.toLowerCase()})))
      .concat(aqu.filter(x=>/Quilogramas/.test(x.u||'')&&!/^Outros|Alevino|Semente|Larva/i.test(x.n)).sort((a,b)=>b.q-a.q).slice(0,1).filter(x=>vAq>0&&x.v/vAq>=.2).map(x=>({t:'a',x,p:pctN(D.aqu,D.aquE,x.n,x.q),n:nAq(x).toLowerCase()}))).sort((a,b)=>b.p-a.p),cand=cands[0];
