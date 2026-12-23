@@ -34,7 +34,7 @@ section,#hl{background:#fff;border-radius:22px;padding:26px 28px;margin-bottom:1
 .num small{font-size:.22em;font-stretch:100%;letter-spacing:0;color:var(--ink);font-weight:600}
 .rot{font-size:17px;color:var(--mut);margin-bottom:14px}
 .frase{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:18px}
-.up{color:#17693b;font-weight:800}.dn{color:#8a5200;font-weight:800}
+.eq{color:var(--mut);font-weight:800}.up{color:#17693b;font-weight:800}.dn{color:#8a5200;font-weight:800}
 #ind{display:flex;flex-wrap:wrap;gap:2px;background:var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
 #ind button{flex:1 1 210px;border:0;background:#fff;text-align:left;padding:16px 20px;border-bottom:5px solid transparent;display:flex;flex-direction:column;gap:2px}
 #ind button[aria-pressed=true]{border-bottom-color:var(--ac);background:color-mix(in srgb,var(--ac) 7%,#fff)}
@@ -88,7 +88,7 @@ safra:{n:"Safra",s:"Levantamento Sistemático da Produção Agrícola (LSPA)",c:
 pec:{n:"Pecuária trimestral",s:"Abate, leite, couro e ovos",c:"#7a4a1c",p:[9,13,21],t:[["Bovinos","🐄","1092"],["Suínos","🐖","1093"],["Frangos","🐔","1094"],["Leite","🥛","1086"],["Couro","🧥","1089",null,["1089","1088","1090"]],["Ovos de galinha","🥚","7524"]]},
 pam:{n:"Agricultura",s:"Produção Agrícola Municipal (PAM)",c:"#14576b",p:[10,20,30],tabs:["5457"],def:/^soja/i,mun:true},
 ppm:{n:"Rebanhos e produtos",s:"Pesquisa da Pecuária Municipal (PPM)",c:"#22346b",p:[10,20,30],tabs:["3939","74","3940"],def:/^bovino/i,mun:true},
-pevs:{n:"Florestas",s:"Extração vegetal e silvicultura (PEVS)",c:"#46521a",p:[10,20,30],tabs:["289","291"],def:/madeira em tora/i,mun:true,g:{"289":"Extração","291":"Silvicultura"}},
+pevs:{n:"Florestas",s:"Extração vegetal e silvicultura (PEVS)",c:"#46521a",p:[10,20,30],tabs:["291","289"],def:/^madeira em tora, silvicultura/i,mun:true,g:{"289":"Extração","291":"Silvicultura"}},
 est:{n:"Estoques",s:"Pesquisa de Estoques",c:"#3d2f66",p:[10,20],tabs:["254"],def:/total/i,mun:true},
 prog:{n:"Prognóstico",s:"Primeiras previsões para a próxima safra",c:"#14643f",p:[1]}};
 const EM=[["soja","🫘"],["milho","🌽"],["arroz","🍚"],["cafe","☕"],["cana","🎋"],["algodao","☁️"],["trigo","🌾"],["cereais","🌾"],["feijao","🫘"],["mandioca","🍠"],["laranja","🍊"],["cacau","🍫"],["fumo","🍃"],["batata","🥔"],["tomate","🍅"],["banana","🍌"],["uva","🍇"],["abacaxi","🍍"],["manga","🥭"],["melancia","🍉"],["melao","🍈"],["coco","🥥"],["cebola","🧅"],["alho","🧄"],["amendoim","🥜"],["limao","🍋"],["maca","🍎"],["pera","🍐"],["pessego","🍑"],["abacate","🥑"],["bovino","🐄"],["bubalino","🐃"],["equino","🐎"],["suino","🐖"],["caprino","🐐"],["ovino","🐑"],["galinha","🐔"],["galinaceo","🐓"],["codorna","🐦"],["leite","🥛"],["ovos","🥚"],["mel","🍯"],["la","🧶"],["casulo","🐛"],["tilapia","🐟"],["peixe","🐟"],["camarao","🦐"],["ostra","🦪"],["madeira","🪵"],["lenha","🔥"],["carvao","♨️"],["acai","🫐"],["castanha","🌰"],["pinhao","🌲"],["erva","🍵"],["borracha","⚫"],["babacu","🌴"],["palmito","🌴"],["carnauba","🌴"],["capacidade","🏚️"],["total","📦"]];
@@ -169,7 +169,7 @@ async function lista(k){
  for(const t of T.tabs){let cl=await desc(t);
   if(!cl&&t==="6588"){const j=await J(`${API}/t/6588/n1/all/v/109/p/last%201/c48/all`),h=j[0],kk=Object.keys(h).find(x=>/^D\d+N$/.test(x)&&/produto/i.test(h[x]));cl=D[t]=[{id:"48",n:"Produtos",cats:[...new Map(j.slice(1).map(r=>[r[kk.replace("N","C")],r[kk]])).entries()].map(([id,n])=>({id,n}))}]}
   cl=cl||[];await fill(t,cl);const pc=prodC(cl);if(!pc)continue;
-  pc.cats.forEach(c=>{const tot=/^total/i.test(c.n);if(tot&&k!=="est")return;out.push({n:tot?"Total geral":nice(c.n),em:tot?"📦":emo(c.n),t,cat:c.id,g:T.g&&T.g[t]})});
+  pc.cats.forEach(c=>{const tot=/^total/i.test(c.n);if(tot&&k!=="est")return;out.push({n:tot?"Total geral":nice(c.n)+(T.g?", "+T.g[t].toLowerCase():""),em:tot?"📦":emo(c.n),t,cat:c.id,g:T.g&&T.g[t]})});
  }
  if(k==="est"){out.sort((a,b)=>(b.n==="Total geral")-(a.n==="Total geral"));out.splice(1,0,{n:"Capacidade de armazenagem",em:"🏚️",cap:true,t:"278"})}
  if(!out.length)throw new Error("sem produtos");
@@ -198,7 +198,7 @@ function lastI(v,g){for(let i=S.data.tm.length-1;i>=0;i--)if((v.s[g]||{})[S.data
 const unit=u=>!u||u==="R$"?"":u.toLowerCase().replace("quilogramas por cabeça","kg por cabeça").replace("quilogramas por hectare","kg por hectare");
 const money=(v,u)=>(u==="R$"?"R$ ":"");
 function delta(a,b){return a!=null&&b?(a/b-1)*100:null}
-function arrow(x){return `<span class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${pc1(x)}</span>`}
+function arrow(x){if(Math.abs(x)<0.05)return `<span class="eq">estável</span>`;return `<span class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${pc1(x)}</span>`}
 
 function navs(){
  $("nav").innerHTML="";for(const k in TABS){const b=document.createElement("button");b.textContent=TABS[k].n;b.setAttribute("aria-pressed",k===S.tab);b.style.setProperty("--k",TABS[k].c);b.onclick=()=>{S.tab=k;S.tile=null;S.vr=null;S.open=false;go()};$("nav").append(b)}
@@ -245,7 +245,7 @@ function render(){
   <p class="frase">${cs.map(c=>`<span>${arrow(c.x)} em relação ${c.l.startsWith("a ")?"à "+c.l.slice(2):c.l.startsWith("o ")?"ao "+c.l.slice(2):"a "+c.l}</span>`).join("")}${share!=null&&share>=2?`<span><b>${pc1(share)}</b> do total do Brasil</span>`:""}</p>`;
   $("ind").innerHTML="";d.order.forEach(k=>{const v=d.vars[k],j=lastI(v,g);if(j<0)return;const x=(v.s[g]||{})[d.tm[j][0]],c=comps(d,j).map(c=>({x:delta(x,(v.s[g]||{})[d.tm[c.i][0]]),i:c.i})).filter(c=>c.x!=null);
    const b=document.createElement("button");b.setAttribute("aria-pressed",k===vk);
-   b.innerHTML=`<span>${esc(v.n)}</span><b>${money(x,v.u)}${ci(x,v.n)} <small>${esc(unit(v.u))}</small></b>${c.map(c=>`<em>${arrow(c.x)} vs. ${esc(per(d.tm[c.i][1]))}</em>`).join("")}`;
+   b.innerHTML=`<span>${esc(v.n)}</span><b>${money(x,v.u)}${ci(x,v.n)} <small>${esc(unit(v.u))}</small></b>${c.map(c=>`<em>${arrow(c.x)} vs. ${esc(d.kind==="mes"&&d.tm[c.i][0].endsWith("12")?"a safra "+d.tm[c.i][0].slice(0,4):per(d.tm[c.i][1]))}</em>`).join("")}`;
    b.onclick=()=>{S.vr=k;render();municipios(RUN)};$("ind").append(b)});
   $("ct").textContent=`Como evoluiu: ${V.n.toLowerCase()}`;
   $("cs").textContent=`${g}${V.u?", em "+(V.u==="R$"?"reais, sem correção pela inflação":unit(V.u)):""}${d.kind==="mes"?". Cada mês é a estimativa da safra feita naquele mês.":""}`;
