@@ -90,8 +90,9 @@ async function participacao(run,c,grupos){
 /* Censo Agropecuário 2017: quem produz e como */
 async function censo(run,c){
  const uf=c.slice(0,2),base=t=>API+'t/'+t+'/n3/'+uf+'/n6/'+c+'/';
- const busca=(t,resto)=>J(base(t)+resto+'/p/last%201').then(j=>j.slice(1)).catch(()=>null);
- const [geral,mul,pes,tra,irr,agr]=await Promise.all([busca(6753,'v/183,184/c829/46302,46304'),busca(6753,'v/183/c12564/112635'),busca(6884,'v/185'),busca(6869,'v/1862'),busca(6857,'v/2372'),busca(6851,'v/183/c12521/111611')]);
+ /* a ordem v, p, c define em que coluna (D2, D3, D4) cada coisa vem */
+ const busca=(t,v,cl)=>J(base(t)+'v/'+v+'/p/last%201'+(cl?'/'+cl:'')).then(j=>j.slice(1)).catch(()=>null);
+ const [geral,mul,pes,tra,irr,agr]=await Promise.all([busca(6753,'183,184','c829/46302,46304'),busca(6753,'183','c12564/112635'),busca(6884,'185'),busca(6869,'1862'),busca(6857,'2372'),busca(6851,'183','c12521/111611')]);
  if(run!==RUN)return;
  const pega=(L,v,onde,cat)=>{const r=L&&L.find(r=>r.D1C===onde&&r.D2C===v&&(!cat||r.D4C===cat));if(!r)return{x:null,s:L?'...':'erro'};const b=String(r.V).trim(),x=b==='-'?0:Number(b);return{x:isNaN(x)?null:x,s:b}};
  const semNumero=z=>z.s==='erro'?'não carregou':falta(z.s);
