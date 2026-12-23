@@ -139,6 +139,7 @@ function proc(j,name,em){
  for(const k in vars){const v=vars[k];
   if(/percentual|%/i.test(v.u||"")||/percentual do total/i.test(v.n)){delete vars[k];continue}
   if(/mil reais/i.test(v.u||"")){v.u="R$";for(const g in v.s)for(const p in v.s[g])if(v.s[g][p]!=null)v.s[g][p]*=1000}
+  if(/^mil /i.test(v.u||"")){v.u=v.u.slice(4);for(const g in v.s)for(const p in v.s[g])if(v.s[g][p]!=null)v.s[g][p]*=1000}
   if(!Object.values(v.s).some(o=>Object.values(o).some(x=>x!=null)))delete vars[k]}
  const kc=Object.keys(vars).find(k=>/abatid/i.test(vars[k].n)),kp=Object.keys(vars).find(k=>/peso total/i.test(vars[k].n));
  if(kc&&kp){const o={n:"Peso médio das carcaças",u:"Quilogramas por cabeça",s:{}};
@@ -151,7 +152,7 @@ function mergeP(R){
  const LB={"1088":"curtumes que compraram couro","1089":"curtumes no total","1090":"curtumes que curtiram"},vars={},tmm=new Map(),codes={};
  R.forEach(({p,tb})=>{p.tm.forEach(([c,nm])=>tmm.set(c,nm));Object.assign(codes,p.codes);
   p.order.forEach(k=>{const v=p.vars[k];if(tb==="1088"&&/informantes/i.test(v.n))return;vars[tb+":"+k]={...v,n:/informantes/i.test(v.n)?"Número de informantes, "+(LB[tb]||tb):v.n}})});
- const d=R[0].p;return{...d,tm:[...tmm.entries()].sort((a,b)=>a[0]<b[0]?-1:1),vars,order:Object.keys(vars).sort((a,b)=>/informantes/i.test(vars[a].n)-/informantes/i.test(vars[b].n)),codes};
+ const d=R[0].p;return{...d,tm:[...tmm.entries()].sort((a,b)=>a[0]<b[0]?-1:1),vars,order:Object.keys(vars).sort((a,b)=>{const k=x=>/informantes/i.test(vars[x].n)?9:/total/i.test(vars[x].n)?0:/adquirid/i.test(vars[x].n)?1:2;return k(a)-k(b)}),codes};
 }
 /* capacidade de armazenagem: tabela 278, soma dos tipos; convencionais vêm em m³ (x 0,6 = t) */
 async function capData(lvl,n){
@@ -293,7 +294,7 @@ async function municipios(run){
  try{let u;if(it.cap)u=`${API}/t/278/n6/in%20n3%20${uf}/v/153/p/last%201/c166/all/c161/0/c163/0`;
   else{const cl=D[it.t]||[],pc=prodC(cl);u=`${API}/t/${it.t}/n6/in%20n3%20${uf}/v/${vk}/p/last%201${cl.map(c=>`/c${c.id}/${c===pc?it.cat:defc(c).id}`).join("")}`}
   const j=await J(u);if(run!==RUN||vk!==S.vr)return;const H=j[0],k=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/munic/i.test(H[x])),t=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/^ano|semestre/i.test(H[x]));
-  const by={};j.slice(1).forEach(r=>{let v=num(r.V);if(v==null)return;if(it.cap&&r.D4C==="3066")v*=.6;if(/mil reais/i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
+  const by={};j.slice(1).forEach(r=>{let v=num(r.V);if(v==null)return;if(it.cap&&r.D4C==="3066")v*=.6;if(/^mil /i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
   const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!xs.length)return;
   $("ms").textContent=`${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(j[1][t])}`;
   $("munl").innerHTML=xs.map((x,i)=>`<li><b>${i+1}º</b><span>${esc(x[0].replace(/ \([A-Z]{2}\)$| - [A-Z]{2}$/,""))}<i style="width:${x[1]/xs[0][1]*100}%"></i></span><strong>${money(x[1],V.u)}${ci(x[1],V.n)}</strong></li>`).join("");
