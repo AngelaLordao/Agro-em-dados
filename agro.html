@@ -227,6 +227,11 @@ async function baseProg(X,lvl,tr,sel){
   for(const t in p.o[n]||{})(g[t]??={})[lab]=p.o[n][t];
   for(const t in a.o[n]||{})(g[t]??={})[ant]=a.o[n][t];
   v.g=g});
+ /* rendimento não divulgado (ex.: total de grãos): calculado = produção (t) / área colhida (ha) x 1.000 */
+ const V=Object.values(X.vars),vr=V.find(v=>/rendimento/i.test(v.n)),vp=V.find(v=>/produ[çc]/i.test(v.n)),va=V.find(v=>/colhida/i.test(v.n));
+ if(vr&&vp&&va)for(const t in vp.g)for(const yr in vp.g[t])for(const pn in vp.g[t][yr]){
+  const q=vp.g[t][yr][pn],ha=va.g[t]?.[yr]?.[pn];
+  if(vr.g[t]?.[yr]?.[pn]==null&&q!=null&&ha){(((vr.g[t]??={})[yr])??={})[pn]=Math.round(q/ha*1000);vr.calc=true}}
  X.years=[ant,lab];X.per=p.mes;return p.url;
 }
 function mergeAlt(X,o,lab){
@@ -265,7 +270,7 @@ function renderProg(){
  const bar=(w,c)=>`<div style="background:var(--bd);border-radius:5px;height:8px"><i style="display:block;height:8px;border-radius:5px;background:${c};width:${w}%"></i></div>`;
  let h=`<div class="card fact"><b>🔮 ${lb} da safra ${cur.y}</b> — ${nm[1]} ${esc(nm[0])} · ${esc(ter)}<div class="s">LSPA de ${esc(A.per)} · comparação com a safra ${py}${miss?" · o IBGE não divulgou prognóstico para este produto; exibindo a safra "+cur.y:(isP?"":" · o prognóstico da próxima safra ainda não foi divulgado")}</div></div><div class="grid">`;
  A.order.forEach(k=>{const v=A.vars[k],c=val(v.g,cur.n),p=prev?val(v.g,prev.n):null,mx=Math.max(c||0,p||0)||1;
-  h+=`<div class="k on"><small>${esc(v.n)}${v.u?" ("+esc(v.u)+")":""}</small><div class="v">${cp(c)}</div><div class="s"><b>${lb} ${cur.y}</b></div><div class="d">${dd(dl(c,p))} vs. safra ${py}</div><div class="s" style="margin-top:8px">Safra ${py}: ${cp(p)}</div>${bar((p||0)/mx*100,"#9aa59d")}<div class="s" style="margin-top:6px">${lb} ${cur.y}: ${cp(c)}</div>${bar((c||0)/mx*100,"var(--ac)")}</div>`});
+  h+=`<div class="k on"><small>${esc(v.n)}${v.u?" ("+esc(v.u)+")":""}</small><div class="v">${cp(c)}</div><div class="s"><b>${lb} ${cur.y}</b></div><div class="d">${dd(dl(c,p))} vs. safra ${py}</div><div class="s" style="margin-top:8px">Safra ${py}: ${cp(p)}</div>${bar((p||0)/mx*100,"#9aa59d")}<div class="s" style="margin-top:6px">${lb} ${cur.y}: ${cp(c)}</div>${bar((c||0)/mx*100,"var(--ac)")}${v.calc?`<div class="s" style="margin-top:10px"><b>Calculado pelo painel</b> (o SIDRA não traz este total). Fórmula: produção (t) ÷ área colhida (ha) × 1.000</div>`:""}</div>`});
  h+="</div>";
  if(B&&prev){const kp=B.order.find(k=>PR.test(B.vars[k].n)),ka=B.order.find(k=>/plantada/i.test(B.vars[k].n));
   const P=(k,y)=>(k&&B.vars[k].g[ter]&&B.vars[k].g[ter][y])||{},pc=P(kp,cur.n),names=Object.keys(pc).filter(n=>!/^total/i.test(n)).sort((a,b)=>(pc[b]??-1)-(pc[a]??-1));
