@@ -145,7 +145,7 @@ const tabela=(cab,linhas,vazio)=>linhas.length?'<table><tr>'+cab.map(c=>'<th>'+c
 const bloco=(t,sub,html)=>'<h2>'+t+'<small>'+sub+'</small></h2>'+html;
 const sec=(...h)=>'<div class="sec">'+h.join('')+'</div>';
 const colunas2=(a,b,cls='duas')=>'<div class="sec '+cls+'"><div>'+a+'</div><div>'+b+'</div></div>';
-const rod=f=>'<footer><span>Fonte: IBGE, '+f+'. Dados consultados em '+new Date().toLocaleDateString('pt-BR')+'.</span><span>Página elaborada com dados públicos disponíveis no Sidra/IBGE. Não é publicação oficial do IBGE</span></footer>';
+const rod=f=>'<footer><span>Fonte: IBGE, '+f+'. Dados consultados em '+new Date().toLocaleDateString('pt-BR')+'.</span><span>Página elaborada com dados públicos disponíveis no SIDRA/IBGE. Não é publicação oficial do IBGE</span></footer>';
 const topoP=(foto,nome,titulo)=>'<div class="topo" style="--foto:url('+foto+')"><div><h1>'+titulo+'</h1><p>'+nome+'</p></div><i></i></div>';
 const big=v=>v==null?'–':cu(v);
 const tile=(ic,t,v,un,linhas,forte)=>'<div class="tile'+(forte?' forte':'')+'">'+ic+'<div><h3>'+t+'</h3><b>'+v+'<i>'+un+'</i></b><p>'+linhas.filter(Boolean).join('<br>')+'</p></div></div>';

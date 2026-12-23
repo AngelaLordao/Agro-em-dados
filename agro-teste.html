@@ -86,7 +86,7 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
  <section id="reg" hidden><h2>Grandes Regiões</h2><p class="s" id="rs"></p><ol class="hb" id="regl"></ol></section>
  <div id="det"></div>
 </div>
-<footer><p id="src"></p><p>Página elaborada com dados públicos disponíveis no Sidra/IBGE. Não é publicação oficial do IBGE.</p></footer>
+<footer><p id="src"></p><p>Página elaborada com dados públicos disponíveis no SIDRA/IBGE. Não é publicação oficial do IBGE.</p></footer>
 </main>
 <script src="mapa.js"></script>
 <script>
@@ -228,7 +228,7 @@ let RUN=0;
 async function go(){
  const run=++RUN,T=TABS[S.tab];if(S.ter&&S.lvl==="1")S.ter=null;navs();$("pg").hidden=true;
  if(S.tab==="prog"){$("out").hidden=true;$("tiles").innerHTML="";$("csv").hidden=true;S.tile=S.tile||0;return goProg()}
- msg("Buscando no Sidra/IBGE…");$("out").classList.add("load");
+ msg("Buscando no SIDRA/IBGE…");$("out").classList.add("load");
  try{
   const lst=await lista(S.tab);if(run!==RUN)return;
   if(S.tile==null||S.tile>=lst.length){let i=lst.findIndex(x=>T.def&&T.def.test(x.n));S.tile=i<0?0:i}
@@ -238,7 +238,7 @@ async function go(){
   if(S.lvl==="3"&&!S.data.order.length)S.data=br.d;
   if(!S.data.order.length)throw new Error("o IBGE não divulga números para este produto");
   if(!S.vr||!S.data.vars[S.vr]){const g=S.lvl==="1"?"Brasil":S.ter,tem=k=>Object.values(S.data.vars[k].s[g]||{}).some(x=>x);S.vr=S.data.order.find(k=>tem(k)&&!/informantes/i.test(S.data.vars[k].n))||S.data.order[0]}
-  render();msg("");$("src").innerHTML=`Fonte: IBGE, Sidra, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no Sidra</a>${main.url?` · <a href="${main.url}" target="_blank" rel="noopener">Resposta da API</a>`:""}. Consultado em ${new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;$("out").hidden=false;$("out").classList.remove("load");
+  render();msg("");$("src").innerHTML=`Fonte: IBGE, SIDRA, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no SIDRA</a>${main.url?` · <a href="${main.url}" target="_blank" rel="noopener">Resposta da API</a>`:""}. Consultado em ${new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;$("out").hidden=false;$("out").classList.remove("load");
   detalhes(run);municipios(run);
  }catch(e){if(run!==RUN)return;$("out").hidden=true;msg("Não foi possível mostrar estes dados agora ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
 }
