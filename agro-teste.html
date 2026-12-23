@@ -344,6 +344,7 @@ function tbl(c,j){
  const val=(r,n)=>n==="__pm"?(r[kc]?r[kp]/r[kc]:null):r[n];
  const cats=Object.keys(by),tot=cats.find(x=>/^total/i.test(x)),rows=cats.filter(x=>x!==tot&&!/vitel/i.test(x)).sort((a,b)=>(by[b][vn[0]]??-1)-(by[a][vn[0]]??-1));
  if(tot)rows.push(tot);
+ if(!rows.some(x=>vn.some(n=>val(by[x],n))))return `<section><h2>Por ${esc(c.n.charAt(0).toLowerCase()+c.n.slice(1))}</h2><p class="s">O IBGE não divulga este detalhamento para ${esc(S.lvl==="1"?"o Brasil":S.ter)} (${esc(tD?R[0][tD.n]:"")}).</p></section>`;
  const T=tot?by[tot][vn[0]]:rows.reduce((a,x)=>a+(by[x][vn[0]]||0),0);
  const th=vn.map(n=>`<th>${n==="__pm"?"Peso médio da carcaça":esc(n)}<br><small>${esc(u[n]||"")}</small></th>`).join("");
  const body=rows.map(x=>{const v=by[x][vn[0]],p=T&&v!=null?v/T*100:null;
