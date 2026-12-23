@@ -1,0 +1,103 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu município | Agro em dados</title>
+<style>
+:root{--mata:#0F3D2A;--ouro:#FBC707;--tinta:#17261E;--cinza:#57675D;--fio:#DDE2D9;--chao:#F4F5F1}
+*{box-sizing:border-box}body{margin:0;background:var(--chao);color:var(--tinta);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--mata);color:#fff;padding:22px 20px 34px}.w{max-width:1040px;margin:0 auto}
+header a{color:#fff}.busca{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+input{flex:1 1 280px;font:inherit;padding:14px 16px;border:0;border-radius:8px}
+button{font:inherit;font-weight:700;padding:12px 18px;border-radius:8px;border:2px solid var(--ouro);background:var(--ouro);color:var(--mata);cursor:pointer}
+button.b2{background:transparent;color:#fff}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:18px 0 4px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:26px}
+.tres>div>b{display:block;font-size:clamp(28px,4vw,42px);line-height:1.1;color:var(--ouro)}.tres p{margin:4px 0 0;font-size:16px}
+main{padding:6px 20px 40px}section{margin-top:40px;border-top:6px solid var(--c);padding-top:12px}
+h2{color:var(--c);font-size:30px;margin:0}.sub{color:var(--cinza);margin:2px 0 10px;font-size:16px}
+h3{font-size:20px;margin:18px 0 4px}
+ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--fio)}
+li span{font-weight:700}li strong{text-align:right;font-size:21px}li em{font-style:normal;color:var(--cinza);font-size:15px}li em+em{text-align:right}
+li i{grid-column:1/-1;height:6px;background:var(--c);border-radius:3px}
+.up{color:#14643f}.dn{color:#8a4b00}.tres .up,.tres .dn{color:#fff}
+.mais{background:none;border:0;color:var(--c);padding:10px 0;text-decoration:underline}
+footer{font-size:15px;color:var(--cinza);border-top:1px solid var(--fio);padding-top:14px;margin-top:40px}
+@media(max-width:700px){.tres{grid-template-columns:1fr;gap:16px}}
+@media print{.busca,.volta,.mais{display:none}body{background:#fff}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid}}
+</style></head><body>
+<header><div class="w"><a class="volta" href="index.html">← Agro em dados</a>
+<div class="busca"><input id="q" list="lm" placeholder="Digite o nome do município" autocomplete="off" aria-label="Município"><datalist id="lm"></datalist>
+<button id="cp" hidden>Copiar link</button><button id="pr" class="b2" hidden>Imprimir ou salvar em PDF</button></div>
+<h1 id="nome">Meu município</h1><p id="st">Procure um município para ver o que ele produz na lavoura, na pecuária e nas florestas.</p>
+<div class="tres" id="tres"></div></div></header>
+<main><div class="w" id="out"></div><div class="w"><footer>Página elaborada com dados públicos disponíveis no Sidra/IBGE: PAM (tabela 5457), PPM (tabelas 3939, 74 e 3940) e PEVS (tabelas 289 e 291). Não é uma publicação oficial. Valores em reais correntes, sem correção pela inflação. O abate, o couro e o leite trimestrais e o LSPA não têm resultado por município.</footer></div></main>
+<script>
+const API='https://apisidra.ibge.gov.br/values/';
+const UF={11:'Rondônia',12:'Acre',13:'Amazonas',14:'Roraima',15:'Pará',16:'Amapá',17:'Tocantins',21:'Maranhão',22:'Piauí',23:'Ceará',24:'Rio Grande do Norte',25:'Paraíba',26:'Pernambuco',27:'Alagoas',28:'Sergipe',29:'Bahia',31:'Minas Gerais',32:'Espírito Santo',33:'Rio de Janeiro',35:'São Paulo',41:'Paraná',42:'Santa Catarina',43:'Rio Grande do Sul',50:'Mato Grosso do Sul',51:'Mato Grosso',52:'Goiás',53:'Distrito Federal'};
+const SG={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(v,d=1)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const curto=v=>v>=1e9?nf(v/1e9,2)+' bi':v>=1e6?nf(v/1e6)+' mi':v>=1e4?nf(v/1e3)+' mil':nf(v,0);
+const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+let NOMES={},POR={},RUN=0;
+const rotulo=c=>NOMES[c]+' ('+SG[c.slice(0,2)]+')';
+/* junta as linhas em {categoria:{n,v:{variavel:{ano:{x,s,u}}}}} */
+function junta(j){const o={};let anos=new Set();for(const r of j.slice(1)){anos.add(r.D3N);const c=o[r.D4C]??={id:r.D4C,n:r.D4N,v:{}};const bruto=String(r.V).trim();let x=bruto==='-'?0:Number(bruto);if(isNaN(x))x=null;let u=r.MN||'';
+ if(x!=null&&/^mil /i.test(u)){x*=1000;u=u.slice(4)}((c.v[r.D2C]??={})[r.D3N])={x,s:bruto,u}}
+ const a=[...anos].sort();return{o,ano:a[a.length-1],ant:a[a.length-2]}}
+const cel=(c,v,a)=>(c.v[v]||{})[a]||{x:null,s:'...'};
+const unid=u=>({'toneladas':'t','cabeças':'cabeças','litros':'litros','dúzias':'dúzias','quilogramas':'kg','metros cúbicos':'m³','frutos':'frutos','reais':''}[u.toLowerCase()]??u.toLowerCase());
+function varia(a,b,ant){if(a==null||b==null)return'sem número de '+ant+' para comparar';if(!b)return a?'não havia produção registrada em '+ant:'';const x=(a/b-1)*100;return Math.abs(x)<.05?'estável em relação a '+ant:'<b class="'+(x>0?'up':'dn')+'">'+(x>0?'▲':'▼')+' '+nf(Math.abs(x))+'%</b> em relação a '+ant}
+const falta=s=>s==='X'?'sigilo':s==='-'?'sem produção':'não divulgado';
+/* lista de produtos: q = variável de quantidade, val = variável de valor */
+function lista(T,q,val,filtro,nome){
+ const chave=c=>val?cel(c,val,T.ano):cel(c,q,T.ano);
+ let L=Object.values(T.o).filter(c=>c.id!=='0'&&(!filtro||filtro(c))).filter(c=>[q,val].some(v=>v&&(cel(c,v,T.ano).x>0||cel(c,v,T.ano).s==='X'||cel(c,v,T.ant).x>0)));
+ L.sort((a,b)=>(chave(b).x??-1)-(chave(a).x??-1)||(cel(b,q,T.ano).x??-1)-(cel(a,q,T.ano).x??-1));
+ const mx=Math.max(1,...L.map(c=>chave(c).x||0));
+ return L.map((c,i)=>{const a=cel(c,q,T.ano),b=cel(c,q,T.ant),v=val?cel(c,val,T.ano):null,u=a.u?unid(a.u):'';
+  return '<li'+(i>=8?' hidden':'')+'><span>'+esc((nome?nome(c.n):c.n.replace(/^[\d.]+ - /,'')).replace(/\*/g,''))+'</span><strong>'+(a.x?curto(a.x)+' '+u:falta(a.s))+'</strong><em>'+(a.x!=null&&(a.x||b.x)?varia(a.x,b.x,T.ant):'')+'</em><em>'+(v?(v.x?'R$ '+curto(v.x):'valor: '+falta(v.s)):'')+'</em>'+(chave(c).x?'<i style="width:'+Math.max(1,chave(c).x/mx*100)+'%"></i>':'')+'</li>'})}
+const bloco=(tit,L,vazio)=>(tit?'<h3>'+tit+'</h3>':'')+(L.length?'<ul>'+L.join('')+'</ul>'+(L.length>8?'<button class="mais">Ver todos os '+L.length+' produtos</button>':''):'<p class="sub">'+vazio+'</p>');
+const secao=(cor,tit,sub,html)=>'<section style="--c:'+cor+'"><h2>'+tit+'</h2><p class="sub">'+sub+'</p>'+html+'</section>';
+async function mostrar(c,mudaUrl){
+ const run=++RUN,uf=c.slice(0,2),n=NOMES[c],sem='Nenhuma produção registrada em '+n+'.';
+ $('nome').textContent=rotulo(c);$('st').textContent='Buscando os números no IBGE…';$('tres').innerHTML='';$('out').innerHTML='';$('cp').hidden=$('pr').hidden=true;$('q').value=rotulo(c);document.title=rotulo(c)+' | Agro em dados';
+ if(mudaUrl)history.pushState(null,'','?m='+c);
+ const get=(t,v,cl)=>J(API+'t/'+t+'/n6/'+c+'/v/'+v+'/p/last%202/'+cl+'/all').then(junta).catch(()=>null);
+ const [pam,reb,ani,aqu,ext,sil]=await Promise.all([get(5457,'214,215','c782'),get(3939,'105','c79'),get(74,'106,215','c80'),get(3940,'4146,215','c654'),get(289,'144,145','c193'),get(291,'142,143','c194')]);
+ if(run!==RUN)return;
+ const erro='Não foi possível buscar estes dados agora. Recarregue a página.';
+ const doisNiveis=x=>/^\d+\.\d+ - /.test(x.n);
+ let h='';
+ h+=secao('#14576b','Lavouras',pam?'Produção Agrícola Municipal (PAM), '+pam.ano+', do maior para o menor valor':'PAM',pam?bloco('',lista(pam,'214','215'),sem):'<p>'+erro+'</p>');
+ h+=secao('#22346b','Pecuária',reb?'Pesquisa da Pecuária Municipal (PPM), '+reb.ano:'PPM',
+  (reb?bloco('Rebanhos',lista(reb,'105',null,x=>!/matrizes|galinhas$/i.test(x.n),x=>x.replace(/ - total$/i,'')),sem):'<p>'+erro+'</p>')+
+  (ani?bloco('Produtos de origem animal',lista(ani,'106','215'),sem):'<p>'+erro+'</p>')+
+  (aqu?bloco('Aquicultura',lista(aqu,'4146','215'),sem):'<p>'+erro+'</p>'));
+ h+=secao('#46521a','Florestas','Produção da Extração Vegetal e da Silvicultura (PEVS)'+(ext?', '+ext.ano:''),
+  (sil?bloco('Silvicultura (florestas plantadas)',lista(sil,'142','143',doisNiveis),sem):'<p>'+erro+'</p>')+
+  (ext?bloco('Extração vegetal',lista(ext,'144','145',doisNiveis),sem):'<p>'+erro+'</p>'));
+ $('out').innerHTML=h;$('st').textContent=UF[uf]+'. Cada número indica o seu período.';$('cp').hidden=$('pr').hidden=false;
+ /* três destaques */
+ const tot=(T,v,a)=>T&&T.o['0']?cel(T.o['0'],v,a):{x:null,s:'...'};
+ const dest=[];
+ const poe=(i,titulo,val,texto)=>{dest[i]='<div><p>'+titulo+'</p><b>'+val+'</b><p>'+texto+'</p><p id="rk'+i+'"></p></div>';$('tres').innerHTML=dest.join('')};
+ const a1=tot(pam,'215',pam&&pam.ano);
+ poe(0,'Valor da produção das lavouras'+(pam?' em '+pam.ano:''),a1.x?'R$ '+curto(a1.x):falta(a1.s),a1.x!=null?varia(a1.x,tot(pam,'215',pam.ant).x,pam.ant):'');
+ const bov=reb&&reb.o['2670'],a2=bov?cel(bov,'105',reb.ano):{x:null,s:'...'};
+ poe(1,'Rebanho bovino'+(reb?' em '+reb.ano:''),a2.x?curto(a2.x)+' <small>cabeças</small>':falta(a2.s),a2.x!=null?varia(a2.x,cel(bov,'105',reb.ant).x,reb.ant):'');
+ const soma=a=>{const p=[tot(ext,'145',a),tot(sil,'143',a)];return p.some(z=>z.x==null)?{x:null,s:p.find(z=>z.x==null).s}:{x:p[0].x+p[1].x,s:'-'}};
+ const a3=ext&&sil?soma(ext.ano):{x:null,s:'...'};
+ poe(2,'Valor da produção florestal'+(ext?' em '+ext.ano:''),a3.x?'R$ '+curto(a3.x):falta(a3.s),a3.x!=null?varia(a3.x,soma(ext.ant).x,ext.ant):'');
+ /* posição no estado: só quando está entre os 10 primeiros; participação só a partir de 2% */
+ const rank=async(i,consultas)=>{try{const t={};for(const q of consultas){const j=await J(API+q.replace('UF',uf));for(const r of j.slice(1)){const v=Number(r.V);if(!isNaN(v))t[r.D1C]=(t[r.D1C]||0)+v}}
+   if(run!==RUN||!(t[c]>0))return;const o=Object.values(t).sort((a,b)=>b-a),p=o.indexOf(t[c])+1,s=t[c]/o.reduce((a,b)=>a+b,0)*100,f=[];if(p<=10)f.push(p+'º maior de '+UF[uf]);if(s>=2)f.push(nf(s)+'% do total do estado');$('rk'+i).textContent=f.join(' · ')}catch(e){}};
+ if(uf!=='53'){if(a1.x)rank(0,['t/5457/n6/in%20n3%20UF/v/215/p/'+pam.ano+'/c782/0']);if(a2.x)rank(1,['t/3939/n6/in%20n3%20UF/v/105/p/'+reb.ano+'/c79/2670']);if(a3.x)rank(2,['t/289/n6/in%20n3%20UF/v/145/p/'+ext.ano+'/c193/0','t/291/n6/in%20n3%20UF/v/143/p/'+sil.ano+'/c194/0'])}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.mais');if(b){b.previousElementSibling.querySelectorAll('li[hidden]').forEach(l=>l.hidden=false);b.remove()}});
+$('pr').onclick=()=>{document.querySelectorAll('.mais').forEach(b=>b.click());print()};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('cp').textContent='Link copiado'}catch(e){prompt('Copie o link:',location.href)}setTimeout(()=>$('cp').textContent='Copiar link',2500)};
+$('q').oninput=()=>{const c=POR[$('q').value.trim().toLowerCase()];if(c){$('q').blur();mostrar(c,true)}};
+$('q').onfocus=()=>$('q').select();
+const daUrl=()=>{const c=new URLSearchParams(location.search).get('m');if(c&&NOMES[c])mostrar(c);else{$('nome').textContent='Meu município';$('tres').innerHTML='';$('out').innerHTML=''}};
+onpopstate=daUrl;
+J('https://servicodados.ibge.gov.br/api/v1/localidades/municipios').then(L=>{for(const m of L){const c=String(m.id);NOMES[c]=m.nome;POR[rotulo(c).toLowerCase()]=c}
+ $('lm').innerHTML=Object.keys(NOMES).map(c=>'<option value="'+esc(rotulo(c))+'">').join('');daUrl()}).catch(()=>$('st').textContent='Não foi possível carregar a lista de municípios. Recarregue a página.');
+</script></body></html>
