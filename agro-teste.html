@@ -59,6 +59,13 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
 #pg .grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}#pg .k{flex:1 1 220px;background:#fff;border-radius:18px;padding:16px 20px}#pg .k small{color:var(--mut)}#pg .k .v{font-size:34px;font-weight:800;color:var(--ac);font-stretch:85%}
 #pg .sc{overflow-x:auto;margin-top:8px}#pg table{border-collapse:collapse;width:100%;font-size:14px}#pg th,#pg td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#pg th:first-child,#pg td:first-child{text-align:left}
 #pg div.rk{display:grid;gap:8px;align-items:center;margin:6px 0;cursor:pointer}#pg div.rk i{display:block;height:10px;background:var(--ac);border-radius:4px}
+#ufw{display:none!important}
+#fato{background:#fff;border-radius:22px;padding:18px 28px;margin-bottom:16px;border-left:8px solid var(--ac);font-size:17px}
+.aviso{margin-top:12px;font-size:14.5px;color:#8a5200;font-weight:600}
+#mais{margin-top:10px;border:2px solid var(--ac);background:#fff;border-radius:99px;padding:8px 18px;font-weight:600}
+#ind button:disabled{cursor:default}
+#det .sc{overflow-x:auto;margin:10px 0}#det table{border-collapse:collapse;width:100%;font-size:14px}#det th,#det td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#det th{vertical-align:bottom;white-space:normal;font-size:12.5px}#det th:first-child,#det td:first-child{text-align:left}#det .sb{display:inline-block;height:9px;border-radius:4px;background:var(--ac);margin-right:7px}
+#pg .k .v.nd{font-size:22px;color:var(--mut)}#pg .sem{font-size:20px;font-weight:700;margin:6px 0}
 [hidden]{display:none!important}
 @media(max-width:820px){#tiles{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#tiles button{flex:none}#tiles em{display:none}#tiles.aberto{flex-wrap:wrap}.g2{grid-template-columns:1fr}section,#hl{padding:20px 16px}.w{padding:0 14px}.hb li{grid-template-columns:1fr 80px 60px}.hb div{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -72,8 +79,9 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
 <div id="out" hidden>
  <div id="hl"></div>
  <div id="ind"></div>
+ <p id="fato" hidden></p>
  <section id="evo"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div></section>
- <section id="geo"><h2 id="gt"></h2><p class="s" id="gs"></p><div class="g2"><div id="map"></div><ol class="rk" id="rank"></ol></div></section>
+ <section id="geo"><h2 id="gt"></h2><p class="s" id="gs"></p><div class="g2"><div id="map"></div><div><ol class="rk" id="rank"></ol><button id="mais" type="button"></button></div></div><p class="s" id="leg"></p></section>
  <section id="mun" hidden><h2>Municípios que mais se destacam</h2><p class="s" id="ms"></p><ol class="rk" id="munl" style="margin-top:8px"></ol></section>
  <section id="reg" hidden><h2>Grandes Regiões</h2><p class="s" id="rs"></p><ol class="hb" id="regl"></ol></section>
  <div id="det"></div>
@@ -89,7 +97,7 @@ pec:{n:"Pecuária trimestral",s:"Abate, leite, couro e ovos",c:"#7a4a1c",p:[9,13
 pam:{n:"Agricultura",s:"Produção Agrícola Municipal (PAM)",c:"#14576b",p:[10,20,30],tabs:["5457"],def:/^soja/i,mun:true},
 ppm:{n:"Rebanhos e produtos",s:"Pesquisa da Pecuária Municipal (PPM)",c:"#22346b",p:[10,20,30],tabs:["3939","74","3940"],def:/^bovino/i,mun:true},
 pevs:{n:"Florestas",s:"Extração vegetal e silvicultura (PEVS)",c:"#46521a",p:[10,20,30],tabs:["291","289"],def:/^madeira em tora, silvicultura/i,mun:true,g:{"289":"Extração","291":"Silvicultura"}},
-est:{n:"Estoques",s:"Pesquisa de Estoques",c:"#3d2f66",p:[10,20],tabs:["254"],def:/total/i,mun:true},
+est:{n:"Estoques",s:"Pesquisa de Estoques",c:"#3d2f66",p:[6,10,20],tabs:["254"],def:/total/i,mun:true},
 prog:{n:"Prognóstico",s:"Primeiras previsões para a próxima safra",c:"#14643f",p:[1]}};
 const EM=[["soja","🫘"],["milho","🌽"],["arroz","🍚"],["cafe","☕"],["cana","🎋"],["algodao","☁️"],["trigo","🌾"],["cereais","🌾"],["feijao","🫘"],["mandioca","🍠"],["laranja","🍊"],["cacau","🍫"],["fumo","🍃"],["batata","🥔"],["tomate","🍅"],["banana","🍌"],["uva","🍇"],["abacaxi","🍍"],["manga","🥭"],["melancia","🍉"],["melao","🍈"],["coco","🥥"],["cebola","🧅"],["alho","🧄"],["amendoim","🥜"],["limao","🍋"],["maca","🍎"],["pera","🍐"],["pessego","🍑"],["abacate","🥑"],["bovino","🐄"],["bubalino","🐃"],["equino","🐎"],["suino","🐖"],["caprino","🐐"],["ovino","🐑"],["galinha","🐔"],["galinaceo","🐓"],["codorna","🐦"],["leite","🥛"],["ovos","🥚"],["mel","🍯"],["la","🧶"],["casulo","🐛"],["tilapia","🐟"],["peixe","🐟"],["camarao","🦐"],["ostra","🦪"],["madeira","🪵"],["lenha","🔥"],["carvao","♨️"],["acai","🫐"],["castanha","🌰"],["pinhao","🌲"],["erva","🍵"],["borracha","⚫"],["babacu","🌴"],["palmito","🌴"],["carnauba","🌴"],["capacidade","🏚️"],["total","📦"]];
 const nice=n=>/^[\d.]+\s*cereais/i.test(n)?"Total de grãos":n.replace(/^[\d.]+\s*-?\s*/,"");
@@ -127,6 +135,8 @@ const defc=c=>c.cats.find(x=>/^total/i.test(x.n))||c.cats[0];
 const prodC=cl=>cl.find(c=>/produto|rebanho/i.test(c.n))||cl[0];
 /* período por extenso */
 const per=n=>String(n).replace(/^(\d)º trimestre (\d{4})$/,"$1º trimestre de $2").replace(/^(\d)º semestre (\d{4})$/,"$1º semestre de $2").replace(/^([a-zç]+) (\d{4})$/,"$1 de $2");
+const SYM={};
+function porque(simb,onde){const s=[...simb];return s.includes("X")?`O IBGE não divulga o número de ${onde} para preservar o sigilo dos informantes.`:s.includes("-")?`Não há registro de produção em ${onde}.`:`O IBGE não divulga número deste produto para ${onde}.`}
 function proc(j,name,em){
  const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
  const tD=ds.find(d=>/^(m[eê]s|trimestre|semestre|ano|per[ií]odo)/i.test(d.h))||ds[ds.length-1],vD=ds.find(d=>/vari[aá]vel/i.test(d.h)),gD=ds.find(d=>/brasil|unidade da federa|grande regi/i.test(d.h));
@@ -135,7 +145,7 @@ function proc(j,name,em){
  const kind=/trimestre/i.test(tD.h)?"tri":/^m[eê]s/i.test(tD.h)?"mes":/semestre/i.test(tD.h)?"sem":"ano";
  const tm=[...new Map(rs.map(r=>[r[tD.c],r[tD.n]])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
  const vars={},codes={};
- rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V);if(String(r.V).trim()==="X")((v.x??={})[g]??=[]).push(r[tD.c])});
+ rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V);if(num(r.V)==null)((v.f??={})[g]??={})[r[tD.c]]=String(r.V).trim()});
  for(const k in vars){const v=vars[k];
   if(/percentual|%/i.test(v.u||"")||/percentual do total/i.test(v.n)){delete vars[k];continue}
   if(/mil reais/i.test(v.u||"")){v.u="R$";for(const g in v.s)for(const p in v.s[g])if(v.s[g][p]!=null)v.s[g][p]*=1000}
@@ -228,7 +238,7 @@ async function go(){
   if(S.lvl==="3"&&!S.data.order.length)S.data=br.d;
   if(!S.data.order.length)throw new Error("o IBGE não divulga números para este produto");
   if(!S.vr||!S.data.vars[S.vr])S.vr=S.data.order[0];
-  render();msg("");$("src").innerHTML=`Fonte: IBGE, Sidra, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no Sidra</a>`;$("out").hidden=false;$("out").classList.remove("load");
+  render();msg("");$("src").innerHTML=`Fonte: IBGE, Sidra, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no Sidra</a>${main.url?` · <a href="${main.url}" target="_blank" rel="noopener">Resposta da API</a>`:""}. Consultado em ${new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;$("out").hidden=false;$("out").classList.remove("load");
   detalhes(run);municipios(run);
  }catch(e){if(run!==RUN)return;$("out").hidden=true;msg("Não foi possível mostrar estes dados agora ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
 }
@@ -236,16 +246,18 @@ function render(){
  const d=S.data,vk=S.vr,V=d.vars[vk],g=S.lvl==="1"?"Brasil":S.ter,i=lastI(V,g);
  $("csv").hidden=false;
  const onde=g;
- $("evo").hidden=i<0;$("ind").hidden=i<0;
- if(i<0){const sig=V.x&&V.x[g]&&V.x[g].includes(d.tm[d.tm.length-1][0]);$("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}</p><p class="frase">${sig?`Há dado, mas o IBGE não divulga o número de ${esc(onde)} para preservar o sigilo dos informantes.`:`Não há número divulgado deste produto para ${esc(onde)}.`} Veja no mapa os estados com número divulgado.</p>`;$("ind").innerHTML="";$("chart").innerHTML="";$("ct").textContent="";$("cs").textContent=""}
+ const vazio=i<0||serie(V,g).every(x=>!x.v);
+ $("evo").hidden=vazio;$("ind").hidden=vazio;$("csv").hidden=false;
+ if(vazio){$("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}</p><p class="frase">${porque(Object.values((V.f||{})[g]||(i<0?{}:{z:"-"})),esc(onde))} Veja no mapa os estados com número divulgado.</p>`;$("ind").innerHTML="";$("chart").innerHTML="";$("ct").textContent="";$("cs").textContent=""}
  else{
   const code=d.tm[i][0],val=(V.s[g]||{})[code];
   const cs=comps(d,i).map(c=>({x:delta(val,(V.s[g]||{})[d.tm[c.i][0]]),l:c.l,ant:(V.s[g]||{})[d.tm[c.i][0]]})).filter(c=>c.x!=null);
   const share=S.lvl==="3"&&S.br.vars[vk]&&!/m[eé]di|rendimento|por |informantes/i.test(V.n+V.u)?val/((S.br.vars[vk].s.Brasil||{})[code])*100:null;
-  $("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}, ${esc(per(d.tm[i][1]))}</p>
+  const ult=d.tm.length-1,aviso=i<ult?`<p class="aviso">Sem número para ${esc(per(d.tm[ult][1]))}. ${porque([((V.f||{})[g]||{})[d.tm[ult][0]]],esc(onde))} O número acima é o último disponível.</p>`:"";
+  $("hl").innerHTML=val===0?`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}, ${esc(per(d.tm[i][1]))}</p><p class="frase">Sem produção registrada neste período. Veja abaixo como foi nos períodos anteriores.</p>`:`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}, ${esc(per(d.tm[i][1]))}</p>
   <p class="num">${money(val,V.u)}${ci(val,V.n)} <small>${esc(unit(V.u))}</small></p><p class="rot">${esc(V.n)}</p>
-  <p class="frase">${cs.map(c=>`<span>${arrow(c.x)} em relação ${c.l.startsWith("a ")?"à "+c.l.slice(2):c.l.startsWith("o ")?"ao "+c.l.slice(2):"a "+c.l}</span>`).join("")}${share!=null&&share>=2?`<span><b>${pc1(share)}</b> do total do Brasil</span>`:""}</p>`;
-  $("ind").innerHTML="";d.order.forEach(k=>{const v=d.vars[k],j=lastI(v,g);if(j<0)return;const x=(v.s[g]||{})[d.tm[j][0]],c=comps(d,j).map(c=>({x:delta(x,(v.s[g]||{})[d.tm[c.i][0]]),i:c.i})).filter(c=>c.x!=null);
+  <p class="frase">${cs.map(c=>`<span>${arrow(c.x)} em relação ${c.l.startsWith("a ")?"à "+c.l.slice(2):c.l.startsWith("o ")?"ao "+c.l.slice(2):"a "+c.l}</span>`).join("")}${share!=null&&share>=2?`<span><b>${pc1(share)}</b> do total do Brasil</span>`:""}</p>${aviso}`;
+  $("ind").innerHTML="";d.order.forEach(k=>{const v=d.vars[k],j=lastI(v,g);if(j<0){const e=document.createElement("button");e.disabled=true;e.innerHTML=`<span>${esc(v.n)}</span><em>${porque(Object.values((v.f||{})[g]||{}),esc(g))}</em>`;$("ind").append(e);return}const x=(v.s[g]||{})[d.tm[j][0]],c=comps(d,j).map(c=>({x:delta(x,(v.s[g]||{})[d.tm[c.i][0]]),i:c.i})).filter(c=>c.x!=null);
    const b=document.createElement("button");b.setAttribute("aria-pressed",k===vk);
    b.innerHTML=`<span>${esc(v.n)}</span><b>${money(x,v.u)}${ci(x,v.n)} <small>${esc(unit(v.u))}</small></b>${c.map(c=>`<em>${arrow(c.x)} vs. ${esc(d.kind==="mes"&&d.tm[c.i][0].endsWith("12")?"a safra "+d.tm[c.i][0].slice(0,4):per(d.tm[c.i][1]))}</em>`).join("")}`;
    b.onclick=()=>{S.vr=k;render();municipios(RUN)};$("ind").append(b)});
@@ -261,11 +273,11 @@ function colunas(s,V){
  let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução de ${esc(V.n)}">`;
  s.forEach((x,i)=>{const h=x.v!=null?Math.max(2,x.v/mx*180):0,X=5+i*w,show=(n-1-i)%passo===0;
   o+=`<rect x="${X+w*.14}" y="${215-h}" width="${w*.72}" height="${h}" rx="3" class="${i===n-1?"ult":""}"><title>${per(x.n)}: ${ci(x.v,V.n)}</title></rect>`;
-  if(show){if(x.v!=null)o+=`<text x="${X+w/2}" y="${209-h}" class="v">${ci(x.v,V.n)}</text>`;o+=`<text x="${X+w/2}" y="235">${rot(x)}</text>`}});
+  if(show){if(x.v==null)o+=`<text x="${X+w/2}" y="209">sem dado</text>`;else o+=`<text x="${X+w/2}" y="${209-h}" class="v">${ci(x.v,V.n)}</text>`;o+=`<text x="${X+w/2}" y="235">${rot(x)}</text>`}});
  return o+"</svg>";
 }
 function mapa(V){
- const U=S.uf,vk=S.vr,Vu=U&&U.vars[vk];$("geo").hidden=!Vu;if(!Vu)return;
+ const U=S.uf,vk=S.vr,Vu=U&&U.vars[vk];$("geo").hidden=!Vu;if(!Vu){$("fato").hidden=true;return}
  let j=-1;for(let i=U.tm.length-1;i>=0&&j<0;i--)if(Object.values(Vu.s).some(o=>o[U.tm[i][0]]!=null))j=i;
  const code=U.tm[j][0],rk=Object.keys(Vu.s).map(n=>({n,v:Vu.s[n][code]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v),mx=rk.length?rk[0].v:1;
  const soma=!/m[eé]di|rendimento|por |informantes/i.test(V.n+V.u),br=S.br.vars[vk]&&(S.br.vars[vk].s.Brasil||{})[code];
@@ -275,32 +287,38 @@ function mapa(V){
  let m=`<svg viewBox="-3 3 292 291" role="img" aria-label="Mapa do Brasil por estado">`;
  for(const c in BR){const n=UFS[c],v=by[n];m+=`<path d="${BR[c]}" data-n="${n}" class="${S.lvl==="3"&&S.ter===n?"on":""}" style="${v?`fill:var(--ac);fill-opacity:${(.18+.82*Math.sqrt(v/mx)).toFixed(2)}`:""}"><title>${n}${v?": "+ci(v,V.n):""}</title></path>`}
  $("map").innerHTML=m+"</svg>";
- let top=rk.slice(0,10);const pos=rk.findIndex(x=>x.n===S.ter);if(S.lvl==="3"&&pos>=10)top=[...top,rk[pos]];
- $("rank").innerHTML=top.map(x=>`<li data-n="${x.n}" class="${S.lvl==="3"&&S.ter===x.n?"on":""}"><b>${rk.indexOf(x)+1}º</b><span>${x.n}<i style="width:${x.v/mx*100}%"></i></span><strong>${money(x.v,V.u)}${ci(x.v,V.n)}${soma&&br?`<small>${pc1(x.v/br*100)} do Brasil</small>`:""}</strong></li>`).join("");
+ let top=S.todos?rk:rk.slice(0,10);const pos=rk.findIndex(x=>x.n===S.ter);if(S.lvl==="3"&&pos>=top.length)top=[...top,rk[pos]];
+ $("rank").innerHTML=top.map(x=>`<li data-n="${x.n}" class="${S.lvl==="3"&&S.ter===x.n?"on":""}"><b>${rk.indexOf(x)+1}º</b><span>${x.n}<i style="width:${x.v/mx*100}%"></i></span><strong>${money(x.v,V.u)}${ci(x.v,V.n)}${soma&&br?`<small>${pc1(x.v/br*100)} do Brasil</small>`:""}</strong></li>`).join("")+(S.lvl==="3"&&pos<0?`<li class="on"><b>–</b><span>${S.ter}</span><strong><small>sem número divulgado</small></strong></li>`:"");
+ $("mais").hidden=rk.length<=10;$("mais").textContent=S.todos?"Mostrar só os 10 primeiros":`Ver todos os ${rk.length} estados com número`;$("mais").onclick=()=>{S.todos=!S.todos;mapa(V)};
+ $("leg").textContent=rk.length<27?`Estados em cinza: sem número divulgado (sem produção registrada ou sigilo dos informantes).`:"";
+ const tot=rk.reduce((a,x)=>a+x.v,0);$("fato").hidden=!(soma&&rk.length>2&&tot);
+ if(!$("fato").hidden)$("fato").innerHTML=`<b>Você sabia?</b> Em ${esc(per(U.tm[j][1]))}, ${esc(rk[0].n)} concentrou ${pc1(rk[0].v/tot*100)} do total dos estados em “${esc(V.n)}”. Os 3 primeiros somam ${pc1(rk.slice(0,3).reduce((a,x)=>a+x.v,0)/tot*100)}.`;
  $("geo").querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>pickUF(e.dataset.n));
 }
 function regioes(V){
  const R=S.rg,Vr=R&&R.vars[S.vr];$("reg").hidden=!Vr||S.lvl!=="1";if($("reg").hidden)return;
  let j=-1;for(let i=R.tm.length-1;i>=0&&j<0;i--)if(Object.values(Vr.s).some(o=>o[R.tm[i][0]]!=null))j=i;
  const code=R.tm[j][0],c=comps(R,j).pop();
- const xs=Object.keys(Vr.s).map(n=>({n,v:Vr.s[n][code],d:c?delta(Vr.s[n][code],Vr.s[n][R.tm[c.i][0]]):null})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v),mx=xs.length?xs[0].v:1;
+ const xs=Object.keys(Vr.s).map(n=>({n,v:Vr.s[n][code],d:c?delta(Vr.s[n][code],Vr.s[n][R.tm[c.i][0]]):null})).sort((a,b)=>(b.v||0)-(a.v||0)),mx=xs.length?xs[0].v||1:1;
  $("rs").textContent=`${V.n}, ${per(R.tm[j][1])}${c?", comparado com "+per(R.tm[c.i][1]):""}`;
- $("regl").innerHTML=xs.map(x=>`<li><span>${x.n}</span><div><i style="width:${x.v/mx*100}%"></i></div><strong>${money(x.v,V.u)}${ci(x.v,V.n)}</strong>${x.d!=null?arrow(x.d):"<span></span>"}</li>`).join("");
+ $("regl").innerHTML=xs.map(x=>`<li><span>${x.n}</span><div><i style="width:${(x.v||0)/mx*100}%"></i></div><strong>${x.v?money(x.v,V.u)+ci(x.v,V.n):"sem número"}</strong>${x.d!=null?arrow(x.d):"<span></span>"}</li>`).join("");
 }
 function pickUF(n){if(!SG[n])return;if(S.lvl==="3"&&S.ter===n){S.lvl="1";S.ter=null}else{S.lvl="3";S.ter=n}go()}
 async function municipios(run){
- const box=$("mun"),T=TABS[S.tab];box.hidden=true;if(!T.mun||S.lvl!=="3")return;
+ const box=$("mun"),T=TABS[S.tab];box.hidden=true;if(S.lvl!=="3")return;
+ const nada=t=>{$("ms").textContent=t;$("munl").innerHTML="";box.hidden=false};
+ if(!T.mun)return nada("Esta pesquisa não divulga resultados por município.");
  const it=S.it,uf=Object.keys(UFS).find(c=>UFS[c]===S.ter),vk=S.vr,V=S.data.vars[vk];
  if(/m[eé]di|rendimento|informantes|estabelecimentos/i.test(V.n))return;
  try{let u;if(it.cap)u=`${API}/t/278/n6/in%20n3%20${uf}/v/153/p/last%201/c166/all/c161/0/c163/0`;
   else{const cl=D[it.t]||[],pc=prodC(cl);u=`${API}/t/${it.t}/n6/in%20n3%20${uf}/v/${vk}/p/last%201${cl.map(c=>`/c${c.id}/${c===pc?it.cat:defc(c).id}`).join("")}`}
   const j=await J(u);if(run!==RUN||vk!==S.vr)return;const H=j[0],k=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/munic/i.test(H[x])),t=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/^ano|semestre/i.test(H[x]));
   const by={};j.slice(1).forEach(r=>{let v=num(r.V);if(v==null)return;if(it.cap&&r.D4C==="3066")v*=.6;if(/^mil /i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
-  const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!xs.length)return;
+  const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!xs.length)return nada(`Nenhum município de ${S.ter} tem número divulgado para este produto (sem produção registrada ou sigilo dos informantes).`);
   $("ms").textContent=`${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(j[1][t])}`;
   $("munl").innerHTML=xs.map((x,i)=>`<li><b>${i+1}º</b><span>${esc(x[0].replace(/ \([A-Z]{2}\)$| - [A-Z]{2}$/,""))}<i style="width:${x[1]/xs[0][1]*100}%"></i></span><strong>${money(x[1],V.u)}${ci(x[1],V.n)}</strong></li>`).join("");
   box.hidden=false;
- }catch(e){}
+ }catch(e){if(run===RUN)nada("Não foi possível buscar os municípios agora. Clique em Atualizar.")}
 }
 async function detalhes(run){
  const box=$("det");box.innerHTML="";if(S.tab!=="pec")return;
@@ -318,12 +336,20 @@ function tbl(c,j){
  const tm=/^(m[eê]s|trimestre|semestre|ano|per)/i,vD=ds.find(x=>/vari[aá]vel/i.test(x.h)),tD=ds.find(x=>tm.test(x.h)),
  cD=ds.filter(x=>x!==vD&&x!==tD&&!/brasil|unidade da federa/i.test(x.h)).sort((a,b)=>new Set(R.map(r=>r[b.c])).size-new Set(R.map(r=>r[a.c])).size)[0];
  if(!cD||!vD)return"";
- const by={},u={};R.forEach(r=>{(by[r[cD.n]]??={})[r[vD.n]]=num(r.V);u[r[vD.n]]=r.MN});
- const vn=Object.keys(u).filter(n=>!/percentual|informantes/i.test(n)&&!/percentual|%/i.test(u[n]||""));
- const k0=vn.find(n=>/abatid/i.test(n))||vn.find(n=>!/peso/i.test(n))||vn[0];
- const cats=Object.keys(by),tot=cats.find(x=>/^total/i.test(x)),rows=cats.filter(x=>x!==tot&&by[x][k0]>0).sort((a,b)=>by[b][k0]-by[a][k0]);
- const T=tot?by[tot][k0]:rows.reduce((a,x)=>a+by[x][k0],0);if(!rows.length||!T)return"";
- return `<section><h2>${esc(k0)} por ${esc(c.n.charAt(0).toLowerCase()+c.n.slice(1))}</h2><p class="s">${esc(tD?per(R[0][tD.n]):"")}, ${esc(S.lvl==="1"?"Brasil":S.ter)}</p><ol class="hb">${rows.map(x=>`<li><span>${esc(x)}</span><div><i style="width:${by[x][k0]/T*100}%"></i></div><strong>${ci(by[x][k0],k0)}</strong><b>${pc1(by[x][k0]/T*100)}</b></li>`).join("")}</ol></section>`;
+ const by={},u={},sig={};R.forEach(r=>{(by[r[cD.n]]??={})[r[vD.n]]=num(r.V);u[r[vD.n]]=r.MN;if(String(r.V).trim()==="X")sig[r[cD.n]+"|"+r[vD.n]]=1});
+ const vn=Object.keys(u).filter(n=>!/percentual/i.test(n)&&!/percentual|%/i.test(u[n]||""));
+ const kc=vn.find(n=>/abatid/i.test(n)),kp=vn.find(n=>/peso total/i.test(n));
+ const rk=n=>/informantes/i.test(n)?3:/peso total/i.test(n)?1:0;vn.sort((a,b)=>rk(a)-rk(b));
+ if(kc&&kp){vn.splice(vn.indexOf(kp)+1,0,"__pm");u.__pm="Quilogramas por cabeça"}
+ const val=(r,n)=>n==="__pm"?(r[kc]?r[kp]/r[kc]:null):r[n];
+ const cats=Object.keys(by),tot=cats.find(x=>/^total/i.test(x)),rows=cats.filter(x=>x!==tot&&!/vitel/i.test(x)).sort((a,b)=>(by[b][vn[0]]??-1)-(by[a][vn[0]]??-1));
+ if(tot)rows.push(tot);
+ const T=tot?by[tot][vn[0]]:rows.reduce((a,x)=>a+(by[x][vn[0]]||0),0);
+ const th=vn.map(n=>`<th>${n==="__pm"?"Peso médio da carcaça":esc(n)}<br><small>${esc(u[n]||"")}</small></th>`).join("");
+ const body=rows.map(x=>{const v=by[x][vn[0]],p=T&&v!=null?v/T*100:null;
+  return `<tr${x===tot?' style="font-weight:700"':""}><td>${esc(x)}</td>${vn.map(n=>`<td>${val(by[x],n)==null?(sig[x+"|"+n]?"sigilo":"–"):fm(val(by[x],n))}</td>`).join("")}<td><span class="sb" style="width:${p?Math.max(2,p*.6):0}px"></span>${p==null?"–":p.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%"}</td></tr>`}).join("");
+ const per=tD&&R[0]?R[0][tD.n]:"",ter=S.lvl==="1"?"Brasil":S.ter;
+ return `<section><h2>Por ${esc(c.n.charAt(0).toLowerCase()+c.n.slice(1))}</h2><div class="s">${esc(per)} · ${esc(ter)} · participação calculada sobre “${esc(vn[0])}”</div><div class="sc"><table><tr><th>${esc(c.n)}</th>${th}<th>Participação</th></tr>${body}</table></div><p class="s">“–”: sem número divulgado. “sigilo”: o IBGE não divulga para proteger os informantes.</p></section>`;
 }
 function tp(v,last){let b=null,m=-1;for(const g in v.s){const x=v.s[g][last];if(x!=null&&x>m){m=x;b=g}}return b||Object.keys(v.s)[0]}
 function showDiag(){}
@@ -357,7 +383,7 @@ async function tabProg(t,lvl,tr,sel,per){
  const cs=cl.map(c=>{const k=c===pc?pr:(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
  const url=`https://apisidra.ibge.gov.br/values/t/${t}/n${lvl}/${tr}/v/all/p/${per||"last%201"}${cs}`;
  const j=await J(url),H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]})),f=re=>ds.find(d=>re.test(d.h)),vD=f(/vari[aá]vel/i),gD=f(/brasil|unidade da federa/i),pD=f(/produto/i),mD=f(/^m[eê]s/i),o={};
- R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;const n=r[vD.n].toLowerCase().replace(/\s*\(.*\)/,"").trim();((o[n]??={})[gD?r[gD.n]:"Brasil"]??={})[pD?r[pD.n]:""]=num(r.V)});
+ R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;const n=r[vD.n].toLowerCase().replace(/\s*\(.*\)/,"").trim();((o[n]??={})[gD?r[gD.n]:"Brasil"]??={})[pD?r[pD.n]:""]=num(r.V);if(sel&&num(r.V)==null)(SYM[gD?r[gD.n]:"Brasil"]??=new Set).add(String(r.V).trim())});
  return{o,url,cod:mD&&R[0]?R[0][mD.c]:"",mes:mD&&R[0]?R[0][mD.n]:""};
 }
 /* prognóstico (tabela 7878) contra a estimativa da safra anterior (LSPA, tabela 6588) no mesmo mês */
@@ -383,7 +409,7 @@ function mergeAlt(X,o,lab){
  if(any&&!X.years.includes(lab))X.years.push(lab);
 }
 async function goProg(){
- msg("🔄 Consultando o prognóstico do LSPA…");$("out").hidden=true;$("pg").hidden=true;$("ufw").hidden=true;S.dg=[];
+ msg("Buscando no Sidra/IBGE…");for(const k in SYM)delete SYM[k];$("out").hidden=true;$("pg").hidden=true;$("ufw").hidden=true;S.dg=[];
  try{
   const cl=(await desc("7832"))||[];await fill("7832",cl);
   const pc=cl.find(c=>/produto/i.test(c.n))||[...cl].sort((a,b)=>b.cats.length-a.cats.length)[0],ac=cl.find(c=>c!==pc&&/ano|safra/i.test(c.n));
@@ -399,8 +425,8 @@ async function goProg(){
   let B=null;try{B=pp(await J(q(S.lvl,S.lvl==="1"?"all":A.codes[S.ter],"all")))}catch(e){}
   if(B){try{await baseProg(B,S.lvl,S.lvl==="1"?"all":A.codes[S.ter],null)}catch(e){S.dg.push("Tabela por produto: "+e.message);B=null}}
   S.pgA=A;S.pgB=B;S.pgN=lst[S.tile];S.t="7878";S.url=urlP;
-  renderProg();msg("✅ Atualizado em "+new Date().toLocaleString("pt-BR"));
- }catch(e){S.dg.push("ERRO: "+e.message+" @ "+String(e.stack||"").split("\n").slice(1,3).join(" / "));msg("Não foi possível carregar o prognóstico ("+e.message+"). Veja o diagnóstico técnico abaixo.",1)}
+  renderProg();msg("");
+ }catch(e){S.dg.push("ERRO: "+e.message+" @ "+String(e.stack||"").split("\n").slice(1,3).join(" / "));msg("Não foi possível carregar o prognóstico ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
  showDiag();$("src").innerHTML=S.url?`Fonte: IBGE, SIDRA, tabela 7878 (prognóstico da safra) e tabela 6588 (LSPA, safra anterior, no mesmo mês). <a href="${S.url}" target="_blank" rel="noopener">Resposta da API</a> · <a href="https://sidra.ibge.gov.br/tabela/7878" target="_blank" rel="noopener">Abrir no SIDRA</a>`:"";
 }
 function renderProg(){
@@ -410,17 +436,19 @@ function renderProg(){
  const dl=(a,b)=>a!=null&&b?(a/b-1)*100:null,dd=x=>x==null?"–":`<span class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${Math.abs(x).toLocaleString("pt-BR",{maximumFractionDigits:2})}%</span>`;
  const bar=(w,c)=>`<div style="background:var(--bd);border-radius:5px;height:8px"><i style="display:block;height:8px;border-radius:5px;background:${c};width:${w}%"></i></div>`;
  let h=`<div class="card fact"><b>🔮 ${lb} da safra ${cur.y}</b> — ${nm[1]} ${esc(nm[0])} · ${esc(ter)}<div class="s">LSPA de ${esc(A.per)} · comparação com a safra ${py}${miss?" · o IBGE não divulgou prognóstico para este produto; exibindo a safra "+cur.y:(isP?"":" · o prognóstico da próxima safra ainda não foi divulgado")}</div></div><div class="grid">`;
- A.order.forEach(k=>{const v=A.vars[k],c=val(v.g,cur.n),p=prev?val(v.g,prev.n):null,mx=Math.max(c||0,p||0)||1;
-  h+=`<div class="k on"><small>${esc(v.n)}${v.u?" ("+esc(v.u)+")":""}</small><div class="v">${cp(c)}</div><div class="s"><b>${lb} ${cur.y}</b></div><div class="d">${dd(dl(c,p))} vs. safra ${py}</div><div class="s" style="margin-top:8px">Safra ${py}: ${cp(p)}</div>${bar((p||0)/mx*100,"#9aa59d")}<div class="s" style="margin-top:6px">${lb} ${cur.y}: ${cp(c)}</div>${bar((c||0)/mx*100,"var(--ac)")}${v.calc?`<div class="s" style="margin-top:10px"><b>Calculado pelo painel</b> (o SIDRA não traz este total). Fórmula: produção (t) ÷ área colhida (ha) × 1.000</div>`:""}</div>`});
+ const tem=A.order.some(k=>val(A.vars[k].g,cur.n)||(prev&&val(A.vars[k].g,prev.n))),qt=x=>x?cp(x):"sem número";
+ if(!tem)h+=`<div class="k on"><small>${esc(nm[0])} · ${esc(ter)}</small><p class="sem">${porque(SYM[ter]||[],esc(ter))}</p><div class="s">Vale para a safra ${py} e para ${lb.toLowerCase()==="prognóstico"?"o prognóstico":"a estimativa"} ${cur.y}. Escolha outro produto ou lugar.</div></div>`;
+ if(tem)A.order.forEach(k=>{const v=A.vars[k],c=val(v.g,cur.n),p=prev?val(v.g,prev.n):null,mx=Math.max(c||0,p||0)||1;
+  h+=`<div class="k on"><small>${esc(v.n)}${v.u?" ("+esc(v.u)+")":""}</small><div class="v${c?"":" nd"}">${qt(c)}</div><div class="s"><b>${lb} ${cur.y}</b></div><div class="d">${c&&p?dd(dl(c,p))+" vs. safra "+py:"sem comparação com a safra "+py}</div><div class="s" style="margin-top:8px">Safra ${py}: ${qt(p)}</div>${bar((p||0)/mx*100,"#9aa59d")}<div class="s" style="margin-top:6px">${lb} ${cur.y}: ${qt(c)}</div>${bar((c||0)/mx*100,"var(--ac)")}${v.calc?`<div class="s" style="margin-top:10px"><b>Calculado pelo painel</b> (o SIDRA não traz este total). Fórmula: produção (t) ÷ área colhida (ha) × 1.000</div>`:""}</div>`});
  h+="</div>";
  if(B&&prev){const kp=B.order.find(k=>PR.test(B.vars[k].n)),ka=B.order.find(k=>/plantada/i.test(B.vars[k].n));
   const P=(k,y)=>(k&&B.vars[k].g[ter]&&B.vars[k].g[ter][y])||{},pc=P(kp,cur.n),names=Object.keys(pc).filter(n=>!/^total/i.test(n)).sort((a,b)=>(pc[b]??-1)-(pc[a]??-1));
   const col=(k,l)=>k?`<th>${l} ${prev.y}<br><small>${esc(B.vars[k].u||"")}</small></th><th>${l} ${cur.y}</th><th>Var.</th>`:"";
   const cells=(k,n)=>{if(!k)return"";const a=P(k,prev.n)[n],b=P(k,cur.n)[n];return `<td>${fm(a)}</td><td>${fm(b)}</td><td>${dd(dl(b,a))}</td>`};
-  h+=`<div class="card"><h2>Principais produtos — safra ${cur.y} vs. ${prev.y}</h2><div class="s">${esc(ter)} · ${lb.toLowerCase()} de ${esc(A.per)}</div><div class="sc"><table><tr><th>Produto</th>${col(kp,"Produção")}${col(ka,"Área plantada")}</tr>${names.map(n=>`<tr><td>${emo(n)} ${esc(n)}</td>${cells(kp,n)}${cells(ka,n)}</tr>`).join("")}</table></div></div>`}
+  h+=`<div class="card"><h2>Principais produtos — safra ${cur.y} vs. ${prev.y}</h2><div class="s">${esc(ter)} · ${lb.toLowerCase()} de ${esc(A.per)}</div><div class="sc"><table><tr><th>Produto</th>${col(kp,"Produção")}${col(ka,"Área plantada")}</tr>${names.map(n=>`<tr><td>${emo(n)} ${esc(n)}</td>${cells(kp,n)}${cells(ka,n)}</tr>`).join("")}</table></div><p class="s">“–”: sem número divulgado (sem produção registrada ou sigilo dos informantes).</p></div>`}
  if(S.lvl==="3"){const kp=A.order.find(k=>PR.test(A.vars[k].n))||A.order[0],v=A.vars[kp];
-  const rk=Object.keys(v.g).map(g=>({g,c:val(v.g,cur.n,g),p:prev?val(v.g,prev.n,g):null})).filter(x=>x.c!=null).sort((a,b)=>b.c-a.c),mx=rk.length?rk[0].c||1:1;
-  h+=`<div class="card"><h2>Ranking das UFs — ${esc(v.n)} (${cur.y})</h2><div class="s">${esc(nm[0])} · ${esc(v.u||"")} · clique para ver a UF</div>${rk.map(x=>`<div class="rk" style="grid-template-columns:34px 1fr 170px" data-n="${esc(x.g)}"><b>${SG[x.g]||esc(x.g)}</b><div><i style="width:${Math.max(2,x.c/mx*100)}%"></i></div><span>${cp(x.c)} ${dd(dl(x.c,x.p))}</span></div>`).join("")}</div>`}
+  const rk=Object.keys(v.g).map(g=>({g,c:val(v.g,cur.n,g),p:prev?val(v.g,prev.n,g):null})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c),mx=rk.length?rk[0].c||1:1;
+  h+=`<div class="card"><h2>Ranking das UFs — ${esc(v.n)} (${cur.y})</h2><div class="s">${esc(nm[0])} · ${esc(v.u||"")} · clique para ver a UF. Estados fora da lista: sem número divulgado.</div>${rk.map(x=>`<div class="rk" style="grid-template-columns:34px 1fr 170px" data-n="${esc(x.g)}"><b>${SG[x.g]||esc(x.g)}</b><div><i style="width:${Math.max(2,x.c/mx*100)}%"></i></div><span>${cp(x.c)} ${dd(dl(x.c,x.p))}</span></div>`).join("")}</div>`}
  const pg=$("pg");pg.innerHTML=h;pg.hidden=false;
  pg.querySelectorAll(".rk").forEach(e=>e.onclick=()=>{S.ter=e.dataset.n;go()});
  $("ufw").hidden=S.lvl!=="3";if(S.lvl==="3")$("uf").innerHTML=Object.keys(A.codes).sort((a,b)=>a.localeCompare(b,"pt")).map(n=>`<option value="${esc(n)}"${n===S.ter?" selected":""}>${esc(n)}</option>`).join("");
@@ -429,9 +457,11 @@ $("ter").innerHTML=`<option value="">Brasil</option>`+Object.values(UFS).sort((a
 $("ter").onchange=()=>{const v=$("ter").value;S.lvl=v?"3":"1";S.ter=v||null;go()};
 $("np").onchange=()=>{S.np[S.tab]=+$("np").value;go()};
 $("rf").onclick=()=>{for(const k in C)delete C[k];go()};
-$("csv").onclick=()=>{const d=S.data,g=S.lvl==="1"?"Brasil":S.ter,q=x=>`"${String(x).replace(/"/g,'""')}"`;
- const L=[["Período",...d.order.map(k=>d.vars[k].n+(d.vars[k].u?" ("+d.vars[k].u+")":""))],...d.tm.map(([c,n])=>[n,...d.order.map(k=>{const v=(d.vars[k].s[g]||{})[c];return v==null?"":String(v).replace(".",",")})])];
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}));a.download=`${d.name} ${g}.csv`;a.click()};
+$("csv").onclick=()=>{const d=S.br,u=S.uf,q=x=>`"${String(x).replace(/"/g,'""')}"`;
+ const L=[["Lugar","Período",...d.order.map(k=>d.vars[k].n+(d.vars[k].u?" ("+d.vars[k].u+")":""))]];
+ for(const [src,g] of [[d,"Brasil"],...Object.values(UFS).sort((a,b)=>a.localeCompare(b,"pt")).map(n=>[u,n])])
+  for(const [c,n] of src.tm)L.push([g,n,...d.order.map(k=>{const V=src.vars[k],v=V&&(V.s[g]||{})[c];return v==null?(V&&((V.f||{})[g]||{})[c]==="X"?"sigilo":""):String(v).replace(".",",")})]);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}));a.download=`${d.name}.csv`;a.click()};
 const qs=new URLSearchParams(location.search);if(TABS[qs.get("p")])S.tab=qs.get("p");const u0=qs.get("uf");if(u0){const n=Object.values(UFS).find(n=>SG[n]===u0.toUpperCase());if(n){S.lvl="3";S.ter=n}}
 S.tile=null;go();
 
