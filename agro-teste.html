@@ -72,7 +72,7 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
 <div id="out" hidden>
  <div id="hl"></div>
  <div id="ind"></div>
- <section><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div></section>
+ <section id="evo"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div></section>
  <section id="geo"><h2 id="gt"></h2><p class="s" id="gs"></p><div class="g2"><div id="map"></div><ol class="rk" id="rank"></ol></div></section>
  <section id="mun" hidden><h2>Municípios que mais se destacam</h2><p class="s" id="ms"></p><ol class="rk" id="munl" style="margin-top:8px"></ol></section>
  <section id="reg" hidden><h2>Grandes Regiões</h2><p class="s" id="rs"></p><ol class="hb" id="regl"></ol></section>
@@ -135,7 +135,7 @@ function proc(j,name,em){
  const kind=/trimestre/i.test(tD.h)?"tri":/^m[eê]s/i.test(tD.h)?"mes":/semestre/i.test(tD.h)?"sem":"ano";
  const tm=[...new Map(rs.map(r=>[r[tD.c],r[tD.n]])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
  const vars={},codes={};
- rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V)});
+ rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V);if(String(r.V).trim()==="X")((v.x??={})[g]??=[]).push(r[tD.c])});
  for(const k in vars){const v=vars[k];
   if(/percentual|%/i.test(v.u||"")||/percentual do total/i.test(v.n)){delete vars[k];continue}
   if(/mil reais/i.test(v.u||"")){v.u="R$";for(const g in v.s)for(const p in v.s[g])if(v.s[g][p]!=null)v.s[g][p]*=1000}
@@ -236,7 +236,8 @@ function render(){
  const d=S.data,vk=S.vr,V=d.vars[vk],g=S.lvl==="1"?"Brasil":S.ter,i=lastI(V,g);
  $("csv").hidden=false;
  const onde=g;
- if(i<0){$("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}</p><p class="frase">O IBGE não tem número divulgado deste produto para ${esc(onde)}. Veja no mapa onde há produção.</p>`;$("ind").innerHTML="";$("chart").innerHTML="";$("ct").textContent=""}
+ $("evo").hidden=i<0;$("ind").hidden=i<0;
+ if(i<0){const sig=V.x&&V.x[g]&&V.x[g].includes(d.tm[d.tm.length-1][0]);$("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}</p><p class="frase">${sig?`Há dado, mas o IBGE não divulga o número de ${esc(onde)} para preservar o sigilo dos informantes.`:`Não há número divulgado deste produto para ${esc(onde)}.`} Veja no mapa os estados com número divulgado.</p>`;$("ind").innerHTML="";$("chart").innerHTML="";$("ct").textContent="";$("cs").textContent=""}
  else{
   const code=d.tm[i][0],val=(V.s[g]||{})[code];
   const cs=comps(d,i).map(c=>({x:delta(val,(V.s[g]||{})[d.tm[c.i][0]]),l:c.l,ant:(V.s[g]||{})[d.tm[c.i][0]]})).filter(c=>c.x!=null);
