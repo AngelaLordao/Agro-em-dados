@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Agro em Números – Pecuária, LSPA e Estoques (IBGE/SIDRA)</title>
+<title>Agro em Números – Pecuária, LSPA e Estoques</title>
 <meta name="claude:search" content="Painel visual do agro brasileiro com dados ao vivo do SIDRA/IBGE: abate, leite, couro e ovos (pesquisas trimestrais da pecuária), safras do LSPA e Pesquisa de Estoques. Cartões por produto, indicadores, mapa de UFs em blocos, gráfico e ranking, para Brasil ou UF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -338,4 +338,4 @@ async function save(n,d,ty){try{const x=await claude.use("downloads");if(x){awai
 $("csv").onclick=()=>{const R=S.raw,H=R[0],k=Object.keys(H),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';save("sidra-"+S.t+".csv","\ufeff"+[k.map(x=>q(H[x])).join(";"),...R.slice(1).map(r=>k.map(x=>q(r[x])).join(";"))].join("\n"),"text/csv")};
 (async()=>{try{if(window.claude){const x=await claude.use("downloads");if(x){$("dl").hidden=false;$("dl").onclick=()=>save("agro-em-numeros.html","<!doctype html>\n"+document.documentElement.outerHTML,"text/html")}}}catch(e){}})();
 go();
-</script></body></html>
+</script><p style="text-align:center;font-size:12px;opacity:.7">Página elaborada com dados públicos disponíveis no Sidra/IBGE. Não é publicação oficial do IBGE. </p></body></html>
