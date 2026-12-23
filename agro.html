@@ -208,6 +208,27 @@ async function alt7878(lvl,tr,sel){
  R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;const n=r[vD.n].toLowerCase().replace(/\s*\(.*\)/,"").trim();((o[n]??={})[gD?r[gD.n]:"Brasil"]??={})[pD?r[pD.n]:""]=num(r.V)});
  return o;
 }
+async function tabProg(t,lvl,tr,sel,per){
+ const cl=(await desc(t))||[];await fill(t,cl);
+ const pc=cl.find(c=>/produto/i.test(c.n))||[...cl].sort((a,b)=>b.cats.length-a.cats.length)[0];if(!pc)throw new Error("sem classificação de produtos na tabela "+t);
+ let pr="all";
+ if(sel){const k=nice(sel).toLowerCase(),c=pc.cats.find(c=>nice(c.n).toLowerCase()===k);if(!c)throw new Error("produto não encontrado na tabela "+t);pr=c.id}
+ const cs=cl.map(c=>{const k=c===pc?pr:(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
+ const url=`https://apisidra.ibge.gov.br/values/t/${t}/n${lvl}/${tr}/v/all/p/${per||"last%201"}${cs}`;
+ const j=await J(url),H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]})),f=re=>ds.find(d=>re.test(d.h)),vD=f(/vari[aá]vel/i),gD=f(/brasil|unidade da federa/i),pD=f(/produto/i),mD=f(/^m[eê]s/i),o={};
+ R.forEach(r=>{if(/percentual/i.test(r[vD.n])||/percentual|%/i.test(r.MN||""))return;const n=r[vD.n].toLowerCase().replace(/\s*\(.*\)/,"").trim();((o[n]??={})[gD?r[gD.n]:"Brasil"]??={})[pD?r[pD.n]:""]=num(r.V)});
+ return{o,url,cod:mD&&R[0]?R[0][mD.c]:"",mes:mD&&R[0]?R[0][mD.n]:""};
+}
+/* prognóstico (tabela 7878) contra a estimativa da safra anterior (LSPA, tabela 6588) no mesmo mês */
+async function baseProg(X,lvl,tr,sel){
+ const p=await tabProg("7878",lvl,tr,sel),a=await tabProg("6588",lvl,tr,sel,p.cod);
+ const y=(pyr(p.mes)||new Date().getFullYear())+1,ant="Safra "+(y-1),lab="Safra "+y;
+ X.order.forEach(k=>{const v=X.vars[k],n=v.n.toLowerCase().replace(/\s*\(.*\)/,"").trim(),g={};
+  for(const t in p.o[n]||{})(g[t]??={})[lab]=p.o[n][t];
+  for(const t in a.o[n]||{})(g[t]??={})[ant]=a.o[n][t];
+  v.g=g});
+ X.years=[ant,lab];X.per=p.mes;return p.url;
+}
 function mergeAlt(X,o,lab){
  if(!o)return;let any=false;
  X.order.forEach(k=>{const v=X.vars[k],a=o[v.n.toLowerCase().replace(/\s*\(.*\)/,"").trim()];if(!a)return;
@@ -227,15 +248,14 @@ async function goProg(){
   const q=(n,tr,pr)=>`https://apisidra.ibge.gov.br/values/t/7832/n${n}/${tr}/v/all/p/last%20${ac?1:2}`+cl.map(c=>{const k=c===pc?pr:c===ac?"all":(defc(c)||{}).id;return k?`/c${c.id}/${k}`:""}).join("");
   const RJ=await J(q(S.lvl,"all",lst[S.tile][2])),A=pp(RJ);
   S.dg.push("Produto: "+lst[S.tile][0]+" (id "+lst[S.tile][2]+")","URL: "+q(S.lvl,"all",lst[S.tile][2]),"Classificações: "+cl.map(c=>c.n+" #"+c.id+" ("+c.cats.length+" cat.)").join("; "),"Linhas: "+(RJ.length-1)+" | Período: "+A.per,"Anos da safra: "+A.years.join(" | "),"Variáveis: "+A.order.map(k=>A.vars[k].n).join(" | "),"Amostra: "+JSON.stringify(RJ.slice(0,3)));
-  const pY=(pyr(A.per)||new Date().getFullYear())+1,lab=A.years.find(y=>pyr(y)===pY)||"Safra "+pY;
-  if(!A.order.some(k=>Object.values(A.vars[k].g).some(gv=>Object.values(gv[lab]||{}).some(v=>v!=null)))){try{const o=await alt7878(S.lvl,"all",lst[S.tile][0]);S.dg.push("Tabela 7878: "+(o?Object.keys(o).length+" variáveis encontradas":"produto não encontrado ou sem dados"));mergeAlt(A,o,lab)}catch(e){S.dg.push("Tabela 7878 erro: "+e.message)}}
+ const urlP=await baseProg(A,S.lvl,"all",lst[S.tile][0]);S.dg.push("Base: tabela 7878 (prognóstico) e 6588 (safra anterior, mesmo mês)");
   if(S.lvl==="3"&&(!S.ter||!A.codes[S.ter]))S.ter=tpg(A);
   let B=null;try{B=pp(await J(q(S.lvl,S.lvl==="1"?"all":A.codes[S.ter],"all")))}catch(e){}
-  if(B){try{mergeAlt(B,await alt7878(S.lvl,S.lvl==="1"?"all":A.codes[S.ter],null),lab)}catch(e){}}
-  S.pgA=A;S.pgB=B;S.pgN=lst[S.tile];S.t="7832";S.url=q(S.lvl,"all",lst[S.tile][2]);
+  if(B){try{await baseProg(B,S.lvl,S.lvl==="1"?"all":A.codes[S.ter],null)}catch(e){S.dg.push("Tabela por produto: "+e.message);B=null}}
+  S.pgA=A;S.pgB=B;S.pgN=lst[S.tile];S.t="7878";S.url=urlP;
   renderProg();msg("✅ Atualizado em "+new Date().toLocaleString("pt-BR"));
  }catch(e){S.dg.push("ERRO: "+e.message+" @ "+String(e.stack||"").split("\n").slice(1,3).join(" / "));msg("Não foi possível carregar o prognóstico ("+e.message+"). Veja o diagnóstico técnico abaixo.",1)}
- showDiag();$("src").innerHTML=S.url?`Fonte: IBGE, SIDRA, tabela 7832 (LSPA – Prognóstico da safra). <a href="${S.url}" target="_blank" rel="noopener">Resposta da API</a> · <a href="https://sidra.ibge.gov.br/tabela/7832" target="_blank" rel="noopener">Abrir no SIDRA</a>`:"";
+ showDiag();$("src").innerHTML=S.url?`Fonte: IBGE, SIDRA, tabela 7878 (prognóstico da safra) e tabela 6588 (LSPA, safra anterior, no mesmo mês). <a href="${S.url}" target="_blank" rel="noopener">Resposta da API</a> · <a href="https://sidra.ibge.gov.br/tabela/7878" target="_blank" rel="noopener">Abrir no SIDRA</a>`:"";
 }
 function renderProg(){
  const A=S.pgA,B=S.pgB,ys=A.years.map(n=>({n,y:pyr(n)})).sort((a,b)=>a.y-b.y),ter0=S.lvl==="1"?"Brasil":S.ter,hv=y=>A.order.some(k=>{const x=A.vars[k].g[ter0]&&A.vars[k].g[ter0][y.n];return x&&Object.values(x).some(v=>v!=null)}),yd=ys.filter(hv),cy=yd.length?yd:ys,cur=cy[cy.length-1],prev=cy[cy.length-2],miss=ys[ys.length-1].n!==cur.n;
