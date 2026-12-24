@@ -11,8 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 atualizar.py
-      - run: |
+      # copia de reserva da capa, lida pela propria pagina
+      - if: always()
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python3 reserva.py
+      - if: always()
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dados.json
+          test -f reserva.js && git add reserva.js
+          true
           git diff --cached --quiet || (git commit -m "Atualiza dados do SIDRA" && git push)
