@@ -84,7 +84,7 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
  <div id="hl"></div>
  <div id="ind"></div>
  <p id="fato" hidden></p>
- <section id="evo"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div><details class="dt" id="tabw"><summary>Ver a série em tabela</summary><div id="tab"></div></details><details class="dt" id="dicw"><summary>Dicionário de dados do CSV</summary><div id="dic"></div></details></section>
+ <section id="evo"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div><details class="dt" id="tabw"><summary>Ver a série em tabela</summary><div id="tab"></div></details></section>
  <section id="geo"><h2 id="gt"></h2><p class="s" id="gs"></p><div class="g2"><div id="map"></div><div><ol class="rk" id="rank"></ol><button id="mais" type="button"></button></div></div><p class="s" id="leg"></p></section>
  <section id="mun" hidden><h2>Municípios que mais se destacam</h2><p class="s" id="ms"></p><ol class="rk" id="munl" style="margin-top:8px"></ol></section>
  <section id="reg" hidden><h2>Grandes Regiões</h2><p class="s" id="rs"></p><ol class="hb" id="regl"></ol></section>
@@ -268,7 +268,7 @@ function render(){
  $("csv").hidden=false;
  const onde=g;
  const vazio=i<0||serie(V,g).every(x=>!x.v);
- $("evo").hidden=vazio;$("ind").hidden=vazio;$("dic").innerHTML=dicionario(d);$("tab").innerHTML=vazio?"":tabela(d,V,g);$("csv").hidden=false;
+ $("evo").hidden=vazio;$("ind").hidden=vazio;$("tab").innerHTML=vazio?"":tabela(d,V,g);$("csv").hidden=false;
  if(vazio){$("hl").innerHTML=`<p class="onde">${d.em} ${esc(d.name)}, ${esc(onde)}</p><p class="frase">${porque(Object.values((V.f||{})[g]||(i<0?{}:{z:"-"})),esc(onde))} Veja no mapa os estados com número divulgado.</p>`;$("ind").innerHTML="";$("chart").innerHTML="";$("ct").textContent="";$("cs").textContent=""}
  else{
   const code=d.tm[i][0],val=(V.s[g]||{})[code];
@@ -316,11 +316,6 @@ function tabela(d,V,g){
  const falta=c=>{const f=((V.f||{})[g]||{})[c];return f==="X"?"sigilo":f==="-"?"sem produção":"não divulgado"};
  const linhas=vals.map((x,j)=>{const st=situacao(d,j,S.tab);return `<tr><td>${esc(per(x.n))}${st?` <span class="sel">${st[0].toLowerCase()}</span>`:""}</td><td>${x.v!=null?money(x.v,V.u)+ci(x.v,V.n):falta(x.c)}</td><td>${j?dif(x.v,vals[j-1].v):"sem comparação"}</td>${lag?`<td>${j>=lag?dif(x.v,vals[j-lag].v):"sem comparação"}</td>`:""}</tr>`}).reverse().join("");
  return `<div class="sc"><table><caption>${esc(V.n)}, ${esc(g)}${V.u&&V.u!=="R$"?", em "+esc(unit(V.u)):""}. Do período mais recente para o mais antigo.</caption><tr><th scope="col">Período</th><th scope="col">Valor</th><th scope="col">Em relação ${ant}</th>${lag?`<th scope="col">Em relação ${mesmo}</th>`:""}</tr>${linhas}</table></div>`;
-}
-function dicionario(d){
- const L=[["Lugar","Brasil ou nome do estado.","texto"],["Período","Período a que o número se refere.","texto"],["Situação","Primeiros resultados (preliminares, só Brasil), estimativa ou sujeito a revisão, pela regra da pesquisa. Vazio: já passou pela revisão regular (erratas ainda podem ocorrer).","texto"],
-  ...d.order.map(k=>{const v=d.vars[k];return [v.n+(v.u?" ("+v.u+")":""),/Peso médio/.test(v.n)?"Calculado pelo painel: peso total das carcaças dividido pelo número de animais abatidos.":/Capacidade de armazenagem/.test(v.n)?"Soma dos tipos de armazém; nos convencionais, 1 m³ conta como 0,6 tonelada (cálculo do painel).":"Variável publicada pelo IBGE no SIDRA.",v.u||"número"]})];
- return `<div class="sc"><table><caption>Fonte: SIDRA/IBGE, tabela ${esc((S.srcs||[]).map(x=>x.t).join(", "))}. Valores que o IBGE publica em milhares aparecem em unidades inteiras. Reais são correntes, sem correção pela inflação.</caption><tr><th scope="col">Coluna</th><th scope="col">O que é</th><th scope="col">Unidade</th></tr>${L.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join("")}</table></div><p class="s">No arquivo, as colunas são separadas por ponto e vírgula e os decimais usam vírgula. “sigilo”: o IBGE não divulga, para proteger os informantes. Célula vazia: sem número (sem produção registrada ou não divulgado).</p>`;
 }
 /* o endereço acompanha o filtro, para citar e compartilhar */
 function endereco(){
