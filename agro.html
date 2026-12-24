@@ -152,6 +152,7 @@ function proc(j,name,em){
  rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V);if(num(r.V)==null)((v.f??={})[g]??={})[r[tD.c]]=String(r.V).trim()});
  for(const k in vars){const v=vars[k];
   if(/percentual|%/i.test(v.u||"")||/percentual do total/i.test(v.n)){delete vars[k];continue}
+  if(/informantes/i.test(v.n))v.u="Estabelecimentos";
   if(/mil reais/i.test(v.u||"")){v.u="R$";for(const g in v.s)for(const p in v.s[g])if(v.s[g][p]!=null)v.s[g][p]*=1000}
   if(/^mil /i.test(v.u||"")){v.u=v.u.slice(4);for(const g in v.s)for(const p in v.s[g])if(v.s[g][p]!=null)v.s[g][p]*=1000}
   if(!Object.values(v.s).some(o=>Object.values(o).some(x=>x!=null)))delete vars[k]}
@@ -221,7 +222,7 @@ function comps(d,i){
  if(d.kind==="ano"){const a=at(String(y-1));if(a>=0)out.push({i:a,l:d.tm[a][1]})}
  else if(d.kind==="mes"){const m=code.slice(4),a=i-1,b=at((y-1)+"12"),c=at((y-1)+m);
   if(a>=0)out.push({i:a,l:"a estimativa de "+per(d.tm[a][1])});if(b>=0)out.push({i:b,l:"a safra de "+(y-1)});else if(c>=0)out.push({i:c,l:"a estimativa de "+per(d.tm[c][1])})}
- else{const lag=d.kind==="tri"?4:2;if(i>0)out.push({i:i-1,l:"o "+per(d.tm[i-1][1])});if(i-lag>=0)out.push({i:i-lag,l:"o "+per(d.tm[i-lag][1])})}
+ else{const lag=d.kind==="tri"?4:2;if(i>0&&d.kind!=="sem")out.push({i:i-1,l:"o "+per(d.tm[i-1][1])});if(i-lag>=0)out.push({i:i-lag,l:"o "+per(d.tm[i-lag][1])})}
  return out;
 }
 function serie(v,g){return S.data.tm.map(([c,n])=>({c,n,v:(v.s[g]||{})[c]??null}))}
@@ -314,8 +315,8 @@ function tabela(d,V,g){
  const lag=d.kind==="tri"?4:d.kind==="sem"?2:0,ant={tri:"ao trimestre anterior",sem:"ao semestre anterior",ano:"ao ano anterior",mes:"à estimativa do mês anterior"}[d.kind],mesmo=d.kind==="tri"?"ao mesmo trimestre do ano anterior":"ao mesmo semestre do ano anterior";
  const vals=serie(V,g),dif=(a,b)=>{const x=delta(a,b);return x==null?"sem comparação":arrow(x)};
  const falta=c=>{const f=((V.f||{})[g]||{})[c];return f==="X"?"sigilo":f==="-"?"sem produção":"não divulgado"};
- const linhas=vals.map((x,j)=>{const st=situacao(d,j,S.tab);return `<tr><td>${esc(per(x.n))}${st?` <span class="sel">${st[0].toLowerCase()}</span>`:""}</td><td>${x.v!=null?money(x.v,V.u)+ci(x.v,V.n):falta(x.c)}</td><td>${j?dif(x.v,vals[j-1].v):"sem comparação"}</td>${lag?`<td>${j>=lag?dif(x.v,vals[j-lag].v):"sem comparação"}</td>`:""}</tr>`}).reverse().join("");
- return `<div class="sc"><table><caption>${esc(V.n)}, ${esc(g)}${V.u&&V.u!=="R$"?", em "+esc(unit(V.u)):""}. Do período mais recente para o mais antigo.</caption><tr><th scope="col">Período</th><th scope="col">Valor</th><th scope="col">Em relação ${ant}</th>${lag?`<th scope="col">Em relação ${mesmo}</th>`:""}</tr>${linhas}</table></div>`;
+ const linhas=vals.map((x,j)=>{const st=situacao(d,j,S.tab);return `<tr><td>${esc(per(x.n))}${st?` <span class="sel">${st[0].toLowerCase()}</span>`:""}</td><td>${x.v!=null?money(x.v,V.u)+ci(x.v,V.n):falta(x.c)}</td>${d.kind==="sem"?"":`<td>${j?dif(x.v,vals[j-1].v):"sem comparação"}</td>`}${lag?`<td>${j>=lag?dif(x.v,vals[j-lag].v):"sem comparação"}</td>`:""}</tr>`}).reverse().join("");
+ return `<div class="sc"><table><caption>${esc(V.n)}, ${esc(g)}${V.u&&V.u!=="R$"?", em "+esc(unit(V.u)):""}. Do período mais recente para o mais antigo.</caption><tr><th scope="col">Período</th><th scope="col">Valor</th>${d.kind==="sem"?"":`<th scope="col">Em relação ${ant}</th>`}${lag?`<th scope="col">Em relação ${mesmo}</th>`:""}</tr>${linhas}</table></div>`;
 }
 /* o endereço acompanha o filtro, para citar e compartilhar */
 function endereco(){
@@ -349,8 +350,7 @@ function mapa(V){
  $("rank").innerHTML=top.map(x=>`<li data-n="${x.n}" class="${S.lvl==="3"&&S.ter===x.n?"on":""}"><b>${rk.indexOf(x)+1}º</b><span>${x.n}<i style="width:${x.v/mx*100}%"></i></span><strong>${money(x.v,V.u)}${ci(x.v,V.n)}${soma&&br?`<small>${pc1(x.v/br*100)} do Brasil</small>`:""}</strong></li>`).join("")+(S.lvl==="3"&&pos<0?`<li class="on"><b>–</b><span>${S.ter}</span><strong><small>sem número divulgado</small></strong></li>`:"");
  $("mais").hidden=rk.length<=10;$("mais").textContent=S.todos?"Mostrar só os 10 primeiros":`Ver todos os ${rk.length} estados com número`;$("mais").onclick=()=>{S.todos=!S.todos;mapa(V)};
  $("leg").textContent=rk.length<27?`Estados em cinza: sem número divulgado (sem produção registrada ou sigilo dos informantes).`:"";
- const tot=rk.reduce((a,x)=>a+x.v,0);$("fato").hidden=!(soma&&rk.length>2&&tot);
- if(!$("fato").hidden)$("fato").innerHTML=`<b>Você sabia?</b> Em ${esc(per(U.tm[j][1]))}, ${esc(rk[0].n)} concentrou ${pc1(rk[0].v/tot*100)} do total dos estados em “${esc(V.n)}”. Os 3 primeiros somam ${pc1(rk.slice(0,3).reduce((a,x)=>a+x.v,0)/tot*100)}.`;
+ $("fato").hidden=true;
  $("geo").querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>pickUF(e.dataset.n));
 }
 function regioes(V){

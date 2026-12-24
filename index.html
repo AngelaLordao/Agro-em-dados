@@ -156,14 +156,14 @@ const PR={m:'Mensal · novembro de 2026',p:'Mensal · 2º prognóstico, novembro
 const selo=p=>`<span class="pr">${PR[p]}</span>`;
 const card=([t,v,u,x,c,cor],p)=>`<article class="k" style="--c:${cor}"><h3>${t}</h3>${selo(p)}<b>${v}<i>${u}</i></b><p>${x==null?c:`<strong class="${x>0?'up':'dn'}">${x>0?'▲':'▼'} ${nf(Math.abs(x))}%</strong> ${x>0?'a mais':'a menos'} ${c}`}</p></article>`;
 const T3='que no 3º tri de 2025';
-const G=[['Safra',"",[['Safra de grãos','355,9','milhões de t',2.9,'que a safra de 2025','#14643f'],['Prognóstico da safra 2027','348,9','milhões de t',-2.0,'que a safra de 2026','#c98a1b'],['Área plantada','83,63','milhões de ha',1.9,'que em 2025','#7a8b3a']]],
+const G=[['Safra',"",[['Safra de grãos','355,9','milhões de t',2.8,'que a safra de 2025','#14643f'],['Prognóstico da safra 2027','348,9','milhões de t',-2.0,'que a safra de 2026','#c98a1b'],['Área plantada','83,63','milhões de ha',1.8,'que em 2025','#7a8b3a']]],
 ['Pecuária no 3º trimestre de 2026','m',[['Bovinos abatidos','9,82','milhões de cabeças',-13.4,T3,'#9a4a32'],['Suínos abatidos','16,65','milhões de cabeças',5.2,T3,'#b56576'],['Frangos abatidos','1,79','bilhão de cabeças',5.8,T3,'#d08c2f'],['Leite adquirido','7,06','bilhões de litros',-0.4,T3,'#2f6fb3'],['Preço do leite ao produtor','R$ 2,84','por litro',10.5,T3,'#4a8fc9'],['Ovos produzidos','1,28','bilhão de dúzias',3.3,T3,'#b7791f'],['Couro adquirido por curtumes','9,98','milhões de peças',-12.5,T3,'#7a5c47']]],
 ['Resultados anuais de 2025','m',[['Agricultura (PAM): valor da produção','R$ 928,0','bilhões',18.5,'que em 2024, em valores nominais','#14643f'],['Pecuária (PPM): rebanho bovino','234,3','milhões de cabeças',-1.7,'que em 2024','#9a4a32'],['Florestas (PEVS): valor da produção','R$ 47,9','bilhões',6.7,'que em 2024','#3f6b4a']]],
 ['Armazenagem e estoques no 1º semestre de 2026','m q2',[['Capacidade de armazenagem','237,6','milhões de t',1.7,'que no 2º semestre de 2025','#5b6b8c'],['Milho estocado','25,8','milhões de t',42.6,'que no 1º semestre de 2025','#c98a1b'],['Soja estocada','48,4','milhões de t',-0.8,'que no 1º semestre de 2025','#6c8b3c']]]];
 // visão geral: um cartão grande e quatro menores, cobrindo as pesquisas
 const cv=(x,c)=>x==null?c:`<strong class="${x>0?'up':'dn'}">${x>0?'▲':'▼'} ${nf(Math.abs(x))}%</strong> ${x>0?'a mais':'a menos'} ${c}`;
 const mini=(i,p,t,v,u,x,c,cor,fonte)=>`<article class="k" data-i="${i}" style="--c:${cor}"><h3>${t}</h3>${selo(p)}<b>${v}<i>${u}</i></b><p>${cv(x,c)}</p><small>${fonte} · ver mais →</small></article>`;
-const capaP=()=>`<section class="kp h"><article class="k hero" data-i="1" style="--c:#c98a1b"><h3>Safra de grãos 2026</h3>${selo('m')}<b>355,9<i>milhões de toneladas</i></b><p>${cv(2.9,'que a safra de 2025')}</p><hr><h3>Valor da produção agrícola</h3>${selo('a')}<em data-i="3">R$ 928,0 <i>bilhões</i></em><p>${cv(18.5,'que em 2024, em valores nominais')}</p><small>LSPA e PAM · ver mais →</small></article>`
+const capaP=()=>`<section class="kp h"><article class="k hero" data-i="1" style="--c:#c98a1b"><h3>Safra de grãos 2026</h3>${selo('m')}<b>355,9<i>milhões de toneladas</i></b><p>${cv(2.8,'que a safra de 2025')}</p><hr><h3>Valor da produção agrícola</h3>${selo('a')}<em data-i="3">R$ 928,0 <i>bilhões</i></em><p>${cv(18.5,'que em 2024, em valores nominais')}</p><small>LSPA e PAM · ver mais →</small></article>`
 +mini(2,'t','Bovinos abatidos','9,82','milhões de cabeças',-13.4,T3,'#9a4a32','Pesquisa trimestral')
 +mini(3,'a','Rebanho bovino','234,3','milhões de cabeças',-1.7,'que em 2024','#7a5c47','PPM')
 +mini(3,'a','Produção florestal','R$ 47,9','bilhões',6.7,'que em 2024, em valores nominais','#14643f','PEVS')
@@ -181,7 +181,7 @@ const tri=p=>{const y=+p.slice(0,4),q=+p.slice(4);return{ant:(y-1)+p.slice(4),c:
 const sem=p=>{const y=+p.slice(0,4),s=+p.slice(4);return{y,s,ant:(y-1)+p.slice(4),antes:s==1?(y-1)+'02':y+'01',per:'Semestral · '+s+'º sem. de '+y+' (em '+(s==1?'30/06':'31/12')+')'}};
 const TAREFAS=[
  async()=>{const p=await ult(5457),y=+p,r=await ped('t/5457/n1/1/v/215/p/'+(y-1)+','+p+'/c782/0');poe('pam',soma(r,p),soma(r,String(y-1)),1,1e6,'que em '+(y-1)+', em valores nominais','Anual · '+y,'R$ ')},
- async()=>{const p=await ult(6588),y=+p.slice(0,4),a=(y-1)+(p.slice(4)=='11'?'11':'12'),r=await ped('t/6588/n1/1/v/35,109/p/'+a+','+p+'/c48/39428'),per='Mensal · '+MESES[+p.slice(4)-1]+' de '+y;
+ async()=>{const p=await ult(6588),y=+p.slice(0,4),a=(y-1)+'12',r=await ped('t/6588/n1/1/v/35,109/p/'+a+','+p+'/c48/39428'),per='Mensal · '+MESES[+p.slice(4)-1]+' de '+y;
   const P=x=>v=>v.D2C==x;poe('safra',soma(r,p,P(35)),soma(r,a,P(35)),1,1e6,'que a safra de '+(y-1),per,'',y);poe('area',soma(r,p,P(109)),soma(r,a,P(109)),2,1e6,'que em '+(y-1),per)},
  async()=>{const p=await ult(7878),y=+p.slice(0,4),r=await ped('t/7878/n1/1/v/35/p/'+p+'/c48/39428'),s=await ped('t/6588/n1/1/v/35/p/'+p+'/c48/39428');
   poe('prog',soma(r,p),soma(s,p),1,1e6,'que a safra de '+y,'Mensal · prognóstico de '+MESES[+p.slice(4)-1]+' de '+y,'',y+1)},
@@ -208,7 +208,7 @@ function troca(k,cur,ant,rot){if(!cur||!Object.keys(cur).length)return;D.mapas[k
  const c={lspa:['graos','graos_var'],bovinos:['bovinos','bovinos_v'],leite:['leite','leite_v'],ovos:['ovos','ovos_v']}[k];
  if(c)for(const u in E){const a=(ant||{})[u];E[u][c[0]]=cur[u];E[u][c[1]]=cur[u]!=null&&a>0?(cur[u]/a-1)*100:null}}
 const MAPAS=[
- async()=>{const p=await ult(6588),y=+p.slice(0,4),m=+p.slice(4),a=(y-1)+(m==11?'11':'12'),o=UFS(await ped('t/6588/n3/all/v/35/p/'+a+','+p+'/c48/39428')),q='safra '+y+' (estimativa de '+MESES[m-1].slice(0,3)+'/'+y+')';
+ async()=>{const p=await ult(6588),y=+p.slice(0,4),m=+p.slice(4),a=(y-1)+'12',o=UFS(await ped('t/6588/n3/all/v/35/p/'+a+','+p+'/c48/39428')),q='safra '+y+' (estimativa de '+MESES[m-1].slice(0,3)+'/'+y+')';
   troca('lspa',o[p],o[a],{q,qa:'a safra '+(y-1)});Object.assign(SP[1],{p:[a,p],q,a:'a safra '+(y-1)})},
  ...[['bovinos',1092,'/v/284','/c18/992/c12529/118225'],['suinos',1093,'/v/284','/c12529/118225'],['frangos',1094,'/v/284','/c12529/118225'],['leite',1086,'/v/282','/c12529/118225'],['preco',1086,'/v/2522','/c12529/118225'],['ovos',7524,'/v/29','/c1835/72208'],['couro',1089,'/v/2417','']].map(([k,t,v,cl])=>async()=>{const p=await ult(t),q=tri(p),o=UFS(await ped('t/'+t+'/n3/all'+v+'/p/'+q.ant+','+p+'/c12716/115236'+cl)),n=+p.slice(4),y=+p.slice(0,4);troca(k,o[p],o[q.ant],{q:n+'º tri de '+y,qa:'o '+n+'º tri de '+(y-1)})}),
  async()=>{const q=sem(await ult(254));Object.assign(SP[4],{p:[q.ant,q.y+'0'+q.s],q:q.s+'º semestre de '+q.y+', em '+(q.s==1?'30/06':'31/12'),a:'o '+q.s+'º semestre de '+(q.y-1)})},
@@ -265,7 +265,7 @@ F.filter(x=>/grãos/.test(x[1])),
 [[O,'O estoque de <b>milho</b> cresceu 42,6% do 1º semestre de 2025 para o 1º de 2026.'],[V,'A <b>soja</b> foi o maior volume estocado no 1º semestre de 2026: 48,4 milhões de toneladas.'],[A,'A <b>capacidade de armazenagem</b> chegou a 237,6 milhões de toneladas no 1º semestre de 2026.']]];
 let atual=0;const MT={0:['lspa','bovinos','leite','ovos'],1:['lspa'],2:['bovinos','suinos','frangos','leite','ovos','couro'],4:[]};
 // seleção de produto (safra e estoques)
-const SP={1:{t:6588,v:35,p:['202511','202611'],tot:'Total de grãos',q:'safra 2026, estimativa de nov/2026',a:'a safra 2025'},4:{t:254,v:150,p:['202501','202601'],tot:'Total dos produtos',q:'1º semestre de 2026, em 30/06',a:'o 1º semestre de 2025'}};let pv=null,vez=0,ANO=2025;
+const SP={1:{t:6588,v:35,p:['202512','202611'],tot:'Total de grãos',q:'safra 2026, estimativa de nov/2026',a:'a safra 2025'},4:{t:254,v:150,p:['202501','202601'],tot:'Total dos produtos',q:'1º semestre de 2026, em 30/06',a:'o 1º semestre de 2025'}};let pv=null,vez=0,ANO=2025;
 // período de cada mapa: começa no gravado e muda quando o IBGE divulga outro
 const ROT={lspa:{q:'safra 2026 (estimativa de nov/2026)',qa:'a safra 2025'}};for(const k of ['bovinos','suinos','frangos','leite','ovos','couro','preco'])ROT[k]={q:'3º tri de 2026',qa:'o 3º tri de 2025'};
 function botoes(){const m=MT[atual]||Object.keys(M).filter(k=>k!='p');tb.querySelectorAll('button').forEach(x=>x.hidden=!m.includes(x.dataset.k))}
@@ -335,7 +335,7 @@ const caminho=(troca)=>META.classificacoes.map(c=>'/c'+c.id+'/'+(troca&&troca[c.
 const semDado=(rows,com)=>{const g={};for(const k of UFS_){if(com.some(x=>x[0]==k))continue;const vs=rows.filter(r=>r.D1C==UFC[k]).map(r=>r.V),m=vs.includes('X')?'Dado em sigilo (poucos informantes)':vs.includes('-')?'Sem produção registrada':'Sem dado divulgado';(g[m]=g[m]||[]).push(E[k].nome)}
  return Object.entries(g).map(([m,l])=>'<p class="sd"><b>'+m+':</b> '+l.join(', ')+'.</p>').join('')};
 const curtoP=(p,f)=>{const a=p.slice(2,4),n=+p.slice(4);return f=='tri'?n+'º tri/'+a:f=='sem'?n+'º sem/'+a:f=='lspa'||f=='prog'?MESES[n-1].slice(0,3)+'/'+a:p.slice(0,4)};
-const pct=x=>x==null?'<u>–</u>':Math.abs(x)<.05?'<u>0,0%</u>':'<u class="'+(x>0?'up':'dn')+'">'+(x>0?'▲':'▼')+' '+nf(Math.abs(x))+'%</u>';
+const pct=x=>x==null?'<u>–</u>':Math.abs(x)<.05?'<u>estável</u>':'<u class="'+(x>0?'up':'dn')+'">'+(x>0?'▲':'▼')+' '+nf(Math.abs(x))+'%</u>';
 // linha: [nome, valor, [variações], classe, sigla da UF]; mostra as 5 primeiras e a escolhida
 const barras=(l,un,cab,nome,dest,n=5)=>{const max=Math.max(...l.map(x=>x[1]),0),k=cab.length;
  const lin=([nm,v,d,cls,u])=>'<div class="hb c'+k+(cls?' '+cls:'')+(u&&u==dest?' on':'')+(u?' cl" data-u="'+u+'" role="button" tabindex="0':'')+'"><span>'+nm+'</span><i><em style="width:'+(max>0?v/max*100:0).toFixed(1)+'%"></em></i><b>'+fv(v,un)+'</b>'+cab.map((c,i)=>pct(d?d[i]:null)).join('')+'</div>';
