@@ -1,0 +1,128 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informativo do município | Agro em dados</title>
+<link rel="stylesheet" href="arq.css"><style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arq,Arial,sans-serif;background:#E9EBE6;color:#17261E;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+nav{max-width:794px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}nav a{color:#0F3D2A;font-weight:800;margin-right:auto}
+select{flex:1 1 200px;font:inherit;padding:10px 12px;border-radius:8px;border:2px solid #0F3D2A;background:#fff;color:#17261E;min-width:0}button{font:inherit;font-weight:800;padding:10px 14px;border-radius:8px;border:0;background:#0F3D2A;color:#fff;cursor:pointer}
+#st{max-width:794px;margin:0 auto;padding:0 12px 12px;font-size:18px}#st:empty{display:none}
+#caixa{margin:0 auto 24px;overflow:hidden}#folha{width:794px;height:1123px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0}
+header{background:#0F3D2A;color:#fff;padding:22px 36px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex:none}.dir{text-align:right;flex:none}h1{font-size:46px;line-height:1.05}header .d{font-size:17px}.g{font-size:62px;font-weight:800;color:#FBC707;line-height:1.05;white-space:nowrap}
+#corpo{flex:none}section{padding:19px 36px 0}h2{font-size:20px;color:var(--c);margin-bottom:8px;border-top:3px solid var(--c);padding-top:8px}.vz{font-size:15px;color:#57675D}
+.gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}.it{display:flex;gap:6px;align-items:center}.it>div{min-width:0}
+.ic{width:46px;height:46px;flex:none;border:3px solid var(--c);border-radius:50%;display:grid;place-items:center;font-size:27px;font-weight:400;line-height:1}.ic svg{width:1.15em;height:1.15em}
+.nm{font-size:13px;line-height:1.2}.v{font-size:23px;font-weight:800;line-height:1.1;white-space:nowrap}.c{font-size:10.5px;color:#57675D;line-height:1.35}.up,.dn{font-weight:800;font-size:15px}.up{color:#14643f}.dn{color:#8a4b00}.top{color:#22346b}
+footer{margin-top:auto;padding:14px 48px 20px;text-align:center;font-size:12px;line-height:1.5;color:#57675D;flex:none}footer a{color:inherit;text-decoration:none}footer b{color:#14643f;font-size:17px;display:block}
+@page{size:A4;margin:0}@media print{nav,#st{display:none}body{background:#fff}#caixa{width:auto!important;height:auto!important;margin:0}#folha{transform:none!important}}
+</style></head><body>
+<nav><a href="index.html">← Agro em dados</a><select id="uf" aria-label="Estado" autocomplete="off"></select><select id="mu" aria-label="Município" autocomplete="off" disabled></select><button id="pr" hidden>Imprimir ou salvar em PDF</button></nav>
+<p id="st">Escolha um município para ver o informativo de uma folha.</p>
+<div id="caixa" hidden><div id="folha"></div></div>
+<script src="desenhos.js"></script>
+<script src="seletor.js"></script>
+<script>
+const API='https://apisidra.ibge.gov.br/values/';
+const SG={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let NOMES={},POR={},RUN=0;
+const rotulo=c=>NOMES[c]+' ('+SG[c.slice(0,2)]+')';
+const J=async u=>{const r=await fetch(API+u);if(!r.ok)throw new Error('HTTP '+r.status);return (await r.json()).slice(1)};
+const num=r=>{const s=String(r.V).trim();let x=s==='-'?0:Number(s);if(isNaN(x))x=null;if(x!=null&&/^mil /i.test(r.MN||''))x*=1000;return{x,s,u:(r.MN||'').replace(/^mil /i,'').toLowerCase()}};
+/* 1.234.567 -> 1,2 mi ; uma casa só quando o número reduzido é menor que 10 */
+const curto=v=>{const [d,s]=v>=1e9?[1e9,' bi']:v>=1e6?[1e6,' mi']:v>=1e3?[1e3,' mil']:[1,''];const z=v/d;return z.toLocaleString('pt-BR',{maximumFractionDigits:z<10?1:0})+s};
+const qtd=(x,u)=>{if(u==='quilogramas'){if(x>=1000){x/=1000;u='toneladas'}else return curto(x)+' kg'}const t={toneladas:' t',litros:' L','dúzias':' dz','metros cúbicos':' m³',frutos:' frutos'}[u]??'';return curto(x)+t};
+function varia(a,b,ref,sem){if(!b||b.x==null)return(b&&b.s==='X'?'sigilo':'sem informação')+' em '+ref;if(!b.x)return sem+' em '+ref;const p=(a/b.x-1)*100;if(Math.abs(p)<.05)return'estável em relação a '+ref;
+ return '<span class="'+(p>0?'up':'dn')+'">'+(p>0?'▲':'▼')+' '+Math.abs(p).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</span><br>em relação a '+ref}
+const item=(d,nome,val,var_,id)=>'<div class="it"><b class="ic" aria-hidden="true">'+desenho(d)+'</b><div><p class="nm">'+esc(nome)+(id?' <b class="top" id="'+id+'"></b>':'')+'</p><p class="v">'+val+'</p><p class="c">'+var_+'</p></div></div>';
+const sec=(cor,tit,itens,vazio)=>'<section style="--c:'+cor+'"><h2>'+tit+'</h2>'+(itens.length?'<div class="gr">'+itens.join('')+'</div>':'<p class="vz">'+vazio+'</p>')+'</section>';
+/* {cats:{id:{n,v:{var:{ano:valor}}}},ano,ant} */
+async function tabela(t,c,v,cl){const j=await J('t/'+t+'/n6/'+c+'/v/'+v+'/p/last%202/'+cl+'/all'),cats={},anos=new Set();
+ for(const r of j){anos.add(r.D3N);const k=cats[r.D4C]??={id:r.D4C,n:r.D4N,v:{}};(k.v[r.D2C]??={})[r.D3N]=num(r)}const a=[...anos].sort();return{t,cl,cats,ano:a.at(-1),ant:a.at(-2)}}
+const pega=(k,v,a)=>(k&&(k.v[v]||{})[a])||{x:null,s:'...'};
+/* os maiores de uma tabela: q = quantidade, ordem = variável que ordena */
+const maiores=(T,q,ordem,filtro,n=4)=>Object.values(T.cats).filter(k=>k.id!=='0'&&filtro(k)&&pega(k,q,T.ano).x>0).sort((a,b)=>(pega(b,ordem,T.ano).x??-1)-(pega(a,ordem,T.ano).x??-1)).slice(0,n);
+const limpa=n=>n.replace(/^[\d.]+ - /,'').replace(/\s*\([^)]*\)/g,'').replace(/ herbáceo| Total| - total|\*/gi,'').trim();
+const REB={'Galináceos':'Aves',Bovino:'Bovinos','Suíno':'Suínos',Ovino:'Ovinos',Caprino:'Caprinos',Equino:'Equinos',Bubalino:'Búfalos',Codornas:'Codornas'};
+const ANI={'Ovos de galinha':'Ovos','Mel de abelha':'Mel'};
+/* posição no país: só com 2% ou mais do total do Brasil e entre os 10 primeiros */
+async function posicoes(run,lista){
+ const grupos={};for(const i of lista)(grupos[i.T.t+'/'+i.v]??=[]).push(i);
+ await Promise.all(Object.values(grupos).map(async g=>{const {T,v}=g[0],base=ids=>'/v/'+v+'/p/'+T.ano+'/'+T.cl+'/'+ids;
+  try{const br=await J('t/'+T.t+'/n1/all'+base(g.map(i=>i.k.id).join(',')));
+   for(const i of g){const r=br.find(r=>r.D4C===i.k.id),tot=r&&num(r).x;if(!(tot>0)||i.x/tot<.02)continue;
+    const todos=(await J('t/'+T.t+'/n6/all'+base(i.k.id))).map(r=>num(r).x).filter(x=>x>0),p=todos.filter(x=>x>i.x).length+1;
+    if(run===RUN&&todos.length&&p<=10){const e=$(i.el);if(e)e.textContent=p+'º do Brasil'}}}catch(e){}}))}
+async function mostrar(c,mudaUrl){
+ const run=++RUN,uf=c.slice(0,2);SEL.mostrar(c);document.title='Informativo de '+rotulo(c)+' | Agro em dados';if(mudaUrl)history.pushState(null,'','?m='+c);
+ $('st').textContent='Buscando os números de '+NOMES[c]+' no IBGE…';$('caixa').hidden=$('pr').hidden=true;
+ const tenta=p=>p.catch(()=>null);
+ const periodo=(t,v,cl)=>J('t/'+t+'/n6/'+c+'/v/'+v+'/p/last%203/'+cl);
+ const [pam,reb,ani,aqu,ext,sil,est,cap,nar]=await Promise.all([
+  tenta(tabela(5457,c,'214,215','c782')),tenta(tabela(3939,c,'105','c79')),tenta(tabela(74,c,'106,215','c80')),tenta(tabela(3940,c,'4146,215','c654')),tenta(tabela(289,c,'144,145','c193')),tenta(tabela(291,c,'142,143','c194')),
+  tenta(periodo(254,'150','c162/all/c161/0/c163/0')),tenta(periodo(278,'153','c166/all/c161/0/c163/0')),tenta(periodo(278,'152','c166/all/c161/0/c163/0'))]);
+ if(run!==RUN)return;
+ const ERRO='Não foi possível buscar estes dados agora. Recarregue a página.',rank=[],fontes=[];
+ let nid=0;const marca=(T,v,k,x)=>{const el='r'+nid++;rank.push({T,v,k,x,el});return el};
+ /* monta um bloco de pesquisa anual */
+ const anual=(T,q,ordem,filtro,nome,sem)=>T?maiores(T,q,ordem,filtro).map(k=>{const a=pega(k,q,T.ano),n=T.t===3940?limpa(k.n).split(',')[0]:limpa(k.n),nm=nome[n]||n;return item(k.n,nm,qtd(a.x,a.u),varia(a.x,pega(k,q,T.ant),T.ant,sem),marca(T,q,k,a.x))}):[];
+ const vazio=(T,txt)=>T?txt+' em '+T.ano+'.':ERRO;
+ let h='';
+ h+=sec('#14576b','Principais lavouras'+(pam?' em '+pam.ano:''),anual(pam,'214','215',()=>true,{},'sem produção'),vazio(pam,'Nenhuma produção de lavouras com número divulgado'));
+ h+=sec('#22346b','Principais rebanhos'+(reb?' em '+reb.ano:''),anual(reb,'105','105',k=>!['32793','32795'].includes(k.id)&&!/matrizes/i.test(k.n),REB,'sem rebanho'),vazio(reb,'Nenhum rebanho com número divulgado'));
+ h+=sec('#22346b','Principais produtos de origem animal'+(ani?' em '+ani.ano:''),anual(ani,'106','215',()=>true,ANI,'sem produção'),vazio(ani,'Nenhuma produção de origem animal com número divulgado'));
+ const semAlevino=k=>!/^peixes$|alevino|larva|semente|milheiro/i.test(k.n);
+ const aq=anual(aqu,'4146','215',semAlevino,{},'sem produção'),soPeixe=aqu&&maiores(aqu,'4146','215',semAlevino).every(k=>!/camar|ostra|vieira|mexilh|rã|jacar/i.test(k.n));
+ if(!aqu||aq.length)h+=sec('#22346b',(soPeixe?'Principais peixes':'Principais produtos da aquicultura')+(aqu?' em '+aqu.ano:''),aq,ERRO);
+ else h+=sec('#22346b','Aquicultura em '+aqu.ano,[],'Nenhuma produção de peixes ou outros criados na água com número divulgado.');
+ /* armazéns */
+ let ar=[],tAr='Armazéns',vzAr=ERRO;
+ if(cap){const per=[...new Set(cap.map(r=>r.D3C))].sort(),p=per.at(-1),pa=String(p-100),dia=q=>(q.slice(4)==='01'?'30/06/':'31/12/')+q.slice(0,4);tAr+=' em '+dia(p);vzAr='Nenhuma capacidade de armazenagem com número divulgado em '+dia(p)+'.';
+  const val=(L,per_,cat)=>{const r=L&&L.find(r=>r.D3C===per_&&r.D4C===cat);return r?num(r):{x:null,s:'...'}};
+  const tipos=['3067','3327','3066'],t=(per_,k)=>{const z=val(cap,per_,k);return k==='3066'&&z.x!=null?{x:z.x*.6,s:z.s}:z};
+  const soma=(f,per_)=>{const z=tipos.map(k=>f(per_,k)),falha=z.find(v=>v.x==null);return falha?{x:null,s:falha.s}:{x:z.reduce((s,v)=>s+v.x,0),s:''}};
+  const poe=(d,nome,a,b,fmt)=>{if(a.x>0)ar.push(item(d,nome,fmt(a.x),varia(a.x,b,dia(pa),'nada')))};
+  const ton=x=>curto(x)+' t';
+  if(est){[...new Map(est.filter(r=>r.D4C!=='118423').map(r=>[r.D4C,r.D4N]))].map(([id,n])=>({n,a:val(est,p,id),b:val(est,pa,id)})).filter(o=>o.a.x>0).sort((a,b)=>b.a.x-a.a.x).slice(0,2)
+    .forEach(o=>{const n=limpa(o.n);poe(o.n,n+(/^(soja|semente)/i.test(n)?' guardada':' guardado'),o.a,o.b,ton)});
+   poe('armazenagem','Total guardado',val(est,p,'118423'),val(est,pa,'118423'),ton)}
+  poe('armazenagem','Cabem ao todo',soma(t,p),soma(t,pa),ton);
+  [['3067','em graneleiros'],['3327','em silos'],['3066','em convencionais']].forEach(([k,n])=>poe('armazenagem',n,t(p,k),t(pa,k),ton));
+  if(nar){const n=(per_,k)=>val(nar,per_,k);poe('armazenagem','Número de armazéns',soma(n,p),soma(n,pa),x=>x.toLocaleString('pt-BR'))}
+  if(ar.length)fontes.push('Pesquisa de Estoques em '+dia(p))}
+ h+=sec('#3D2F66',tAr,ar,vzAr);
+ /* florestas: valor das plantadas e depois os produtos de maior valor */
+ let fl=[];const folhas=k=>{const cod=(k.n.match(/^([\d.]+) - /)||[])[1];return cod&&!Object.values(k.T.cats).some(o=>o.n.startsWith(cod+'.')&&pega(o,k.q,k.T.ano).x>0)};
+ if(sil){const k=sil.cats['0'],a=pega(k,'143',sil.ano);if(a.x>0)fl.push(item('Lenha de eucalipto','Plantadas, valor','R$ '+curto(a.x),varia(a.x,pega(k,'143',sil.ant),sil.ant,'sem produção')))}
+ const prod=[];
+ for(const [T,q,v,suf] of [[sil,'142','143',''],[ext,'144','145',' da extração']])if(T)maiores(T,q,v,k=>!/ - outros$/i.test(k.n)&&folhas({...k,T,q}),9).forEach(k=>prod.push({T,q,v,k,suf}));
+ /* duas vagas para cada origem, quando houver */
+ const s_=prod.filter(o=>!o.suf),e_=prod.filter(o=>o.suf),livres=4-fl.length,ns=Math.min(s_.length,Math.max(livres-Math.min(e_.length,2),0));
+ const sel=[...s_.slice(0,ns),...e_.slice(0,livres-ns)];
+ /* dois produtos com o mesmo nome (carnaúba cera e fibra): diz de qual grupo é */
+ const grupo=({T,k})=>{const g=(k.n.match(/^(\d+)\./)||[])[1],p=Object.values(T.cats).find(o=>o.n.startsWith(g+' - '));return p?limpa(p.n).toLowerCase():''};
+ sel.forEach(o=>{const {T,q,k,suf}=o,a=pega(k,q,T.ano),base=limpa(k.n),n=sel.filter(x=>limpa(x.k.n)===base).length>1?base+', '+grupo(o):base;fl.push(item(n,n+suf,qtd(a.x,a.u),varia(a.x,pega(k,q,T.ant),T.ant,'sem produção')))});
+ const F=sil||ext;h+=sec('#46521A','Florestas'+(F?' em '+F.ano:''),fl,sil&&ext?'Nenhuma produção florestal com número divulgado em '+F.ano+'.':ERRO);
+ /* cabeçalho */
+ const tot=pam&&pega(pam.cats['0'],'215',pam.ano);
+ const dir=!pam?'<p class="d">'+ERRO+'</p>':tot.x>0?'<p class="d">Valor das lavouras em '+pam.ano+'</p><p class="g">R$ '+curto(tot.x).replace(/^/,'')+'</p><p class="d">'+varia(tot.x,pega(pam.cats['0'],'215',pam.ant),pam.ant,'sem produção').replace(/<\/?span[^>]*>/g,'').replace('<br>',' ')+'</p>'
+  :'<p class="d">Valor das lavouras em '+pam.ano+':</p><p class="d"><b>'+(tot.x===0?'sem produção':tot.s==='X'?'sigilo':'não divulgado')+'</b></p>';
+ /* no destaque o valor vai com duas casas */
+ const dir2=tot&&tot.x>0?dir.replace(/R\$ [^<]*/,'R$ '+(()=>{const[d,s]=tot.x>=1e9?[1e9,' bi']:tot.x>=1e6?[1e6,' mi']:[1e3,' mil'];return(tot.x/d).toLocaleString('pt-BR',{maximumFractionDigits:tot.x>=1e9?2:1})+s})()):dir;
+ const anos=[...new Set([pam,reb,ani,aqu,ext,sil].filter(Boolean).map(T=>T.ano))];
+ const fonte=[anos.length?'PAM, PPM e PEVS '+anos.join(' e '):'',...fontes].filter(Boolean).join('; ');
+ const url=new URL('municipio.html?m='+c,location.href);
+ $('folha').innerHTML='<header><div><h1>'+esc(rotulo(c))+'</h1><p class="d">Os principais números do município</p></div><div class="dir">'+dir2+'</div></header><div id="corpo">'+h+'</div><footer><a href="municipio.html?m='+c+'"><b>Veja tudo na ficha do município</b>'+url.host+url.pathname+url.search+'</a><br>Fonte: IBGE, SIDRA'+(fonte?' ('+fonte+')':'')+'. Não é uma publicação oficial do IBGE.</footer>';
+ $('st').textContent='';$('caixa').hidden=$('pr').hidden=false;ajusta();
+ await (document.fonts&&document.fonts.ready);ajusta();posicoes(run,rank).then(()=>{if(run===RUN)ajusta()});
+}
+/* uma folha só: se passar, encolhe o miolo; na tela pequena, encolhe a folha inteira */
+function ajusta(){const f=$('folha'),k=$('corpo');if(!k)return;const h=f.querySelector('h1');h.style.fontSize='';for(let t=46;h.offsetHeight>56&&t>28;t-=2)h.style.fontSize=t-2+'px';
+ k.style.zoom=1;const livre=1123-f.querySelector('header').offsetHeight-f.querySelector('footer').offsetHeight;if(k.offsetHeight>livre)k.style.zoom=livre/k.offsetHeight;
+ const e=Math.min(1,(document.documentElement.clientWidth-16)/794);f.style.transform='scale('+e+')';const x=$('caixa');x.style.width=794*e+'px';x.style.height=1123*e+'px'}
+onresize=ajusta;$('pr').onclick=()=>print();
+estados($('uf'));const SEL=seletor($('uf'),$('mu'),'Escolha o município…');
+$('mu').onchange=()=>{if($('mu').value)mostrar($('mu').value,true)};
+const daUrl=()=>{const c=new URLSearchParams(location.search).get('m');if(c&&NOMES[c])mostrar(c);else{SEL.mostrar('');$('caixa').hidden=$('pr').hidden=true;$('st').textContent='Escolha um município para ver o informativo de uma folha.'}};
+onpopstate=daUrl;
+SEL.mostrar('');
+fetch('https://servicodados.ibge.gov.br/api/v1/localidades/municipios').then(r=>r.json()).then(L=>{for(const m of L){const c=String(m.id);NOMES[c]=m.nome;POR[rotulo(c).toLowerCase()]=c}
+ daUrl()}).catch(()=>$('st').textContent='Não foi possível carregar a lista de municípios. Recarregue a página.');
+</script></body></html>

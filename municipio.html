@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--chao);color:var(--tinta);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--mata);color:#fff;padding:22px 20px 34px}.w{max-width:1040px;margin:0 auto}
 header a{color:#fff}.busca{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
-input{flex:1 1 280px;font:inherit;padding:14px 16px;border:0;border-radius:8px}
+select{flex:1 1 220px;font:inherit;padding:14px 16px;border:0;border-radius:8px;background:#fff;color:#17261E;min-width:0}select:disabled{opacity:.65}
 button{font:inherit;font-weight:700;padding:12px 18px;border-radius:8px;border:2px solid var(--ouro);background:var(--ouro);color:var(--mata);cursor:pointer}
 button.b2{background:transparent;color:#fff}
 h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:18px 0 4px}
@@ -17,6 +17,7 @@ ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:76px
 .ic{width:76px;height:76px;border-radius:50%;background:#fff;border:3px solid var(--c);display:grid;place-items:center;font-size:40px;font-weight:400;line-height:1}.ic svg{width:1.15em;height:1.15em}
 h4{margin:0 0 6px;font-size:22px}.part{margin:2px 0 0;font-size:16px}
 .dest{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;text-align:center}.dest .ic{margin:0 auto 8px}.dest strong{display:block;font-size:40px;color:var(--c);line-height:1.1}.dest p{margin:2px 0;font-size:16px}em{font-style:normal;color:var(--cinza);font-size:16px}
+.det{margin:4px 0 0;font-size:16px}.det b{font-size:18px}.det span{color:var(--cinza)}
 .an{display:grid;grid-template-columns:48px 1fr 150px;gap:12px;align-items:center;margin:4px 0}
 .an>span{font-weight:700;font-size:16px}.an>div{height:18px}.an i{display:block;height:100%;background:var(--c);border-radius:4px}.an.ant i{opacity:.35}
 .an strong{text-align:right;font-size:20px;line-height:1.15}.an small{display:block;font-weight:400;font-size:14px;color:var(--cinza)}.an.ant strong{color:var(--cinza)}
@@ -27,12 +28,13 @@ footer{font-size:15px;color:var(--cinza);border-top:1px solid var(--fio);padding
 @media print{.busca,.volta,.mais{display:none}body{background:#fff}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid}}
 </style></head><body>
 <header><div class="w"><a class="volta" href="index.html">← Agro em dados</a>
-<div class="busca"><input id="q" list="lm" placeholder="Digite o nome do município" autocomplete="off" aria-label="Município"><datalist id="lm"></datalist>
-<button id="cp" hidden>Copiar link</button><button id="pr" class="b2" hidden>Imprimir ou salvar em PDF</button></div>
-<h1 id="nome">Meu município</h1><p id="st">Procure um município para ver o que ele produz na lavoura, na pecuária e nas florestas.</p>
+<div class="busca"><select id="uf" aria-label="Estado" autocomplete="off"></select><select id="mu" aria-label="Município" autocomplete="off" disabled></select>
+<a id="inf1" hidden style="align-self:center;font-weight:700">Informativo de uma folha</a><button id="cp" hidden>Copiar link</button><button id="pr" class="b2" hidden>Imprimir ou salvar em PDF</button></div>
+<h1 id="nome">Meu município</h1><p id="st">Procure um município para ver o que ele produz na lavoura, na pecuária e nas florestas, e quanto pode armazenar.</p>
 <div class="tres" id="tres"></div></div></header>
-<main><div class="w" id="out"></div><div class="w"><footer>Página elaborada com dados públicos disponíveis no Sidra/IBGE: PAM (tabela 5457), PPM (tabelas 3939, 74 e 3940), PEVS (tabelas 289 e 291) e Censo Agropecuário 2017 (tabelas 6753, 6851, 6857, 6869 e 6884). Não é uma publicação oficial. Valores em reais correntes, sem correção pela inflação. O abate, o couro e o leite trimestrais e o LSPA não têm resultado por município.</footer></div></main>
+<main><div class="w" id="out"></div><div class="w"><footer>Página elaborada com dados públicos disponíveis no Sidra/IBGE: PAM (tabela 5457), PPM (tabelas 3939, 74 e 3940), PEVS (tabelas 289 e 291), Vacas ordenhadas (tabela 94), Pesquisa de Estoques (tabelas 254 e 278) e Censo Agropecuário 2017 (tabelas 6753, 6851, 6857, 6869 e 6884). Não é uma publicação oficial. Valores em reais correntes, sem correção pela inflação. Não têm resultado por município: as pesquisas trimestrais da pecuária (abate, leite, couro e ovos de galinha, a POG) e o LSPA. O leite e os ovos desta ficha são os anuais, da PPM.</footer></div></main>
 <script src="desenhos.js"></script>
+<script src="seletor.js"></script>
 <script>
 const API='https://apisidra.ibge.gov.br/values/';
 const UF={11:'Rondônia',12:'Acre',13:'Amazonas',14:'Roraima',15:'Pará',16:'Amapá',17:'Tocantins',21:'Maranhão',22:'Piauí',23:'Ceará',24:'Rio Grande do Norte',25:'Paraíba',26:'Pernambuco',27:'Alagoas',28:'Sergipe',29:'Bahia',31:'Minas Gerais',32:'Espírito Santo',33:'Rio de Janeiro',35:'São Paulo',41:'Paraná',42:'Santa Catarina',43:'Rio Grande do Sul',50:'Mato Grosso do Sul',51:'Mato Grosso',52:'Goiás',53:'Distrito Federal'};
@@ -53,7 +55,7 @@ const unid=u=>({'toneladas':'t','cabeças':'cabeças','litros':'litros','dúzias
 function varia(a,b,ant){if(a==null||b==null)return'sem número de '+ant+' para comparar';if(!b)return a?'não havia produção registrada em '+ant:'';const x=(a/b-1)*100;return Math.abs(x)<.05?'estável em relação a '+ant:'<b class="'+(x>0?'up':'dn')+'">'+(x>0?'▲':'▼')+' '+nf(Math.abs(x))+'%</b> em relação a '+ant}
 const falta=s=>s==='X'?'sigilo':s==='-'?'sem produção':'não divulgado';
 /* lista de produtos: q = variável de quantidade, val = variável de valor */
-function lista(T,q,val,filtro,nome,outro,tag){
+function lista(T,q,val,filtro,nome,outro,tag,extra){
  const chave=c=>val?cel(c,val,T.ano):cel(c,q,T.ano);
  let L=Object.values(T.o).filter(c=>c.id!=='0'&&(!filtro||filtro(c))).filter(c=>[q,val].some(v=>v&&(cel(c,v,T.ano).x>0||cel(c,v,T.ano).s==='X'||cel(c,v,T.ant).x>0)));
  L.sort((a,b)=>(chave(b).x??-1)-(chave(a).x??-1)||(cel(b,q,T.ano).x??-1)-(cel(a,q,T.ano).x??-1));
@@ -61,7 +63,54 @@ function lista(T,q,val,filtro,nome,outro,tag){
   const nm=(nome?nome(c.n):c.n.replace(/^[\d.]+ - /,'')).replace(/\*/g,'');
   const linha=(ano,z,cls)=>{const v=val?cel(c,val,ano):null;return '<div class="an '+cls+'"><span>'+ano+'</span><div><i style="width:'+(z.x?Math.max(1,z.x/mx*100):0)+'%"></i></div><strong>'+(z.x?curto(z.x)+' '+u:falta(z.s))+(v?'<small>'+(v.x?'R$ '+curto(v.x):'valor: '+falta(v.s))+'</small>':'')+'</strong></div>'};
   if(tag&&a.x>0)tag.itens.push({id:c.id,nm,x:a.x,ico:desenho(nm)});
-  return '<li'+(i>=8?' hidden':'')+'><b class="ic" aria-hidden="true">'+desenho(nm)+'</b><div><h4>'+esc(nm)+'</h4>'+linha(T.ant,b,'ant')+linha(T.ano,a,'atu')+'<em>'+(a.x!=null&&(a.x||b.x)?varia(a.x,b.x,T.ant):'')+'</em>'+(tag?'<p class="part" id="p'+tag.t+'-'+c.id+'"></p>':'')+'</div></li>'})}
+  return '<li'+(i>=8?' hidden':'')+'><b class="ic" aria-hidden="true">'+desenho(nm)+'</b><div><h4>'+esc(nm)+'</h4>'+linha(T.ant,b,'ant')+linha(T.ano,a,'atu')+'<em>'+(a.x!=null&&(a.x||b.x)?varia(a.x,b.x,T.ant):'')+'</em>'+(extra?extra(c,T):'')+(tag?'<p class="part" id="p'+tag.t+'-'+c.id+'"></p>':'')+'</div></li>'})}
+/* linha extra de um produto: o ano mais recente e o anterior */
+const detalhe=(rot,a,b,T,un)=>{const t=z=>z.x?(z.x>=1e4?curto(z.x):nf(z.x,0))+' '+un:falta(z.s);return '<p class="det">'+rot+' em '+T.ano+': <b>'+t(a)+'</b> <span>('+t(b)+' em '+T.ant+')</span></p>'};
+const lavoura=(c,T)=>[['216','Área colhida','ha'],['112','Rendimento',null]].map(([v,rot,un])=>{const a=cel(c,v,T.ano),b=cel(c,v,T.ant);if(!(a.x>0||b.x>0||a.s==='X'))return'';
+ return detalhe(rot,a,b,T,un||((a.u||b.u||'').toLowerCase().replace('quilogramas por hectare','kg por hectare').replace(/ por hectare/,' por hectare')))}).join('');
+/* capacidade de armazenagem: Pesquisa de Estoques, tabela 278 (convencionais em m³, x 0,6 = t) */
+const TIPOS={'3327':'Silos','3067':'Armazéns graneleiros','3066':'Armazéns convencionais e infláveis'};
+async function armazem(run,c){
+ const uf=c.slice(0,2),url=n=>API+'t/278/'+n+'/v/153/p/last%203/c166/all/c161/0/c163/0';
+ const titulo='<h3>Quanto cabe</h3>';let mun,est;
+ try{mun=(await J(url('n6/'+c))).slice(1);est=await J(url('n3/'+uf)).then(j=>j.slice(1)).catch(()=>[])}catch(e){if(run===RUN)$('arm').innerHTML=titulo+'<p class="sub">Não foi possível buscar estes dados agora. Recarregue a página.</p>';return}
+ if(run!==RUN)return;
+ const per=[...new Set(mun.map(r=>r.D3C))].sort(),ano=per[per.length-1],ant=String(Number(ano)-100);
+ const rot=p=>p.slice(5)+'º semestre de '+p.slice(0,4);
+ const val=(L,p,tipo)=>{const r=L.find(r=>r.D3C===p&&r.D4C===tipo);if(!r)return{x:null,s:'...'};const b=String(r.V).trim();let x=b==='-'?0:Number(b);if(isNaN(x))return{x:null,s:b};return{x:tipo==='3066'?x*.6:x,s:b}};
+ const soma=(L,p)=>{const z=Object.keys(TIPOS).map(k=>val(L,p,k)),f=z.find(v=>v.x==null);return f?{x:null,s:f.s}:{x:z.reduce((a,v)=>a+v.x,0),s:'-'}};
+ const t=z=>z.x?curto(z.x)+' t':z.x===0?'nenhuma':falta(z.s);
+ const a=soma(mun,ano),b=soma(mun,ant),e=soma(est,ano);
+ const sub='<p class="sub">Pesquisa de Estoques, '+rot(ano)+' (posição em '+(ano.slice(5)==='1'?'30/06':'31/12')+'). É quanto cabe nos armazéns, não quanto está guardado.</p>';
+ if(a.x===0&&b.x===0){$('arm').innerHTML=titulo+sub+'<p>Nenhuma unidade armazenadora registrada em '+esc(NOMES[c])+'.</p>';return}
+ const mx=Math.max(a.x||0,b.x||0)||1,linha=(p,z,cls)=>'<div class="an '+cls+'"><span>'+p.slice(5)+'º/'+p.slice(2,4)+'</span><div><i style="width:'+(z.x?Math.max(1,z.x/mx*100):0)+'%"></i></div><strong>'+t(z)+'</strong></div>';
+ $('arm').innerHTML=titulo+sub+'<ul><li><b class="ic" aria-hidden="true">'+desenho('armazenagem')+'</b><div><h4>Capacidade total</h4>'+linha(ant,b,'ant')+linha(ano,a,'atu')+'<em>'+(a.x!=null&&(a.x||b.x)?varia(a.x,b.x,'relação ao '+rot(ant)).replace('em relação a relação ao','em relação ao').replace('número de relação ao','número do').replace('registrada em relação ao','registrada no'):'')+'</em>'
+  +Object.entries(TIPOS).map(([k,n])=>'<p class="det">'+n+': <b>'+t(val(mun,ano,k))+'</b> <span>('+t(val(mun,ant,k))+' no '+rot(ant)+')</span></p>').join('')
+  +(uf!=='53'&&a.x>0&&e.x>0?'<p class="part"><b>'+parte(a.x/e.x*100)+'</b> da capacidade '+DE[uf]+' '+UF[uf]+' no '+rot(ano)+'</p>':'')+'</div></li></ul>';
+}
+/* quantidade estocada no último dia do semestre: tabela 254, variável 150 */
+async function estoque(run,c){
+ const uf=c.slice(0,2),url=(n,cat)=>API+'t/254/'+n+'/v/150/p/last%203/c162/'+cat+'/c161/0/c163/0';
+ const titulo='<h3>O que estava guardado</h3>';let mun,est;
+ try{mun=(await J(url('n6/'+c,'all'))).slice(1);est=await J(url('n3/'+uf,'118423')).then(j=>j.slice(1)).catch(()=>[])}catch(e){if(run===RUN)$('estq').innerHTML=titulo+'<p class="sub">Não foi possível buscar estes dados agora. Recarregue a página.</p>';return}
+ if(run!==RUN)return;
+ const per=[...new Set(mun.map(r=>r.D3C))].sort(),ano=per[per.length-1],ant=String(Number(ano)-100);
+ const rot=p=>p.slice(5)+'º semestre de '+p.slice(0,4),dia=(ano.slice(5)==='1'?'30/06':'31/12');
+ const val=(L,p,cat)=>{const r=L.find(r=>r.D3C===p&&r.D4C===cat);if(!r)return{x:null,s:'...'};const b=String(r.V).trim(),x=b==='-'?0:Number(b);return{x:isNaN(x)?null:x,s:b}};
+ const t=z=>z.x?curto(z.x)+' t':z.x===0?'nada':falta(z.s);
+ const a=val(mun,ano,'118423'),b=val(mun,ant,'118423'),e=val(est,ano,'118423');
+ const sub='<p class="sub">Quantidade estocada em '+dia+'/'+ano.slice(0,4)+', nos armazéns que ficam no município.</p>';
+ if(a.x===0&&b.x===0){$('estq').innerHTML=titulo+sub+'<p>Nenhum produto estocado nas duas datas.</p>';return}
+ const cats=[...new Map(mun.filter(r=>r.D4C!=='118423').map(r=>[r.D4C,r.D4N])).entries()];
+ const com=cats.map(([id,n])=>({n,a:val(mun,ano,id),b:val(mun,ant,id)})).filter(o=>o.a.x>0||o.b.x>0).sort((p,q)=>(q.a.x||0)-(p.a.x||0));
+ const sig=cats.filter(([id])=>val(mun,ano,id).s==='X'&&!(val(mun,ant,id).x>0)).map(([,n])=>n);
+ const mx=Math.max(a.x||0,b.x||0)||1,linha=(p,z,cls)=>'<div class="an '+cls+'"><span>'+p.slice(5)+'º/'+p.slice(2,4)+'</span><div><i style="width:'+(z.x?Math.max(1,z.x/mx*100):0)+'%"></i></div><strong>'+t(z)+'</strong></div>';
+ const cmp=a.x!=null&&b.x>0?'<em>'+varia(a.x,b.x,rot(ant)).replace('em relação a '+rot(ant),'em relação ao '+rot(ant))+'</em>':'';
+ $('estq').innerHTML=titulo+sub+'<ul><li><b class="ic" aria-hidden="true">'+desenho('armazenagem')+'</b><div><h4>Total estocado</h4>'+linha(ant,b,'ant')+linha(ano,a,'atu')+cmp
+  +com.map(o=>'<p class="det">'+esc(o.n)+': <b>'+t(o.a)+'</b> <span>('+t(o.b)+' no '+rot(ant)+')</span></p>').join('')
+  +(sig.length?'<p class="det">Sigilo em '+dia+'/'+ano.slice(0,4)+': '+esc(sig.join(', '))+'.</p>':'')
+  +(uf!=='53'&&a.x>0&&e.x>0?'<p class="part"><b>'+parte(a.x/e.x*100)+'</b> do estocado '+(uf==='35'?'em ':uf==='25'||uf==='29'?'na ':'em ')+UF[uf]+' no '+rot(ano)+'</p>':'')+'</div></li></ul>';
+}
 const bloco=(tit,L,vazio)=>(tit?'<h3>'+tit+'</h3>':'')+(L.length?'<ul>'+L.join('')+'</ul>'+(L.length>8?'<button class="mais">Ver todos os '+L.length+' produtos</button>':''):'<p class="sub">'+vazio+'</p>');
 const secao=(cor,tit,sub,html)=>'<section style="--c:'+cor+'"><h2>'+tit+'</h2><p class="sub">'+sub+'</p>'+html+'</section>';
 const parte=s=>s<0.1?'menos de 0,1%':nf(s)+'%';
@@ -83,7 +132,7 @@ async function participacao(run,c,grupos){
  }catch(e){falhou=true}}));
  if(run!==RUN||!todos.length)return;
  todos.sort((a,b)=>(b.sb>=2?b.sb:0)-(a.sb>=2?a.sb:0)||b.s-a.s);
- let top=todos.filter(t=>t.p<=10||t.s>=2).slice(0,4);const fraco=!top.length;if(fraco)top=[todos[0]];
+ let top=todos.filter(t=>t.id!=='32793'&&(t.p<=10||t.s>=2)).slice(0,4);const fraco=!top.length;if(fraco)top=[todos[0]];
  const d=$('dq');d.hidden=false;
  d.innerHTML='<h2>Onde '+esc(NOMES[c])+' se destaca</h2><p class="sub">Comparação com os municípios '+DE[uf]+' '+UF[uf]+'.'+(fraco?' Este é o produto em que o município tem a maior participação no estado.':'')+(falhou?' Parte da comparação não carregou.':'')+'</p><div class="dest">'+top.map(t=>'<div><b class="ic" aria-hidden="true">'+t.ico+'</b><h4>'+esc(t.nm)+'</h4><strong>'+parte(t.s)+'</strong><p>do total do estado em '+t.ano+'</p>'+(t.p<=10||fraco?'<p>'+posicao(t.p,uf)+(fraco?', entre '+t.n+' com produção':'')+'</p>':'')+(t.nac?'<p>'+t.nac+'</p>':'')+'</div>').join('')+'</div>';
 }
@@ -107,27 +156,28 @@ async function censo(run,c){
 }
 async function mostrar(c,mudaUrl){
  const run=++RUN,uf=c.slice(0,2),n=NOMES[c],sem='Nenhuma produção registrada em '+n+'.';
- $('nome').textContent=rotulo(c);$('st').textContent='Buscando os números no IBGE…';$('tres').innerHTML='';$('out').innerHTML='';$('cp').hidden=$('pr').hidden=true;$('q').value=rotulo(c);document.title=rotulo(c)+' | Agro em dados';
+ $('nome').textContent=rotulo(c);$('st').textContent='Buscando os números no IBGE…';$('tres').innerHTML='';$('out').innerHTML='';$('cp').hidden=$('pr').hidden=$('inf1').hidden=true;SEL.mostrar(c);document.title=rotulo(c)+' | Agro em dados';
  if(mudaUrl)history.pushState(null,'','?m='+c);
  const get=(t,v,cl)=>J(API+'t/'+t+'/n6/'+c+'/v/'+v+'/p/last%202/'+cl+'/all').then(junta).catch(()=>null);
- const [pam,reb,ani,aqu,ext,sil]=await Promise.all([get(5457,'214,215','c782'),get(3939,'105','c79'),get(74,'106,215','c80'),get(3940,'4146,215','c654'),get(289,'144,145','c193'),get(291,'142,143','c194')]);
+ const [pam,reb,ani,aqu,ext,sil]=await Promise.all([get(5457,'214,215,216,112','c782'),get(3939,'105','c79'),get(74,'106,215','c80'),get(3940,'4146,215','c654'),get(289,'144,145','c193'),get(291,'142,143','c194')]);
+ const vac=await J(API+'t/94/n6/'+c+'/v/107/p/last%202').then(j=>Object.fromEntries(j.slice(1).map(r=>{const s=String(r.V).trim(),x=s==='-'?0:Number(s);return[r.D3N,{x:isNaN(x)?null:x,s}]}))).catch(()=>null);
  if(run!==RUN)return;
  const G=(t,v,cl,T)=>({t,v,cl,ano:T&&T.ano,itens:[]});
  const gp=G(5457,'214','c782',pam),gr=G(3939,'105','c79',reb),ga=G(74,'106','c80',ani),gq=G(3940,'4146','c654',aqu),gs=G(291,'142','c194',sil),ge=G(289,'144','c193',ext);
  const erro='Não foi possível buscar estes dados agora. Recarregue a página.';
  const doisNiveis=x=>/^\d+\.\d+ - /.test(x.n);
  let h='';
- h+=secao('#14576b','Lavouras',pam?'Produção Agrícola Municipal (PAM), '+pam.ano+', do maior para o menor valor':'PAM',pam?bloco('',lista(pam,'214','215',null,null,'🌱',gp),sem):'<p>'+erro+'</p>');
+ h+=secao('#14576b','Lavouras',pam?'Produção Agrícola Municipal (PAM), '+pam.ano+', do maior para o menor valor':'PAM',pam?bloco('',lista(pam,'214','215',null,null,'🌱',gp,lavoura),sem):'<p>'+erro+'</p>');
  h+=secao('#22346b','Pecuária',reb?'Pesquisa da Pecuária Municipal (PPM), '+reb.ano:'PPM',
-  (reb?bloco('Rebanhos',lista(reb,'105',null,x=>!/matrizes|galinhas$/i.test(x.n),x=>x.replace(/ - total$/i,''),'🐾',gr),sem):'<p>'+erro+'</p>')+
-  (ani?bloco('Produtos de origem animal',lista(ani,'106','215',null,null,'🧺',ga),sem):'<p>'+erro+'</p>')+
+  (reb?bloco('Rebanhos',lista(reb,'105',null,x=>!/matrizes/i.test(x.n),x=>x.replace(/^Galináceos - galinhas$/i,'Galinhas').replace(/ - total$/i,''),'🐾',gr,x=>/galinhas$/i.test(x.n)?'<p class="det">Já contadas no total de galináceos.</p>':''),sem):'<p>'+erro+'</p>')+
+  (ani?bloco('Produtos de origem animal',lista(ani,'106','215',null,null,'🧺',ga,(x,T)=>x.id==='2682'&&vac?detalhe('Vacas ordenhadas',vac[T.ano]||{x:null,s:'...'},vac[T.ant]||{x:null,s:'...'},T,'vacas'):''),sem):'<p>'+erro+'</p>')+
   (aqu?bloco('Aquicultura',lista(aqu,'4146','215',c=>c.n!=='Peixes',null,'🐟',gq),sem):'<p>'+erro+'</p>'));
  h+=secao('#46521a','Florestas','Produção da Extração Vegetal e da Silvicultura (PEVS)'+(ext?', '+ext.ano:''),
   (sil?bloco('Silvicultura (florestas plantadas)',lista(sil,'142','143',doisNiveis,null,'🌲',gs),sem):'<p>'+erro+'</p>')+
   (ext?bloco('Extração vegetal',lista(ext,'144','145',doisNiveis,null,'🌿',ge),sem):'<p>'+erro+'</p>'));
- $('out').innerHTML='<section id="dq" style="--c:#0F3D2A" hidden></section>'+h+'<section id="censo" style="--c:#5b4636"><h2>Quem produz e como</h2><p class="sub">Buscando o Censo Agropecuário 2017…</p></section>';
- censo(run,c);
- if(uf!=='53')participacao(run,c,[gp,gr,ga,gq,gs,ge]);$('st').textContent=UF[uf]+'. Cada número indica o seu período.';$('cp').hidden=$('pr').hidden=false;
+ $('out').innerHTML='<section id="dq" style="--c:#0F3D2A" hidden></section>'+h+'<section style="--c:#3D2F66"><h2>Estoques e armazenagem</h2><p class="sub">Pesquisa de Estoques</p><div id="estq"><p class="sub">Buscando os estoques…</p></div><div id="arm"><p class="sub">Buscando a capacidade dos armazéns…</p></div></section><section id="censo" style="--c:#5b4636"><h2>Quem produz e como</h2><p class="sub">Buscando o Censo Agropecuário 2017…</p></section>';
+ censo(run,c);armazem(run,c);estoque(run,c);
+ if(uf!=='53')participacao(run,c,[gp,gr,ga,gq,gs,ge]);$('st').textContent=UF[uf]+'. Cada número indica o seu período.';$('inf1').href='informativo.html?m='+c;$('cp').hidden=$('pr').hidden=$('inf1').hidden=false;
  /* três destaques */
  const tot=(T,v,a)=>T&&T.o['0']?cel(T.o['0'],v,a):{x:null,s:'...'};
  const dest=[];
@@ -139,7 +189,11 @@ async function mostrar(c,mudaUrl){
  poe(1,'Rebanho bovino'+(reb?' em '+reb.ano:''),a2.x?curto(a2.x)+' <small>cabeças</small>':falta(a2.s),a2.x!=null?varia(a2.x,cel(bov,'105',reb.ant).x,reb.ant):'',bov?era(cel(bov,'105',reb.ant),reb.ant,'',' cabeças'):'');
  const soma=a=>{const p=[tot(ext,'145',a),tot(sil,'143',a)];return p.some(z=>z.x==null)?{x:null,s:p.find(z=>z.x==null).s}:{x:p[0].x+p[1].x,s:'-'}};
  const a3=ext&&sil?soma(ext.ano):{x:null,s:'...'};
- poe(2,'Valor da produção florestal'+(ext?' em '+ext.ano:''),a3.x?'R$ '+curto(a3.x):falta(a3.s),a3.x!=null?varia(a3.x,soma(ext.ant).x,ext.ant):'',ext&&sil?era(soma(ext.ant),ext.ant,'R$ ',''):'');
+ /* se a extração ou a silvicultura não tem número em um dos anos, compara só a parte que tem nos dois */
+ let t3=a3.x!=null?varia(a3.x,soma(ext.ant).x,ext.ant):'',e3=ext&&sil?era(soma(ext.ant),ext.ant,'R$ ',''):'',v3=a3.x;
+ if(ext&&sil&&soma(ext.ant).x==null){const s1=tot(sil,'143',ext.ant),s2=tot(sil,'143',ext.ano),e1=tot(ext,'145',ext.ant);
+  if(s1.x>0&&s2.x!=null&&e1.x==null){e3='Florestas plantadas em '+ext.ant+': <strong>R$ '+curto(s1.x)+'</strong>';t3='Florestas plantadas: '+varia(s2.x,s1.x,ext.ant)+'. Extração vegetal: sem informação em '+ext.ant+'.'}}
+ poe(2,'Valor da produção florestal'+(ext?' em '+ext.ano:''),v3?'R$ '+curto(v3):falta(a3.s),t3,e3);
  /* posição no estado: só quando está entre os 10 primeiros; participação só a partir de 2% */
  const rank=async(i,consultas)=>{try{const t={};for(const q of consultas){const j=await J(API+q.replace('UF',uf));for(const r of j.slice(1)){const v=Number(r.V);if(!isNaN(v))t[r.D1C]=(t[r.D1C]||0)+v}}
    if(run!==RUN||!(t[c]>0))return;const o=Object.values(t).sort((a,b)=>b-a),p=o.indexOf(t[c])+1,s=t[c]/o.reduce((a,b)=>a+b,0)*100,f=[];if(p<=10)f.push((p===1?'O maior ':p+'º maior ')+DE[uf]+' '+UF[uf]);if(s>=2)f.push(nf(s)+'% do total do estado');$('rk'+i).textContent=f.join(' · ')}catch(e){}};
@@ -148,10 +202,11 @@ async function mostrar(c,mudaUrl){
 document.addEventListener('click',e=>{const b=e.target.closest('.mais');if(b){b.previousElementSibling.querySelectorAll('li[hidden]').forEach(l=>l.hidden=false);b.remove()}});
 $('pr').onclick=()=>{document.querySelectorAll('.mais').forEach(b=>b.click());print()};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('cp').textContent='Link copiado'}catch(e){prompt('Copie o link:',location.href)}setTimeout(()=>$('cp').textContent='Copiar link',2500)};
-$('q').oninput=()=>{const c=POR[$('q').value.trim().toLowerCase()];if(c){$('q').blur();mostrar(c,true)}};
-$('q').onfocus=()=>$('q').select();
-const daUrl=()=>{const c=new URLSearchParams(location.search).get('m');if(c&&NOMES[c])mostrar(c);else{$('nome').textContent='Meu município';$('tres').innerHTML='';$('out').innerHTML=''}};
+estados($('uf'));const SEL=seletor($('uf'),$('mu'),'Escolha o município…');
+$('mu').onchange=()=>{if($('mu').value)mostrar($('mu').value,true)};
+const daUrl=()=>{const c=new URLSearchParams(location.search).get('m');if(c&&NOMES[c])mostrar(c);else{SEL.mostrar('');$('nome').textContent='Meu município';$('tres').innerHTML='';$('out').innerHTML=''}};
 onpopstate=daUrl;
+SEL.mostrar('');
 J('https://servicodados.ibge.gov.br/api/v1/localidades/municipios').then(L=>{for(const m of L){const c=String(m.id);NOMES[c]=m.nome;POR[rotulo(c).toLowerCase()]=c}
- $('lm').innerHTML=Object.keys(NOMES).map(c=>'<option value="'+esc(rotulo(c))+'">').join('');daUrl()}).catch(()=>$('st').textContent='Não foi possível carregar a lista de municípios. Recarregue a página.');
+ daUrl()}).catch(()=>$('st').textContent='Não foi possível carregar a lista de municípios. Recarregue a página.');
 </script></body></html>
