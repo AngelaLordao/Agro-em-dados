@@ -324,12 +324,14 @@ function endereco(){
  history.replaceState(null,"","?"+q);
 }
 function colunas(s,V){
- const n=s.length,W=Math.max(640,n*44),H=250,mx=Math.max(...s.map(x=>x.v||0))||1,w=(W-10)/n,passo=n>20?3:n>14?2:1;
+ /* rótulo em duas linhas (número em cima, mil/mi/bi embaixo) e coluna sempre mais larga que o texto */
+ const rv=s.map(x=>x.v==null?["sem","dado"]:String(ci(x.v,V.n)).split(" ")),maior=Math.max(...rv.map(r=>Math.max(...r.map(p=>p.length))));
+ const n=s.length,W=Math.max(640,n*Math.max(44,maior*9+10)+10),H=262,mx=Math.max(...s.map(x=>x.v||0))||1,w=(W-10)/n,passo=n>20?3:n>14?2:1;
  const rot=c=>{const d=S.data.kind;return d==="ano"?c.c:d==="mes"?["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+c.c.slice(4)-1]+"/"+c.c.slice(2,4):+c.c.slice(4)+(d==="tri"?"º tri/":"º sem/")+c.c.slice(2,4)};
- let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução de ${esc(V.n)}">`;
+ let o=`<svg viewBox="0 -12 ${W} ${H}" style="min-width:${W}px" role="img" aria-label="Evolução de ${esc(V.n)}">`;
  s.forEach((x,i)=>{const h=x.v!=null?Math.max(2,x.v/mx*180):0,X=5+i*w,show=(n-1-i)%passo===0;
   o+=`<rect x="${X+w*.14}" y="${215-h}" width="${w*.72}" height="${h}" rx="3" class="${i===n-1?"ult":""}"><title>${per(x.n)}: ${ci(x.v,V.n)}</title></rect>`;
-  if(show){if(x.v==null)o+=`<text x="${X+w/2}" y="209">sem dado</text>`;else o+=`<text x="${X+w/2}" y="${209-h}" class="v">${ci(x.v,V.n)}</text>`;o+=`<text x="${X+w/2}" y="235">${rot(x)}</text>`}});
+  if(show){const [a,b]=rv[i],y=209-h;o+=`<text x="${X+w/2}" y="${b?y-15:y}" class="v">${a}</text>`+(b?`<text x="${X+w/2}" y="${y}" class="v">${b}</text>`:"");o+=`<text x="${X+w/2}" y="235">${rot(x)}</text>`}});
  return o+"</svg>";
 }
 function mapa(V){
