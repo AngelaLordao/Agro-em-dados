@@ -42,6 +42,7 @@ footer{margin-top:auto;padding:3mm 14mm 5mm;font-size:8pt;color:var(--cinza);dis
 @media print{body{background:none}.barra{display:none}.folha{margin:0;break-after:page}}
 @media screen and (max-width:1180px){.folha{zoom:var(--z,1)}}
 
+.folha.pevs>.pz,.folha.pevs>.agua{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}.folha.pevs>footer{margin-top:0}
 .capa1{height:94mm;padding:8mm 14mm}.capa1 h1{font-size:var(--t,58pt);margin-top:3mm;max-width:190mm}.capa1 .sub{font-size:13pt;color:#DCEFE2;margin-top:1mm}
 .capa1 .mapa{right:14mm;top:19mm;width:50mm}
 .dest{position:absolute;left:14mm;right:14mm;bottom:6mm;display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
@@ -483,7 +484,7 @@ function paginas(Z){const {sant,sprev}=Z;
  const hist=(D.ppmH||[]).map(r=>({a:r.D3C,v:num(r)})).filter(x=>x.v>0).sort((a,b)=>a.a-b.a),mh=Math.max(1,...hist.map(x=>x.v)),uh=mh>=1e6?[1e6,'milhões de cabeças']:[1e3,'mil cabeças'];
  const todos=rb.filter(x=>x.r.p&&x.r.p<=10).map(x=>({p:x.r.p,n:nomeR(x.n).toLowerCase()})).sort((a,b)=>a.p-b.p),um=todos.filter(x=>x.p==1).map(x=>x.n);
  const alta=rb.filter(x=>x.v>100&&dif(x.v,x.a)>0).sort((a,b)=>dif(b.v,b.a)-dif(a.v,a.a))[0];
- const dest=um.length?'Maior rebanho do país de '+um.slice(0,2).join(' e '):todos.length?todos.slice(0,2).map(x=>x.p+'º do país em '+x.n).join(' e '):alta?'Rebanho de '+nomeR(alta.n).toLowerCase()+': alta de '+nf(dif(alta.v,alta.a))+'%'+s_:'';
+ const dest=um.length?'Maior rebanho do país de '+um.slice(0,2).join(' e '):todos.length?todos.slice(0,2).map(x=>x.p+'º do país em '+x.n).join(' e '):boi&&dif(boi.v,boi.a)!=null?'Rebanho bovino: '+(dif(boi.v,boi.a)>=0?'alta':'queda')+' de '+nf(Math.abs(dif(boi.v,boi.a)))+'%'+s_:'';
  const tot_=(v,u,t,d)=>'<div><b>'+v+(u?' <i>'+u+'</i>':'')+'</b><h4>'+t+'</h4><p>'+d+'</p></div>';
  const kpis=[boi?tot_(cu(boi.v),'cab.','no rebanho bovino',varia(boi.v,boi.a)):'',vAni>0?tot_(R$(vAni),'','em produtos de origem animal',varia(vAni,vAni0)):'',vAq>0?tot_(R$(vAq),'','em aquicultura',varia(vAq,vAq0)):''].filter(Boolean);
  F.ppm='<section class="folha campoF pam ppm"><header class="cab cab4"><div><div class="linha"><i></i><span class="pesq"><b>PPM · Pecuária '+A+'</b><em>Pesquisa da Pecuária Municipal, ano de '+A+'</em></span></div><h1 style="font-size:'+(nome.length>16?'40pt':'50pt')+'">'+nome+'</h1><p>'+dest+'</p></div>'+mapa(uf,'12mm','')+'</header>'
