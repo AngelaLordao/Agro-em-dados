@@ -22,6 +22,14 @@ header h1{font-size:clamp(34px,6vw,58px);font-stretch:118%;line-height:1;margin:
  #tiles.filtro .grupos{display:flex;flex-wrap:wrap;gap:8px}
  #tiles.filtro label{color:var(--mu,#5b6b60)}
  #tiles.filtro select{margin-left:8px;padding:10px 16px;border-radius:99px;border:2px solid var(--ac);background:#fff;font-weight:600;min-width:260px;max-width:100%}
+#mmap svg{width:100%;height:auto;max-height:520px;display:block}
+#mmap path{fill:url(#semnum);stroke:#fff;stroke-width:.6;vector-effect:non-scaling-stroke}
+#mmap path[data-m]{cursor:pointer}#mmap path:hover{stroke:var(--ink);stroke-width:1.4}
+#mmap path.on{stroke:#e0a100;stroke-width:3}
+#mmap .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
+#mmap .lg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+#conc{font-size:clamp(19px,2.4vw,26px);font-weight:700;margin:14px 0 6px;line-height:1.3}
+#conc small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:4px}
 .ctl select{padding:9px 14px;border-radius:99px;border:2px solid var(--ac);background:#fff;color:var(--ink);font-weight:600;margin-left:6px}
 .ctl .acao{border:0;background:none;text-decoration:underline;color:var(--mut)}
 #tiles{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
@@ -88,9 +96,9 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
  <div id="hl"></div>
  <div id="ind"></div>
  <p id="fato" hidden></p>
+ <section id="mun" hidden><h2 id="mh">Municípios que mais se destacam</h2><p class="s" id="ms"></p><p id="conc" hidden></p><div class="g2"><div id="mmap"></div><ol class="rk" id="munl" style="margin-top:8px"></ol></div></section>
  <section id="evo"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div><details class="dt" id="tabw"><summary>Ver a série em tabela</summary><div id="tab"></div></details></section>
  <section id="geo"><h2 id="gt"></h2><p class="s" id="gs"></p><div class="g2"><div id="map"></div><div><ol class="rk" id="rank"></ol><button id="mais" type="button"></button></div></div><p class="s" id="leg"></p></section>
- <section id="mun" hidden><h2>Municípios que mais se destacam</h2><p class="s" id="ms"></p><ol class="rk" id="munl" style="margin-top:8px"></ol></section>
  <section id="reg" hidden><h2>Grandes Regiões</h2><p class="s" id="rs"></p><ol class="hb" id="regl"></ol></section>
  <div id="det"></div>
 </div>
@@ -401,7 +409,8 @@ function regioes(V){
 function pickUF(n){if(!SG[n])return;S.mu=null;if(S.lvl==="3"&&S.ter===n){S.lvl="1";S.ter=null}else{S.lvl="3";S.ter=n}go()}
 async function municipios(run){
  const box=$("mun"),T=TABS[S.tab];box.hidden=true;if(S.lvl==="1")return;
- const nada=t=>{$("ms").textContent=t;$("munl").innerHTML="";box.hidden=false};
+ const nada=t=>{$("ms").textContent=t;$("munl").innerHTML="";$("mmap").innerHTML="";$("conc").hidden=true;box.hidden=false};
+ $("mh").textContent=`Os municípios de ${S.ter}`;
  if(!T.mun)return nada("Esta pesquisa não divulga resultados por município.");
  const it=S.it,uf=Object.keys(UFS).find(c=>UFS[c]===S.ter),vk=S.vr,V=S.data.vars[vk];
  if(/m[eé]di|rendimento|informantes|estabelecimentos/i.test(V.n))return;
@@ -411,9 +420,40 @@ async function municipios(run){
   const by={},cod={},kc=k.replace("N","C");j.slice(1).forEach(r=>{cod[r[k]]=r[kc];let v=num(r.V);if(v==null)return;if(it.cap&&r.D4C==="3066")v*=.6;if(/^mil /i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
   const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!xs.length)return nada(`Nenhum município de ${S.ter} tem número divulgado para este produto (sem produção registrada ou sigilo dos informantes).`);
   $("ms").textContent=`${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(j[1][t])}`;
+  const vm={},nm={};for(const n in by){vm[cod[n]]=by[n];nm[cod[n]]=n}
+  concentracao(Object.values(vm),(S.uf.vars[vk]?.s[S.ter]||{})[j[1][t.replace("N","C")]],V,per(j[1][t]));
+  mapaMu(run,vk,uf,vm,V);
   $("munl").innerHTML=xs.map((x,i)=>`<li data-m="${cod[x[0]]}" class="${String(cod[x[0]])===S.mu?"on":""}"${T.mun&&MUN.includes(S.tab)?' style="cursor:pointer"':""}><b>${i+1}º</b><span>${esc(x[0].replace(/ \([A-Z]{2}\)$| - [A-Z]{2}$/,""))}<i style="width:${x[1]/xs[0][1]*100}%"></i></span><strong>${money(x[1],V.u)}${ci(x[1],V.n)}</strong></li>`).join("");
   box.hidden=false;if(MUN.includes(S.tab)){$("ms").textContent+=". Toque em um município para ver os números dele.";$("munl").querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>pickMu(e.dataset.m,true))}
  }catch(e){if(run===RUN)nada("Não foi possível buscar os municípios agora. Clique em Atualizar.")}
+}
+/* quantos municípios somam metade do total do estado (só para quantidades e valores que podem ser somados) */
+function concentracao(vals,total,V,quando){
+ const p=$("conc");p.hidden=true;if(!total)return;
+ const xs=vals.filter(v=>v>0).sort((a,b)=>b-a);let soma=0,n=0;
+ while(n<xs.length&&soma<total/2)soma+=xs[n++];
+ if(soma<total/2)return;
+ p.innerHTML=`${n===1?"Um único município responde":n+" municípios respondem"} por metade do total de ${esc(S.ter)} em ${esc(quando)}.<small>${esc(V.n)}. ${xs.length===1?"Só um município tem":xs.length+" municípios têm"} número divulgado. Conta feita pelo painel.</small>`;p.hidden=false;
+}
+const MALHA={};
+async function mapaMu(run,vk,uf,vm,V){
+ const box=$("mmap");box.innerHTML='<p class="s">Carregando o mapa…</p>';
+ let g;try{g=await(MALHA[uf]??=J(`https://servicodados.ibge.gov.br/api/v3/malhas/estados/${uf}?formato=application/vnd.geo%2Bjson&qualidade=minima&intrarregiao=municipio`).catch(e=>{delete MALHA[uf];throw e}))}
+ catch(e){if(run===RUN&&vk===S.vr)box.innerHTML='<p class="s">O mapa não carregou agora. Clique em Atualizar. A lista ao lado continua valendo.</p>';return}
+ if(run!==RUN||vk!==S.vr)return;
+ const aneis=f=>f.geometry.type==="Polygon"?f.geometry.coordinates:f.geometry.coordinates.flat();
+ let x0=999,x1=-999,y0=999,y1=-999;g.features.forEach(f=>aneis(f).forEach(a=>a.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)})));
+ const k=Math.cos((y0+y1)/2*Math.PI/180),e=600/Math.max((x1-x0)*k,y1-y0),W=(x1-x0)*k*e,H=(y1-y0)*e,pt=([x,y])=>((x-x0)*k*e).toFixed(1)+" "+((y1-y)*e).toFixed(1);
+ /* cinco faixas com número parecido de municípios, para os grandes não apagarem os demais */
+ const ord=Object.values(vm).filter(v=>v>0).sort((a,b)=>a-b),cortes=[...new Set([.2,.4,.6,.8].map(q=>ord[Math.floor(q*ord.length)]))].filter(c=>c>ord[0]);
+ const faixa=v=>cortes.filter(c=>v>=c).length,op=i=>cortes.length?(.3+.7*i/cortes.length).toFixed(2):".8";
+ const nomes={};try{(await municipiosIBGE()).forEach(m=>nomes[m.id]=m.nome)}catch(e){}
+ if(run!==RUN||vk!==S.vr)return;
+ const pode=MUN.includes(S.tab);
+ const ps=g.features.map(f=>{const c=String(f.properties.codarea),v=vm[c];return{c,sel:c===S.mu,h:`<path d="${aneis(f).map(a=>"M"+a.map(pt).join("L")+"Z").join("")}"${pode?` data-m="${c}"`:""} class="${c===S.mu?"on":""}"${v>0?` style="fill:var(--ac);fill-opacity:${op(faixa(v))}"`:""}><title>${esc(nomes[c]||"Município")}: ${v>0?money(v,V.u)+ci(v,V.n)+" "+esc(unit(V.u)):"sem número divulgado"}</title></path>`}}).sort((a,b)=>a.sel-b.sel);
+ const txt=v=>money(v,V.u)+ci(v,V.n),lim=[ord[0],...cortes,ord[ord.length-1]];
+ box.innerHTML=`<svg viewBox="-4 -4 ${(W+8).toFixed(0)} ${(H+8).toFixed(0)}" role="img" aria-label="Mapa de ${esc(S.ter)} por município"><defs><pattern id="semnum" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#b9bdb6" stroke-width="2.5"/></pattern></defs>${ps.map(p=>p.h).join("")}</svg><div class="lg">${ord.length?lim.slice(0,-1).map((a,i)=>`<span><i style="background:var(--ac);opacity:${op(i)}"></i>${txt(a)}${cortes.length?" a "+(i<cortes.length?"menos de ":"")+txt(lim[i+1]):""}</span>`).join(""):""}<span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,#b9bdb6 2px 4px)"></i>sem número divulgado</span></div>`;
+ box.querySelectorAll("path[data-m]").forEach(p=>p.onclick=()=>pickMu(p.dataset.m,true));
 }
 async function detalhes(run){
  const box=$("det");box.innerHTML="";if(S.tab!=="pec")return;
