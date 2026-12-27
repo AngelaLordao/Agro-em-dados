@@ -163,7 +163,7 @@ function proc(j,name,em){
  const kind=/trimestre/i.test(tD.h)?"tri":/^m[eê]s/i.test(tD.h)?"mes":/semestre/i.test(tD.h)?"sem":"ano";
  const tm=[...new Map(rs.map(r=>[r[tD.c],r[tD.n]])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
  const vars={},codes={};
- rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V);if(num(r.V)==null)((v.f??={})[g]??={})[r[tD.c]]=String(r.V).trim()});
+ rs.forEach(r=>{const v=vars[r[vD.c]]??={n:r[vD.n],u:r.MN,s:{}};if(!v.u&&r.MN)v.u=r.MN;/* anos sem número vêm sem unidade */const g=gD?r[gD.n]:"Brasil";if(gD)codes[g]=r[gD.c];(v.s[g]??={})[r[tD.c]]=num(r.V);if(num(r.V)==null)((v.f??={})[g]??={})[r[tD.c]]=String(r.V).trim()});
  for(const k in vars){const v=vars[k];
   if(/percentual|%/i.test(v.u||"")||/percentual do total/i.test(v.n)){delete vars[k];continue}
   if(/informantes/i.test(v.n))v.u="Estabelecimentos";
