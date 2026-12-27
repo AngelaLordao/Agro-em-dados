@@ -279,8 +279,8 @@ function filtro(box,list){
   gs.forEach(g=>{const b=document.createElement("button");b.type="button";b.textContent=g;b.setAttribute("aria-pressed",g===at);
    b.onclick=()=>{if(g!==at)escolher(list.findIndex(x=>grupo(x)===g))};q.append(b)});box.append(q)}
  const l=document.createElement("label");l.textContent="Produto";const sel=document.createElement("select");sel.id="prod";
- const base=Math.min(...list.filter(x=>grupo(x)===at).map(x=>x.d||0));
- list.forEach((x,i)=>{if(gs.length>1&&grupo(x)!==at)return;sel.add(new Option("\u00a0\u00a0\u00a0".repeat((x.d||0)-base)+(x.g?x.n.replace(/, (extração|silvicultura)$/,""):x.n),i,false,i===S.tile))});
+ let topo=false;const nivel=x=>{const d=x.d||0;if(!d)topo=true;return topo?d:d-1};
+ list.forEach((x,i)=>{if(gs.length>1&&grupo(x)!==at)return;sel.add(new Option("\u00a0\u00a0\u00a0".repeat(nivel(x))+(x.g?x.n.replace(/, (extração|silvicultura)$/,""):x.n),i,false,i===S.tile))});
  sel.onchange=()=>escolher(+sel.value);l.append(sel);box.append(l);
 }
 async function go(){
