@@ -288,7 +288,7 @@ async function escolhe(id){const c=SP[atual],n=++vez;if(!c)return;
  try{const l=await listaProd(c.t);const rows=await valores('t/'+c.t+'/n3/all/v/'+c.v+'/p/'+c.p.join(',')+'/c'+l.c+'/'+(id||0));if(n!=vez)return;
   const o={},ant={};for(const x of rows){const u=SGL[x.D1C],v=Number(x.V),per=c.p.find(p=>Object.values(x).includes(p));if(!u||isNaN(v))continue;(per==c.p[1]?o:ant)[u]=v}
   if(!Object.keys(o).length){limpa('O IBGE não traz dados por estado para esta seleção.');return}
-  const nome=sp.selectedOptions[0].textContent,un=unid(rows[0].MN);
+  const nome=sp.selectedOptions[0].textContent,un=unid((rows.find(x=>x.MN)||rows[0]).MN);
   D.mapas.p=o;M.p=[nome,v=>curto(v,un)];pv={o,ant,nome,c,un};sel='p';mapa();tb.innerHTML=''}
  catch(e){if(n==vez)limpa(semNet)}}
 sp.onchange=()=>escolhe(sp.value);
