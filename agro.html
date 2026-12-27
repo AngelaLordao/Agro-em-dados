@@ -28,6 +28,7 @@ header h1{font-size:clamp(34px,6vw,58px);font-stretch:118%;line-height:1;margin:
 #mmap path.on{stroke:#e0a100;stroke-width:3}
 #mmap .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
 #mmap .lg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+#uso>div+div{margin-top:24px}#uso .num{margin:4px 0;font-size:clamp(34px,5vw,54px)}#uso p a{color:var(--ac)}#uso .num small{font-size:20px}
 #conc{font-size:clamp(19px,2.4vw,26px);font-weight:700;margin:14px 0 6px;line-height:1.3}
 #conc small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:4px}
 .ctl select{padding:9px 14px;border-radius:99px;border:2px solid var(--ac);background:#fff;color:var(--ink);font-weight:600;margin-left:6px}
@@ -97,6 +98,7 @@ footer{padding:10px 0 40px;font-size:13.5px;color:var(--mut)}footer a{color:var(
  <div id="ind"></div>
  <p id="fato" hidden></p>
  <section id="mun" hidden><h2 id="mh">Municípios que mais se destacam</h2><p class="s" id="ms"></p><p id="conc" hidden></p><div class="g2"><div id="mmap"></div><ol class="rk" id="munl" style="margin-top:8px"></ol></div></section>
+ <section id="uso" hidden></section>
  <section id="evo"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="rol" id="chart"></div><details class="dt" id="tabw"><summary>Ver a série em tabela</summary><div id="tab"></div></details></section>
  <section id="geo"><h2 id="gt"></h2><p class="s" id="gs"></p><div class="g2"><div id="map"></div><div><ol class="rk" id="rank"></ol><button id="mais" type="button"></button></div></div><p class="s" id="leg"></p></section>
  <section id="reg" hidden><h2>Grandes Regiões</h2><p class="s" id="rs"></p><ol class="hb" id="regl"></ol></section>
@@ -306,7 +308,7 @@ async function go(){
   if(PED.v){if(S.data.vars[PED.v])S.vr=PED.v;PED.v=null}
   if(!S.vr||!S.data.vars[S.vr]){const g=onde_(),tem=k=>Object.values(S.data.vars[k].s[g]||{}).some(x=>x);S.vr=S.data.order.find(k=>tem(k)&&!/informantes/i.test(S.data.vars[k].n))||S.data.order[0]}
   render();msg("");$("src").innerHTML=`Fonte: IBGE, SIDRA, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no SIDRA</a>${main.url?` · <a href="${main.url}" target="_blank" rel="noopener">Resposta da API</a>`:""}. Consultado em ${new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;$("out").hidden=false;$("out").classList.remove("load");
-  detalhes(run);municipios(run);
+  detalhes(run);municipios(run);usos(run);
  }catch(e){if(run!==RUN)return;$("out").hidden=true;msg("Não foi possível mostrar estes dados agora ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
 }
 function render(){
@@ -348,7 +350,7 @@ function situacao(d,j,tab){
 const selo=(d,j)=>{const x=situacao(d,j,S.tab),B=S.br,novo=S.lvl==="3"&&B&&B.prim?`<p class="prel">Já saíram os <b>primeiros resultados do ${esc(per(B.tm[B.tm.length-1][1]))}</b>, só para o Brasil. Por estado, o mais recente é o ${esc(per(d.tm[j][1]))}.</p>`:"";return novo+`<p class="prel">${x?`<span class="sel">${x[0]}</span> ${x[1]}`:""}<a href="${ERR}" target="_blank" rel="noopener">Erratas do IBGE</a></p>`};
 /* "sobre este número": o que é, de quando e de onde veio (periodicidade como em fontes.html) */
 const PESQ={safra:["Levantamento Sistemático da Produção Agrícola (LSPA)","Todo mês"],pec:["Pesquisas trimestrais da pecuária (abate, leite, couro e ovos)","A cada três meses"],pam:["Produção Agrícola Municipal (PAM)","Uma vez por ano"],ppm:["Pesquisa da Pecuária Municipal (PPM)","Uma vez por ano"],pevs:["Produção da Extração Vegetal e da Silvicultura (PEVS)","Uma vez por ano"],est:["Pesquisa de Estoques","A cada seis meses"]};
-const SIMPLES=[[/peso médio/i,"Peso total das carcaças dividido pelo número de animais abatidos. Conta feita pelo painel."],[/informantes|estabelecimentos/i,"Quantos estabelecimentos informaram dados à pesquisa."],[/ordenhadas/i,"Vacas que foram ordenhadas no período."],[/rendimento/i,"Quanto se colheu, em média, em cada hectare."],[/área plantada|destinada à colheita/i,"Terra plantada com a lavoura ou reservada para a colheita."],[/área colhida/i,"Terra que foi de fato colhida."],[/valor/i,"Quanto a produção valeu, em reais da época, sem correção pela inflação."],[/preço/i,"Preço médio informado à pesquisa, em reais da época."],[/capacidade/i,"Quanto cabe nos armazéns. Não é o que está guardado."],[/estocad/i,"Quanto estava guardado nos armazéns na data de referência."],[/peso total/i,"Soma do peso das carcaças dos animais abatidos."],[/abatid/i,"Número de animais abatidos no período."],[/efetivo|rebanho/i,"Número de animais existentes em 31 de dezembro."],[/adquirid/i,"Quanto as empresas pesquisadas compraram ou receberam no período."],[/industrializad|curtid/i,"Quanto as empresas pesquisadas processaram no período."],[/produzid|produção/i,"Quanto foi produzido no período."]];
+const SIMPLES=[[/peso médio/i,"Peso total das carcaças dividido pelo número de animais abatidos. Conta feita pelo painel."],[/informantes|estabelecimentos/i,"Quantos estabelecimentos informaram dados à pesquisa."],[/ordenhadas/i,"Vacas que foram ordenhadas no período."],[/rendimento/i,"Quanto se colheu, em média, em cada hectare."],[/área plantada|destinada à colheita/i,"Terra plantada com a lavoura ou reservada para a colheita."],[/área colhida/i,"Terra que foi de fato colhida."],[/valor/i,"Quantidade produzida multiplicada pelo preço médio pago ao produtor, sem frete, taxas e impostos. Em reais da época, sem correção pela inflação."],[/preço/i,"Preço médio informado à pesquisa, em reais da época."],[/capacidade/i,"Quanto cabe nos armazéns. Não é o que está guardado."],[/estocad/i,"Quanto estava guardado nos armazéns na data de referência."],[/peso total/i,"Soma do peso das carcaças dos animais abatidos."],[/abatid/i,"Número de animais abatidos no período."],[/efetivo|rebanho/i,"Número de animais existentes em 31 de dezembro."],[/adquirid/i,"Quanto as empresas pesquisadas compraram ou receberam no período."],[/industrializad|curtid/i,"Quanto as empresas pesquisadas processaram no período."],[/produzid|produção/i,"Quanto foi produzido no período."]];
 function sobre(d,V,j,onde){
  const P=PESQ[S.tab];if(!P)return"";
  const def=SIMPLES.find(x=>x[0].test(V.n)),st=situacao(d,j,S.tab),tabs=(S.srcs||[]).map(x=>x.t);
@@ -419,7 +421,7 @@ async function municipios(run){
   const j=await J(u);if(run!==RUN||vk!==S.vr)return;const H=j[0],k=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/munic/i.test(H[x])),t=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/^ano|semestre/i.test(H[x]));
   const by={},cod={},kc=k.replace("N","C");j.slice(1).forEach(r=>{cod[r[k]]=r[kc];let v=num(r.V);if(v==null)return;if(it.cap&&r.D4C==="3066")v*=.6;if(/^mil /i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
   const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!xs.length)return nada(`Nenhum município de ${S.ter} tem número divulgado para este produto (sem produção registrada ou sigilo dos informantes).`);
-  $("ms").textContent=`${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(j[1][t])}`;
+  $("ms").textContent=`${nice(it.n)}. ${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(j[1][t])}`;
   const vm={},nm={};for(const n in by){vm[cod[n]]=by[n];nm[cod[n]]=n}
   concentracao(Object.values(vm),(S.uf.vars[vk]?.s[S.ter]||{})[j[1][t.replace("N","C")]],V,per(j[1][t]));
   mapaMu(run,vk,uf,vm,V);
@@ -433,7 +435,7 @@ function concentracao(vals,total,V,quando){
  const xs=vals.filter(v=>v>0).sort((a,b)=>b-a);let soma=0,n=0;
  while(n<xs.length&&soma<total/2)soma+=xs[n++];
  if(soma<total/2)return;
- p.innerHTML=`${n===1?"Um único município responde":n+" municípios respondem"} por metade do total de ${esc(S.ter)} em ${esc(quando)}.<small>${esc(V.n)}. ${xs.length===1?"Só um município tem":xs.length+" municípios têm"} número divulgado. Conta feita pelo painel.</small>`;p.hidden=false;
+ p.innerHTML=`${n===1?"Um único município responde":n+" municípios respondem"} por metade do total de ${esc(S.ter)} em ${esc(quando)}.<small>${esc(nice(S.it.n))}: ${esc(V.n.toLowerCase())}. ${xs.length===1?"Só um município tem":xs.length+" municípios têm"} número divulgado. Conta feita pelo painel.</small>`;p.hidden=false;
 }
 const MALHA={};
 async function mapaMu(run,vk,uf,vm,V){
@@ -454,6 +456,31 @@ async function mapaMu(run,vk,uf,vm,V){
  const txt=v=>money(v,V.u)+ci(v,V.n),lim=[ord[0],...cortes,ord[ord.length-1]];
  box.innerHTML=`<svg viewBox="-4 -4 ${(W+8).toFixed(0)} ${(H+8).toFixed(0)}" role="img" aria-label="Mapa de ${esc(S.ter)} por município"><defs><pattern id="semnum" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#b9bdb6" stroke-width="2.5"/></pattern></defs>${ps.map(p=>p.h).join("")}</svg><div class="lg">${ord.length?lim.slice(0,-1).map((a,i)=>`<span><i style="background:var(--ac);opacity:${op(i)}"></i>${txt(a)}${cortes.length?" a "+(i<cortes.length?"menos de ":"")+txt(lim[i+1]):""}</span>`).join(""):""}<span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,#b9bdb6 2px 4px)"></i>sem número divulgado</span></div>`;
  box.querySelectorAll("path[data-m]").forEach(p=>p.onclick=()=>pickMu(p.dataset.m,true));
+}
+/* para onde vai (só onde o IBGE separa ou há fonte) e quanto vale cada unidade */
+const UM={"toneladas":"tonelada","metros cúbicos":"m³","litros":"litro","quilogramas":"quilo","dúzias":"dúzia","frutos":"fruto","milheiros":"milheiro"};
+const reais=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function usos(run){
+ const box=$("uso");box.hidden=true;box.innerHTML="";if(!MUN.includes(S.tab))return;
+ const d=S.data,g=onde_(),nome=nice(S.it.n),partes=[];
+ const vs=Object.values(d.vars),Q=vs.find(v=>/quantidade produzida|produção de origem|produção da aquicultura/i.test(v.n)),R=vs.find(v=>/^valor da produção/i.test(v.n)&&v.u==="R$"),um=Q&&UM[unit(Q.u)];
+ if(um&&R){const m=c=>{const q=(Q.s[g]||{})[c],v=(R.s[g]||{})[c];return q>0&&v>0?v/q:null};
+  let i=d.tm.length-1;while(i>=0&&m(d.tm[i][0])==null)i--;
+  if(i>=0){const c=d.tm[i][0],a=d.tm.find(x=>+x[0]===+c-1),x=a?delta(m(c),m(a[0])):null;
+   partes.push(`<h2>Preço médio pago ao produtor</h2><p class="num">${reais(m(c))} <small>por ${um}, ${esc(per(d.tm[i][1]))}</small></p>${x!=null?`<p class="frase"><span>${arrow(x)} em relação a ${esc(per(a[1]))}</span></p>`:""}<p class="s">${esc(nome)}, ${esc(g)}. É o preço na porteira: não inclui frete, taxas nem impostos, e não é o preço do mercado. Calculado pelo painel (valor da produção dividido pela quantidade), sem correção pela inflação. <a href="https://biblioteca.ibge.gov.br/visualizacao/livros/liv101552.pdf" target="_blank" rel="noopener">Metodologia do IBGE</a></p>`)}}
+ if(S.tab==="pevs"){
+  const fim=`<p class="s">Para pesquisa e inovação florestal: <a href="https://www.embrapa.br/florestas" target="_blank" rel="noopener">Embrapa Florestas</a>.</p>`;
+  if(/^carvão vegetal/i.test(nome))partes.push(`<h2>Para que serve</h2><p>O carvão vegetal é muito usado pela <b>siderurgia</b>, na produção de ferro e aço. <a href="https://agenciadenoticias.ibge.gov.br/agencia-noticias/25477-setor-siderurgico-puxa-alta-de-50-5-no-valor-de-producao-do-carvao-vegetal-em-2018.html" target="_blank" rel="noopener">Ver notícia do IBGE sobre a PEVS 2018</a></p>`+fim);
+  else if(/^madeira em tora/i.test(nome)&&S.it.g==="Silvicultura"){
+   try{const L=await lista("pevs"),acha=re=>L.find(x=>x.g==="Silvicultura"&&re.test(x.n)),A=acha(/^madeira em tora para (papel|celulose)[^,]*(e celulose)?, /i),B=acha(/^madeira em tora para outr[^,]*, /i);
+    if(A&&B){const [a,b]=await Promise.all([A,B].map(it=>query(it,S.lvl,2)));if(run!==RUN)return;
+     const q=x=>{const v=Object.values(x.d.vars).find(v=>/quantidade produzida/i.test(v.n)),c=x.d.tm[x.d.tm.length-1];return{v:v&&(v.s[g]||{})[c[0]],ano:c[1]}},pa=q(a),ou=q(b),t=(pa.v||0)+(ou.v||0);
+     if(t>0&&pa.v!=null&&ou.v!=null)partes.push(`<h2>Para onde vai a madeira em tora</h2><ol class="hb">${[["Papel e celulose",pa.v],["Outras finalidades",ou.v]].map(([n,v])=>`<li><span>${n}</span><div><i style="width:${v/t*100}%"></i></div><strong>${pc1(v/t*100)}</strong><span></span></li>`).join("")}</ol><p class="s">Florestas plantadas, ${esc(g)}, ${esc(per(pa.ano))}, parte da quantidade em m³. Separação feita pelo IBGE na PEVS.</p>`+fim)}
+   }catch(e){}
+   if(run!==RUN)return;
+  }
+ }
+ if(partes.length){box.innerHTML=partes.map(p=>`<div>${p}</div>`).join("");box.hidden=false}
 }
 async function detalhes(run){
  const box=$("det");box.innerHTML="";if(S.tab!=="pec")return;
