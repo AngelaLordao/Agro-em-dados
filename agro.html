@@ -23,7 +23,7 @@ header h1{font-size:clamp(34px,6vw,58px);font-stretch:118%;line-height:1;margin:
  #tiles.filtro label{color:var(--mu,#5b6b60)}
  #tiles.filtro select{margin-left:8px;padding:10px 16px;border-radius:99px;border:2px solid var(--ac);background:#fff;font-weight:600;min-width:260px;max-width:100%}
 #mmap svg{width:100%;height:auto;max-height:520px;display:block}
-#mmap path{fill:url(#semnum);stroke:#fff;stroke-width:.6;vector-effect:non-scaling-stroke}
+#mmap path{fill:#dfe3dc;stroke:#fff;stroke-width:.6;vector-effect:non-scaling-stroke}
 #mmap path[data-m]{cursor:pointer}#mmap path:hover{stroke:var(--ink);stroke-width:1.4}
 #mmap path.on{stroke:#e0a100;stroke-width:3}
 #mmap .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
@@ -154,7 +154,10 @@ const prodC=cl=>cl.find(c=>/produto|rebanho/i.test(c.n))||cl[0];
 /* período por extenso */
 const per=n=>String(n).replace(/^(\d)º trimestre (\d{4})$/,"$1º trimestre de $2").replace(/^(\d)º semestre (\d{4})$/,"$1º semestre de $2").replace(/^([a-zç]+) (\d{4})$/,"$1 de $2");
 const SYM={};
-function porque(simb,onde){const s=[...simb];return s.includes("X")?`O IBGE não divulga o número de ${onde} para preservar o sigilo dos informantes.`:s.includes("-")?`Não há registro de produção em ${onde}.`:`O IBGE não divulga número deste produto para ${onde}.`}
+function porque(simb,onde){const s=[...simb];return s.includes("X")?`Sigilo: o IBGE não mostra o número de ${onde} para não identificar quem informou.`:s.includes("-")?`Não há registro em ${onde}. Não é sigilo.`:`O IBGE não tem número disponível deste produto para ${onde}. Não é sigilo.`}
+/* os três motivos de um número não aparecer, pelos símbolos do SIDRA: X sigilo, - nada registrado, ... não disponível */
+const motivo=x=>x==="X"?"s":x==="-"?"z":"n";
+const MOT={s:"Sigilo",z:"Sem registro",n:"Não disponível"};
 function proc(j,name,em){
  const H=j[0],R=j.slice(1),ds=Object.keys(H).filter(k=>/^D\d+N$/.test(k)).map(k=>({n:k,c:k.replace("N","C"),h:H[k]}));
  const tD=ds.find(d=>/^(m[eê]s|trimestre|semestre|ano|per[ií]odo)/i.test(d.h))||ds[ds.length-1],vD=ds.find(d=>/vari[aá]vel/i.test(d.h)),gD=ds.find(d=>/brasil|unidade da federa|grande regi|^munic/i.test(d.h)),isMun=!!gD&&/^munic/i.test(gD.h);
@@ -175,7 +178,8 @@ function proc(j,name,em){
   for(const g in vars[kp].s){o.s[g]={};for(const c in vars[kp].s[g]){const p=vars[kp].s[g][c],a=(vars[kc].s[g]||{})[c];o.s[g][c]=p!=null&&a?p/a:null}}vars.pm=o}
  const rk=k=>{const n=vars[k].n;return /informantes/i.test(n)?9:/abatid|leite|ovos|couro|^quantidade|produzida|^produ[cç]|estocad|efetivo|capacidade/i.test(n)?0:/valor/i.test(n)?1:/peso total/i.test(n)?2:k==="pm"?3:/colhida/i.test(n)?4:/plantada/i.test(n)?5:6};
  const order=Object.keys(vars).sort((a,b)=>rk(a)-rk(b));
- return{name,em,tm,kind,vars,order,codes};
+ const ult=tm.length?tm[tm.length-1][0]:null,simb=[...new Set(rs.filter(r=>r[tD.c]===ult&&num(r.V)==null).map(r=>String(r.V).trim()))];
+ return{name,em,tm,kind,vars,order,codes,simb};
 }
 function mergeP(R){
  const LB={"1088":"curtumes que compraram couro","1089":"curtumes no total","1090":"curtumes que curtiram"},vars={},tmm=new Map(),codes={};
@@ -304,12 +308,12 @@ async function go(){
   const [br,uf,rg]=await Promise.all([query(it,"1",n),query(it,"3",n),query(it,"2",n).catch(()=>null)]);if(run!==RUN)return;
   const mu=S.lvl==="6"?await query(it,"6",n):null;if(run!==RUN)return;const main=mu||(S.lvl==="3"?uf:br);S.data=main.d;S.uf=uf.d;S.br=br.d;S.rg=rg&&rg.d;S.srcs=main.srcs;S.url=main.url;S.it=it;
   if(S.lvl==="3"&&!S.data.order.length)S.data=br.d;
-  if(!S.data.order.length)throw new Error("o IBGE não divulga números para este produto");
+  if(!S.data.order.length)throw Object.assign(new Error("o IBGE não divulga números para este produto"),{simb:S.data.simb||[]});
   if(PED.v){if(S.data.vars[PED.v])S.vr=PED.v;PED.v=null}
   if(!S.vr||!S.data.vars[S.vr]){const g=onde_(),tem=k=>Object.values(S.data.vars[k].s[g]||{}).some(x=>x);S.vr=S.data.order.find(k=>tem(k)&&!/informantes/i.test(S.data.vars[k].n))||S.data.order[0]}
   render();msg("");$("src").innerHTML=`Fonte: IBGE, SIDRA, tabela ${it.t}. <a href="https://sidra.ibge.gov.br/tabela/${it.t}" target="_blank" rel="noopener">Abrir no SIDRA</a>${main.url?` · <a href="${main.url}" target="_blank" rel="noopener">Resposta da API</a>`:""}. Consultado em ${new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`;$("out").hidden=false;$("out").classList.remove("load");
   detalhes(run);municipios(run);usos(run);
- }catch(e){if(run!==RUN)return;$("out").hidden=true;msg(/não divulga números/.test(e.message)?"O IBGE não divulga números deste produto nesta pesquisa, nos períodos consultados. Escolha outro produto.":"Não foi possível mostrar estes dados agora ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
+ }catch(e){if(run!==RUN)return;$("out").hidden=true;msg(e.simb?(e.simb.includes("X")?"Sigilo: o IBGE não mostra este número para não identificar quem informou.":e.simb.length&&e.simb.every(x=>x==="-")?"Sem registro de produção deste produto nos períodos consultados. Não é sigilo.":"O IBGE não tem este número disponível nesta pesquisa, nos períodos consultados. Não é sigilo.")+" Escolha outro produto.":"Não foi possível mostrar estes dados agora ("+e.message+"). Tente outro produto ou clique em Atualizar.",1)}
 }
 function render(){
  const d=S.data,vk=S.vr,V=d.vars[vk],g=onde_(),i=lastI(V,g);
@@ -382,6 +386,7 @@ function colunas(s,V){
   if(show){const [a,b]=rv[i],y=209-h;o+=`<text x="${X+w/2}" y="${b?y-15:y}" class="v">${a}</text>`+(b?`<text x="${X+w/2}" y="${y}" class="v">${b}</text>`:"");o+=`<text x="${X+w/2}" y="235">${rot(x)}</text>`}});
  return o+"</svg>";
 }
+const HACHURA=id=>`<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#6f766d" stroke-width="3"/></pattern></defs>`;
 function mapa(V){
  const U=S.uf,vk=S.vr,Vu=U&&U.vars[vk];$("geo").hidden=!Vu;if(!Vu){$("fato").hidden=true;return}
  let j=-1;for(let i=U.tm.length-1;i>=0&&j<0;i--)if(Object.values(Vu.s).some(o=>o[U.tm[i][0]]!=null))j=i;
@@ -390,13 +395,14 @@ function mapa(V){
  $("gt").textContent=S.lvl==="1"?"Onde está":"O estado no país";
  $("gs").textContent=`${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(U.tm[j][1])}. Toque em um estado.`;
  const by={};rk.forEach(x=>by[x.n]=x.v);
- let m=`<svg viewBox="-3 3 292 291" role="img" aria-label="Mapa do Brasil por estado">`;
- for(const c in BR){const n=UFS[c],v=by[n];m+=`<path d="${BR[c]}" data-n="${n}" class="${S.lvl!=="1"&&S.ter===n?"on":""}" style="${v?`fill:var(--ac);fill-opacity:${(.18+.82*Math.sqrt(v/mx)).toFixed(2)}`:""}"><title>${n}${v?": "+ci(v,V.n):""}</title></path>`}
+ const sem={s:[],z:[],n:[]};let m=`<svg viewBox="-3 3 292 291" role="img" aria-label="Mapa do Brasil por estado">${HACHURA("sig")}`;
+ for(const c in BR){const n=UFS[c],v=by[n];const mo=by[n]==null?motivo(((Vu.f||{})[n]||{})[code]):null;if(mo)sem[mo].push(n);m+=`<path d="${BR[c]}" data-n="${n}" class="${S.lvl!=="1"&&S.ter===n?"on":""}" style="${v?`fill:var(--ac);fill-opacity:${(.18+.82*Math.sqrt(v/mx)).toFixed(2)}`:mo==="s"?"fill:url(#sig)":""}"><title>${n}${v?": "+ci(v,V.n):mo?": "+MOT[mo].toLowerCase():""}</title></path>`}
  $("map").innerHTML=m+"</svg>";
  let top=S.todos?rk:rk.slice(0,10);const pos=rk.findIndex(x=>x.n===S.ter);if(S.lvl==="3"&&pos>=top.length)top=[...top,rk[pos]];
- $("rank").innerHTML=top.map(x=>`<li data-n="${x.n}" class="${S.lvl==="3"&&S.ter===x.n?"on":""}"><b>${rk.indexOf(x)+1}º</b><span>${x.n}<i style="width:${x.v/mx*100}%"></i></span><strong>${money(x.v,V.u)}${ci(x.v,V.n)}${soma&&br?`<small>${pc1(x.v/br*100)} do Brasil</small>`:""}</strong></li>`).join("")+(S.lvl==="3"&&pos<0?`<li class="on"><b>–</b><span>${S.ter}</span><strong><small>sem número divulgado</small></strong></li>`:"");
+ $("rank").innerHTML=top.map(x=>`<li data-n="${x.n}" class="${S.lvl==="3"&&S.ter===x.n?"on":""}"><b>${rk.indexOf(x)+1}º</b><span>${x.n}<i style="width:${x.v/mx*100}%"></i></span><strong>${money(x.v,V.u)}${ci(x.v,V.n)}${soma&&br?`<small>${pc1(x.v/br*100)} do Brasil</small>`:""}</strong></li>`).join("")+(S.lvl==="3"&&pos<0?`<li class="on"><b>–</b><span>${S.ter}</span><strong><small>${MOT[motivo(((Vu.f||{})[S.ter]||{})[code])].toLowerCase()}</small></strong></li>`:"");
  $("mais").hidden=rk.length<=10;$("mais").textContent=S.todos?"Mostrar só os 10 primeiros":`Ver todos os ${rk.length} estados com número`;$("mais").onclick=()=>{S.todos=!S.todos;mapa(V)};
- $("leg").textContent=rk.length<27?`Estados em cinza: sem número divulgado (sem produção registrada ou sigilo dos informantes).`:"";
+ const lista_=a=>a.map(n=>SG[n]).sort().join(", ");
+ $("leg").innerHTML=[sem.s.length?`<b>Sigilo</b> (riscado no mapa): ${lista_(sem.s)}. O IBGE não mostra o número para não identificar quem informou.`:"",sem.z.length?`<b>Sem registro</b>: ${lista_(sem.z)}.`:"",sem.n.length?`<b>Número não disponível</b>: ${lista_(sem.n)}.`:""].filter(x=>x).join("<br>");
  $("fato").hidden=true;
  $("geo").querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>pickUF(e.dataset.n));
 }
@@ -419,12 +425,12 @@ async function municipios(run){
  try{let u;if(it.cap)u=`${API}/t/278/n6/in%20n3%20${uf}/v/153/p/last%201/c166/all/c161/0/c163/0`;
   else{const cl=D[it.t]||[],pc=prodC(cl);u=`${API}/t/${it.t}/n6/in%20n3%20${uf}/v/${vk}/p/last%201${cl.map(c=>`/c${c.id}/${c===pc?it.cat:defc(c).id}`).join("")}`}
   const j=await J(u);if(run!==RUN||vk!==S.vr)return;const H=j[0],k=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/munic/i.test(H[x])),t=Object.keys(H).find(x=>/^D\d+N$/.test(x)&&/^ano|semestre/i.test(H[x]));
-  const by={},cod={},kc=k.replace("N","C");j.slice(1).forEach(r=>{cod[r[k]]=r[kc];let v=num(r.V);if(v==null)return;if(it.cap&&r.D4C==="3066")v*=.6;if(/^mil /i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
-  const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!xs.length)return nada(`Nenhum município de ${S.ter} tem número divulgado para este produto (sem produção registrada ou sigilo dos informantes).`);
+  const by={},cod={},sm={},kc=k.replace("N","C");j.slice(1).forEach(r=>{cod[r[k]]=r[kc];let v=num(r.V);if(v==null){const m=motivo(String(r.V).trim());if(sm[r[kc]]!=="s")sm[r[kc]]=m;return}if(it.cap&&r.D4C==="3066")v*=.6;if(/^mil /i.test(r.MN||""))v*=1000;by[r[k]]=(by[r[k]]||0)+v});
+  const xs=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);const sig=Object.values(sm).includes("s");if(!xs.length)return nada(sig?`Sigilo: o IBGE não mostra o número dos municípios de ${S.ter} que informaram este produto, para não identificá-los.`:`Nenhum município de ${S.ter} tem número para este produto. Não é sigilo: não há registro ou o número não está disponível.`);
   $("ms").textContent=`${nice(it.n)}. ${V.n}${V.u&&V.u!=="R$"?" ("+unit(V.u)+")":""}, ${per(j[1][t])}`;
   const vm={},nm={};for(const n in by){vm[cod[n]]=by[n];nm[cod[n]]=n}
-  concentracao(Object.values(vm),(S.uf.vars[vk]?.s[S.ter]||{})[j[1][t.replace("N","C")]],V,per(j[1][t]));
-  mapaMu(run,vk,uf,vm,V);
+  concentracao(sig?[]:Object.values(vm),(S.uf.vars[vk]?.s[S.ter]||{})[j[1][t.replace("N","C")]],V,per(j[1][t]));
+  mapaMu(run,vk,uf,vm,V,sm);
   $("munl").innerHTML=xs.map((x,i)=>`<li data-m="${cod[x[0]]}" class="${String(cod[x[0]])===S.mu?"on":""}"${T.mun&&MUN.includes(S.tab)?' style="cursor:pointer"':""}><b>${i+1}º</b><span>${esc(x[0].replace(/ \([A-Z]{2}\)$| - [A-Z]{2}$/,""))}<i style="width:${x[1]/xs[0][1]*100}%"></i></span><strong>${money(x[1],V.u)}${ci(x[1],V.n)}</strong></li>`).join("");
   box.hidden=false;if(MUN.includes(S.tab)){$("ms").textContent+=". Toque em um município para ver os números dele.";$("munl").querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>pickMu(e.dataset.m,true))}
  }catch(e){if(run===RUN)nada("Não foi possível buscar os municípios agora. Clique em Atualizar.")}
@@ -438,7 +444,7 @@ function concentracao(vals,total,V,quando){
  p.innerHTML=`${n===1?"Um único município responde":n+" municípios respondem"} por metade do total de ${esc(S.ter)} em ${esc(quando)}.<small>${esc(nice(S.it.n))}: ${esc(V.n.toLowerCase())}. ${xs.length===1?"Só um município tem":xs.length+" municípios têm"} número divulgado. Conta feita pelo painel.</small>`;p.hidden=false;
 }
 const MALHA={};
-async function mapaMu(run,vk,uf,vm,V){
+async function mapaMu(run,vk,uf,vm,V,sm){
  const box=$("mmap");box.innerHTML='<p class="s">Carregando o mapa…</p>';
  let g;try{g=await(MALHA[uf]??=J(`https://servicodados.ibge.gov.br/api/v3/malhas/estados/${uf}?formato=application/vnd.geo%2Bjson&qualidade=minima&intrarregiao=municipio`).catch(e=>{delete MALHA[uf];throw e}))}
  catch(e){if(run===RUN&&vk===S.vr)box.innerHTML='<p class="s">O mapa não carregou agora. Clique em Atualizar. A lista ao lado continua valendo.</p>';return}
@@ -452,9 +458,10 @@ async function mapaMu(run,vk,uf,vm,V){
  const nomes={};try{(await municipiosIBGE()).forEach(m=>nomes[m.id]=m.nome)}catch(e){}
  if(run!==RUN||vk!==S.vr)return;
  const pode=MUN.includes(S.tab);
- const ps=g.features.map(f=>{const c=String(f.properties.codarea),v=vm[c];return{c,sel:c===S.mu,h:`<path d="${aneis(f).map(a=>"M"+a.map(pt).join("L")+"Z").join("")}"${pode?` data-m="${c}"`:""} class="${c===S.mu?"on":""}"${v>0?` style="fill:var(--ac);fill-opacity:${op(faixa(v))}"`:""}><title>${esc(nomes[c]||"Município")}: ${v>0?money(v,V.u)+ci(v,V.n)+" "+esc(unit(V.u)):"sem número divulgado"}</title></path>`}}).sort((a,b)=>a.sel-b.sel);
+ const tot={s:0,z:0,n:0};
+ const ps=g.features.map(f=>{const c=String(f.properties.codarea),v=vm[c],mo=v>0?null:sm[c]||"z";if(mo)tot[mo]++;return{c,sel:c===S.mu,h:`<path d="${aneis(f).map(a=>"M"+a.map(pt).join("L")+"Z").join("")}"${pode?` data-m="${c}"`:""} class="${c===S.mu?"on":""}"${v>0?` style="fill:var(--ac);fill-opacity:${op(faixa(v))}"`:mo==="s"?` style="fill:url(#sigm)"`:mo==="n"?` style="fill:#c3c7c0"`:""}><title>${esc(nomes[c]||"Município")}: ${v>0?money(v,V.u)+ci(v,V.n)+" "+esc(unit(V.u)):MOT[mo].toLowerCase()}</title></path>`}}).sort((a,b)=>a.sel-b.sel);
  const txt=v=>money(v,V.u)+ci(v,V.n),lim=[ord[0],...cortes,ord[ord.length-1]];
- box.innerHTML=`<svg viewBox="-4 -4 ${(W+8).toFixed(0)} ${(H+8).toFixed(0)}" role="img" aria-label="Mapa de ${esc(S.ter)} por município"><defs><pattern id="semnum" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#b9bdb6" stroke-width="2.5"/></pattern></defs>${ps.map(p=>p.h).join("")}</svg><div class="lg">${ord.length?lim.slice(0,-1).map((a,i)=>`<span><i style="background:var(--ac);opacity:${op(i)}"></i>${txt(a)}${cortes.length?" a "+(i<cortes.length?"menos de ":"")+txt(lim[i+1]):""}</span>`).join(""):""}<span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,#b9bdb6 2px 4px)"></i>sem número divulgado</span></div>`;
+ box.innerHTML=`<svg viewBox="-4 -4 ${(W+8).toFixed(0)} ${(H+8).toFixed(0)}" role="img" aria-label="Mapa de ${esc(S.ter)} por município">${HACHURA("sigm")}${ps.map(p=>p.h).join("")}</svg><div class="lg">${ord.length?lim.slice(0,-1).map((a,i)=>`<span><i style="background:var(--ac);opacity:${op(i)}"></i>${txt(a)}${cortes.length?" a "+(i<cortes.length?"menos de ":"")+txt(lim[i+1]):""}</span>`).join(""):""}${tot.s?`<span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,#6f766d 2px 4px)"></i>sigilo: ${tot.s}</span>`:""}${tot.z?`<span><i style="background:#dfe3dc"></i>sem registro: ${tot.z}</span>`:""}${tot.n?`<span><i style="background:#c3c7c0"></i>número não disponível: ${tot.n}</span>`:""}</div>${tot.s?`<p class="s">Sigilo: o IBGE não mostra o número para não identificar quem informou. Por isso a lista traz só os municípios com número aberto.</p>`:""}`;
  box.querySelectorAll("path[data-m]").forEach(p=>p.onclick=()=>pickMu(p.dataset.m,true));
 }
 /* para onde vai (só onde o IBGE separa ou há fonte) e quanto vale cada unidade */
