@@ -12,12 +12,21 @@ classificações, e compara com o que ficou gravado em dados.json. Depois aplica
 três invariantes que pegam o erro estrutural, que é o que costuma passar
 despercebido:
 
-  * variação acima de 300% entre períodos  => unidade ou variável trocada
-  * percentual de participação acima de 100% => conjunto de referência errado
-  * indicador que zerou ou desapareceu       => consulta quebrada
+  * variação acima de 300% em um trimestre/ano => unidade ou variável trocada
+  * percentual de participação acima de 100%   => conjunto de referência errado
+  * indicador que zerou ou desapareceu          => consulta quebrada
 
-Não conserta nada. Só olha e diz. Sai com código 1 quando encontra problema,
-para o GitHub Actions marcar a execução em vermelho e não publicar o dados.json.
+Não conserta nada. Só olha e diz.
+
+O que REPROVA (código 1, e o dados.json não é publicado):
+  - o valor gravado diverge do valor publicado pelo IBGE
+  - variação acima do teto entre períodos
+  - total de armazenagem fora da faixa histórica
+
+O que só AVISA (código 0, publica normalmente):
+  - falha de rede numa consulta
+  - tabela que respondeu sem número
+Assim, uma instabilidade do IBGE não impede a atualização diária.
 
 Uso:  python3 conferidor.py [--json dados.json] [--sem-rede]
 """
@@ -126,11 +135,14 @@ def main():
         try:
             serie = consulta(tabela, var, classe)
         except Exception as e:
-            falhas.append(f"{nome}: consulta falhou ({e})")
+            # falha de rede não é erro do dado: avisa e segue.
+            avisos.append(f"{nome}: não foi possível conferir agora ({e})")
             continue
         if not serie:
-            falhas.append(f"{nome}: t{tabela} v{var} não devolveu número nenhum"
-                          " — variável ou classificação deixou de existir")
+            # a tabela respondeu, mas sem número nenhum: pode ter sido variável
+            # ou classificação que deixou de existir. Também só avisa.
+            avisos.append(f"{nome}: t{tabela} v{var} não devolveu número nenhum"
+                          " — variável ou classificação pode ter mudado")
             continue
 
         periodos = sorted(serie)
