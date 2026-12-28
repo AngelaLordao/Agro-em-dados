@@ -12,6 +12,10 @@ IND = {
     "ovo": ("Ovos produzidos", 7524, r"(Produção de ovos|Ovos produzidos)", 4),
 }
 
+class SemInspecao(Exception):
+    """A tabela não abre por tipo de inspeção. Não é erro, é como a pesquisa sai."""
+
+
 def get(url):
     time.sleep(2)  # intervalo entre consultas, para o IBGE não recusar
     for i in range(4):
@@ -96,7 +100,9 @@ extras = {
     # a t1088 só traz o adquirido, cerca de 20% menor
     "couro": ("Couro cru adquirido e recebido", 1089, r"Quantidade total de couro", 4),
     "area": ("Área colhida de grãos", 6588, r"^Área colhida", 12),
-    "rend": ("Rendimento de grãos", 6588, r"^Rendimento", 12),
+    # "rend" (rendimento do agregado) NÃO entra aqui: o IBGE não publica esse valor
+    # para a categoria de cereais — vem "-" para todas as UFs e para o Brasil. Ele é
+    # calculado mais abaixo como produção ÷ área colhida, com os dois oficiais.
     "pbov": ("Peso das carcaças de bovinos", 1092, r"^Peso total", 4),
     "psui": ("Peso das carcaças de suínos", 1093, r"^Peso total", 4),
     "pfra": ("Peso das carcaças de frangos", 1094, r"^Peso total", 4),
@@ -110,6 +116,29 @@ try:
     dados["lavouras"] = lavouras()
 except (Exception, SystemExit) as e:
     print(f"::warning::lavouras: {e}")
+try:
+    # Rendimento médio do AGREGADO de grãos: o SIDRA não publica esse valor para a
+    # categoria "Cereais, leguminosas e oleaginosas" (vem "-" em todas as UFs), só por
+    # produto. Como ele é a própria definição (produção ÷ área), calcula-se a partir dos
+    # dois valores oficiais do último período. Sem isso a consulta devolvia 0 UFs.
+    prod = dados.get("graos", {}).get("ufs", {})
+    ar = dados.get("area", {}).get("ufs", {})
+    rend = {}
+    for uf, d in prod.items():
+        a = ar.get(uf, {}).get("valor", 0)
+        if a:
+            rend[uf] = {"nome": d["nome"], "valor": round(d["valor"] * 1000 / a)}
+    if len(rend) >= 10:
+        pb, ab = dados.get("graos", {}).get("brasil"), dados.get("area", {}).get("brasil")
+        dados["rend"] = {"titulo": "Rendimento de grãos", "unidade": "Quilogramas por Hectare",
+                         "periodo": dados.get("graos", {}).get("periodo"),
+                         "mensal": True, "calculado": "produção ÷ área colhida",
+                         "brasil": round(pb * 1000 / ab) if pb and ab else None, "ufs": rend}
+    else:
+        raise SystemExit(f"dados insuficientes ({len(rend)} UFs)")
+except (Exception, SystemExit) as e:
+    print(f"::warning::rendimento de grãos: {e}")
+
 try:  # rendimento de cada lavoura, por UF
     meta = get(f"{API}/6588/metadados")
     var = achar(meta["variaveis"], r"^Rendimento", "rendimento")
@@ -138,13 +167,13 @@ def detalhe(tabela, por_inspecao):
         else:
             filtros.append(f"{c['id']}[{achar(c['categorias'], r'^Total', 'total')['id']}]")
     if por_inspecao and not achou:
-        raise SystemExit("tabela sem tipo de inspeção")
+        # Não é falha: ovos (7524) e couro (1089) são publicados sem essa abertura.
+        raise SemInspecao(tabela)
     url = f"{API}/{tabela}/periodos/-1/variaveis/{var['id']}?localidades=N3[all]"
     if filtros:
         url += "&classificacao=" + "|".join(filtros)
-    ufs = {}
+    ufs, periodo = {}, None
     for r in get(url)[0]["resultados"]:
-        nomes = [" ".join(c["categoria"].values()) for c in r["classificacoes"]]
         nome = next((" ".join(c["categoria"].values()) for c in r["classificacoes"]
                      if por_inspecao and re.search("inspeção", c["nome"], re.I)), "Total")
         for x in r["series"]:
@@ -158,6 +187,8 @@ for tabela, k in chaves.items():
     for prefixo, por_inspecao in (("est_", False), ("insp_", True)):
         try:
             dados[prefixo + k] = detalhe(tabela, por_inspecao)
+        except SemInspecao:
+            pass  # a tabela não tem essa abertura; nada a fazer
         except (Exception, SystemExit) as e:
             print(f"::warning::{prefixo}{k}: {e}")
 try:  # diagnóstico: variáveis e categorias da tabela de couro
