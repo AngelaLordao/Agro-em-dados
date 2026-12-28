@@ -1,27 +1,50 @@
 name: Atualizar dados
+
 on:
   schedule:
     - cron: "17 13 * * *"   # todo dia, 10h17 de Brasília
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   atualizar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 atualizar.py
-      # copia de reserva da capa, lida pela propria pagina
+
+      - name: Consultar o SIDRA e gravar dados.json
+        run: python3 atualizar.py
+
+      # Confere os números contra o IBGE antes de publicar.
+      # Reprova (vermelho na aba Actions) e NÃO publica quando o valor gravado
+      # diverge do publicado. As demais checagens apenas avisam.
+      - name: Conferir os números
+        run: |
+          set +e
+          python3 conferidor.py --json dados.json > conferencia.txt 2>&1
+          rc=$?
+          cat conferencia.txt
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::Conferência reprovada: dados.json não será publicado. A versão anterior continua valendo."
+            exit 1
+          fi
+
+      # Cópia de reserva da capa, lida pela própria página quando o IBGE não responde.
+      # Roda mesmo se a conferência falhar: não depende do dados.json.
       - if: always()
         run: |
           pip install playwright
           playwright install --with-deps chromium
           python3 reserva.py
-      - if: always()
+
+      # Só publica se tudo acima deu certo. Era 'always()' antes, o que
+      # publicaria dados.json mesmo depois de uma conferência reprovada.
+      - name: Publicar
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dados.json
           test -f reserva.js && git add reserva.js
-          true
           git diff --cached --quiet || (git commit -m "Atualiza dados do SIDRA" && git push)
