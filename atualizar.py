@@ -92,7 +92,9 @@ def lavouras():
 
 dados = {k: coletar(k) for k in IND}
 extras = {
-    "couro": ("Couro cru adquirido", 1088, r"adquirid", 4),
+    # o número publicado é o total adquirido MAIS recebido de terceiros (t1089 v2417);
+    # a t1088 só traz o adquirido, cerca de 20% menor
+    "couro": ("Couro cru adquirido e recebido", 1089, r"Quantidade total de couro", 4),
     "area": ("Área colhida de grãos", 6588, r"^Área colhida", 12),
     "rend": ("Rendimento de grãos", 6588, r"^Rendimento", 12),
     "pbov": ("Peso das carcaças de bovinos", 1092, r"^Peso total", 4),
@@ -127,7 +129,7 @@ except (Exception, SystemExit) as e:
 def detalhe(tabela, por_inspecao):
     """Estabelecimentos (informantes) ou quantidade por tipo de inspeção, por UF, no último trimestre."""
     meta = get(f"{API}/{tabela}/metadados")
-    padrao = IND[chaves[tabela]][2] if chaves[tabela] in IND else r"adquirid"
+    padrao = IND[chaves[tabela]][2] if chaves[tabela] in IND else r"Quantidade total de couro"
     var = achar(meta["variaveis"], padrao if por_inspecao else r"informantes", f"variável da tabela {tabela}")
     filtros, achou = [], False
     for c in meta["classificacoes"]:
@@ -151,7 +153,7 @@ def detalhe(tabela, por_inspecao):
                 ufs.setdefault(x["localidade"]["id"], []).append([nome, int(v)])
     return {"periodo": periodo, "ufs": ufs}
 
-chaves = {1092: "bov", 1093: "sui", 1094: "fra", 1086: "lei", 7524: "ovo", 1088: "couro"}
+chaves = {1092: "bov", 1093: "sui", 1094: "fra", 1086: "lei", 7524: "ovo", 1089: "couro"}
 for tabela, k in chaves.items():
     for prefixo, por_inspecao in (("est_", False), ("insp_", True)):
         try:
@@ -159,7 +161,7 @@ for tabela, k in chaves.items():
         except (Exception, SystemExit) as e:
             print(f"::warning::{prefixo}{k}: {e}")
 try:  # diagnóstico: variáveis e categorias da tabela de couro
-    m = get(f"{API}/1088/metadados")
+    m = get(f"{API}/1089/metadados")
     dados["diag_couro"] = {"variaveis": [v["nome"] for v in m["variaveis"]],
         "classificacoes": {c["nome"]: [x["nome"] for x in c["categorias"]] for c in m["classificacoes"]}}
 except Exception as e:
