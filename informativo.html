@@ -81,11 +81,14 @@ async function mostrar(c,mudaUrl){
   const soma=(f,per_)=>{const z=tipos.map(k=>f(per_,k)),falha=z.find(v=>v.x==null);return falha?{x:null,s:falha.s}:{x:z.reduce((s,v)=>s+v.x,0),s:''}};
   const poe=(d,nome,a,b,fmt)=>{if(a.x>0)ar.push(item(d,nome,fmt(a.x),varia(a.x,b,dia(pa),'nada')))};
   const ton=x=>curto(x)+' t';
-  if(est){[...new Map(est.filter(r=>r.D4C!=='118423').map(r=>[r.D4C,r.D4N]))].map(([id,n])=>({n,a:val(est,p,id),b:val(est,pa,id)})).filter(o=>o.a.x>0).sort((a,b)=>b.a.x-a.a.x).slice(0,2)
+  if(est){const L=[...new Map(est.filter(r=>r.D4C!=='118423').map(r=>[r.D4C,r.D4N]))].map(([id,n])=>({n,a:val(est,p,id),b:val(est,pa,id)}));
+  /* 'Café (em grão)' é a soma de '- café arábica' e '- café canephora': não entra junto com os filhos */
+  const temFilho=o=>L.some(x=>x!==o&&x.n.startsWith(o.n+' - '));
+  L.filter(o=>o.a.x>0&&!temFilho(o)).sort((a,b)=>b.a.x-a.a.x).slice(0,2)
     .forEach(o=>{const n=limpa(o.n);poe(o.n,n+(/^(soja|semente)/i.test(n)?' guardada':' guardado'),o.a,o.b,ton)});
    poe('armazenagem','Total guardado',val(est,p,'118423'),val(est,pa,'118423'),ton)}
   poe('armazenagem','Cabem ao todo',soma(t,p),soma(t,pa),ton);
-  [['3067','em graneleiros'],['3327','em silos'],['3066','em convencionais']].forEach(([k,n])=>poe('armazenagem',n,t(p,k),t(pa,k),ton));
+  [['3067','Capacidade: graneleiros'],['3327','Capacidade: silos'],['3066','Capacidade: convencionais']].forEach(([k,n])=>poe('armazenagem',n,t(p,k),t(pa,k),ton));
   if(nar){const n=(per_,k)=>val(nar,per_,k);poe('armazenagem','Número de armazéns',soma(n,p),soma(n,pa),x=>x.toLocaleString('pt-BR'))}
   if(ar.length)fontes.push('Pesquisa de Estoques em '+dia(p))}
  h+=sec('#3D2F66',tAr,ar,vzAr);
