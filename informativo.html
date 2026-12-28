@@ -38,9 +38,10 @@ async function tabela(t,c,v,cl){const j=await J('t/'+t+'/n6/'+c+'/v/'+v+'/p/last
  for(const r of j){anos.add(r.D3N);const k=cats[r.D4C]??={id:r.D4C,n:r.D4N,v:{}};(k.v[r.D2C]??={})[r.D3N]=num(r)}const a=[...anos].sort();return{t,cl,cats,ano:a.at(-1),ant:a.at(-2)}}
 const pega=(k,v,a)=>(k&&(k.v[v]||{})[a])||{x:null,s:'...'};
 /* os maiores de uma tabela: q = quantidade, ordem = variável que ordena */
+const AGREG=n=>/\bTotal\s*$/i.test(n);  /* 'Café (em grão) Total': é a soma de Arábica + Canephora */
 const maiores=(T,q,ordem,filtro,n=4)=>Object.values(T.cats).filter(k=>k.id!=='0'&&filtro(k)&&pega(k,q,T.ano).x>0).sort((a,b)=>(pega(b,ordem,T.ano).x??-1)-(pega(a,ordem,T.ano).x??-1)).slice(0,n);
-const limpa=n=>n.replace(/^[\d.]+ - /,'').replace(/\s*\([^)]*\)/g,'').replace(/ herbáceo| Total| - total|\*/gi,'').trim();
-const REB={'Galináceos':'Aves',Bovino:'Bovinos','Suíno':'Suínos',Ovino:'Ovinos',Caprino:'Caprinos',Equino:'Equinos',Bubalino:'Búfalos',Codornas:'Codornas'};
+const limpa=n=>n.replace(/^[\d.]+ - /,'').replace(/\s*\([^)]*\)/g,'').replace(/ herbáceo|\s*\(?\s*-?\s*total\s*\)?$|\*/gi,'').trim();
+const REB={'Galináceos':'Galináceos',Bovino:'Bovinos','Suíno':'Suínos',Ovino:'Ovinos',Caprino:'Caprinos',Equino:'Equinos',Bubalino:'Búfalos',Codornas:'Codornas'};
 const ANI={'Ovos de galinha':'Ovos','Mel de abelha':'Mel'};
 /* posição no país: só com 2% ou mais do total do Brasil e entre os 10 primeiros */
 async function posicoes(run,lista){
@@ -65,7 +66,7 @@ async function mostrar(c,mudaUrl){
  const anual=(T,q,ordem,filtro,nome,sem)=>T?maiores(T,q,ordem,filtro).map(k=>{const a=pega(k,q,T.ano),n=T.t===3940?limpa(k.n).split(',')[0]:limpa(k.n),nm=nome[n]||n;return item(k.n,nm,qtd(a.x,a.u),varia(a.x,pega(k,q,T.ant),T.ant,sem),marca(T,q,k,a.x))}):[];
  const vazio=(T,txt)=>T?txt+' em '+T.ano+'.':ERRO;
  let h='';
- h+=sec('#14576b','Principais lavouras'+(pam?' em '+pam.ano:''),anual(pam,'214','215',()=>true,{},'sem produção'),vazio(pam,'Nenhuma produção de lavouras com número divulgado'));
+ h+=sec('#14576b','Principais lavouras'+(pam?' em '+pam.ano:''),anual(pam,'214','215',k=>!AGREG(k.n),{},'sem produção'),vazio(pam,'Nenhuma produção de lavouras com número divulgado'));
  h+=sec('#22346b','Principais rebanhos'+(reb?' em '+reb.ano:''),anual(reb,'105','105',k=>!['32793','32795'].includes(k.id)&&!/matrizes/i.test(k.n),REB,'sem rebanho'),vazio(reb,'Nenhum rebanho com número divulgado'));
  h+=sec('#22346b','Principais produtos de origem animal'+(ani?' em '+ani.ano:''),anual(ani,'106','215',()=>true,ANI,'sem produção'),vazio(ani,'Nenhuma produção de origem animal com número divulgado'));
  const semAlevino=k=>!/^peixes$|alevino|larva|semente|milheiro/i.test(k.n);
